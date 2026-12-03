@@ -35,7 +35,7 @@
       asistenciaCodigo: g.asistencia || '', asistencia: ETIQUETA[g.asistencia] || '',
       pases: g.pases || 1, pasesConfirmados: g.pasesConfirmados == null ? null : g.pasesConfirmados,
       acompanantes: g.acompanantes || '', respuestas: g.respuestas || {},
-      mensaje: g.mensaje || '', respuestaNovios: g.respuestaNovios || '', mesa: g.mesa || '',
+      mensaje: g.mensaje || '', respuestaNovios: g.respuestaNovios || '', mesa: g.mesa || '', mesaPlano: g.mesaPlano || null,
       primera: g.primera || '', ultima: g.ultima || '', ediciones: g.ediciones || 0
     };
   }
@@ -112,6 +112,6 @@
     api: P.SUPABASE_URL, slug: P.slug, leer: leer, invitado: invitado, post: post, postCiego: post,
     proyecto: obtenerProyecto, alProyecto: alProyecto, rsvp: obtenerProyecto,
     despertar: function () { obtenerProyecto().catch(function () {}); },
-    esperar: esperar, esStaff: P.haySesion, rpc: rpc
+    esperar: esperar, esStaff: P.haySesion, rpc: rpc, ficha: ficha   // v1.3.4: ficha (formato del invitado) para «Elige tu mesa»
   };
 })();

@@ -15,7 +15,15 @@ window.PYD = Object.assign({
   INSTAGRAM: 'https://www.instagram.com/parteydetalles/',
   TIKTOK: 'https://www.tiktok.com/@parteydetalles',
   WHATSAPP: '51907954996',                            // sin "+" ni espacios
-  VERSION: 'v1.1.1'                                   // se muestra en el pie del panel y en los respaldos de Excel
+  VERSION: 'v1.3.5',                                  // se muestra en el pie del panel y en los respaldos de Excel
+  /* Librerías OPCIONALES que se cargan a pedido desde una CDN (si no cargan, el motor sigue con lo propio):
+       intlTelInput: selector de país con bandera en el campo WhatsApp de la ficha del invitado (panel) */
+  CDN: { intlTelInput: 'https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.10/build/js/intlTelInputWithUtils.min.js',
+         intlTelInputCss: 'https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.10/build/css/intlTelInput.css' },
+  MUSICA_HISTORIA: '',                                // (opcional) URL de una pista que reemplaza a la «defecto» del catálogo v1/musica/catalogo.json
+  /* v1.3.2 · Icono del «Gestor de Mesas» (plano visto desde arriba: salón, mesa redonda con sillas, mesa rectangular y pista).
+     Reemplaza al emoji 🪑 (se leía como «silla»). Se usa en el panel, recepción, RSVP («Mi mesa») y la Historia: PYD.iconoPlano(tamaño). */
+  ICONO_PLANO: '<rect x="2.5" y="2.5" width="19" height="19" rx="2.6"/><circle cx="9" cy="9" r="2.5"/><g fill="currentColor" stroke="none"><circle cx="9" cy="4.9" r="1"/><circle cx="13.1" cy="9" r="1"/><circle cx="9" cy="13.1" r="1"/><circle cx="4.9" cy="9" r="1"/><circle cx="15.2" cy="12.6" r=".9"/><circle cx="18.2" cy="12.6" r=".9"/></g><rect x="14" y="14.4" width="5.4" height="4" rx=".8"/><path d="M5 17.6h5.5" stroke-dasharray="1.2 1.9"/>'
 }, window.PYD || {});
 
 (function () {
@@ -30,9 +38,21 @@ window.PYD = Object.assign({
   var src = (document.currentScript && document.currentScript.src) || '';
   P.BASE = P.BASE || (src ? src.replace(/assets\/[^\/?#]*([?#].*)?$/, '') : location.origin + '/v1/');
   P.SITIO = P.SITIO || new URL('..', P.BASE).href;
-  P.RUTAS = Object.assign({ qr: 'assets/qr.js', rsvp: 'assets/rsvp.js', fondos: 'fondos/', logo: 'assets/logo_parteydetalles.png',
+  P.RUTAS = Object.assign({ qr: 'assets/qr.js', historia: 'assets/historia.js', mesas: 'assets/mesas.js', elegir: 'assets/elegir-mesa.js', musica: 'musica/', rsvp: 'assets/rsvp.js', fondos: 'fondos/', logo: 'assets/logo_parteydetalles.png', logoClaro: 'assets/logo_parteydetalles_claro.png',
                             panel: 'panel.html', staff: 'staff.html' }, P.RUTAS || {});
   P.ruta = function (clave) { return P.BASE + (P.RUTAS[clave] || clave); };
+  /* v1.3.3 · Logo con barrido reluciente (como «toca para abrir» de las invitaciones). Un destello cruza el logo cada pocos segundos;
+     la máscara es el propio PNG, así que el brillo solo aparece sobre las letras y el sobre. PYD.logoCSS va en cada página (o Shadow DOM)
+     y PYD.logoHTML(alto, clase) arma el logo. Respeta «reducir movimiento». */
+  P.logoCSS = '.pyd-logo{position:relative;display:inline-block;line-height:0;flex:none}.pyd-logo img{display:block;height:100%;width:auto}' +
+    '.pyd-logo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%) no-repeat;' +
+    'background-size:300% 100%;background-position:100% 0;-webkit-mask:var(--pyd-logo) center/contain no-repeat;mask:var(--pyd-logo) center/contain no-repeat;animation:pyd-reluce 5s ease-in-out 1s infinite}' +
+    '@keyframes pyd-reluce{0%{background-position:100% 0}45%,100%{background-position:0 0}}@media (prefers-reduced-motion:reduce){.pyd-logo::after{animation:none;display:none}}';
+  P.logoHTML = function (alto, clase, claro) {                       // claro = versión con letras blancas (fondos oscuros)
+    var u = P.ruta(claro ? 'logoClaro' : 'logo');
+    return '<span class="pyd-logo' + (clase ? ' ' + clase : '') + '" style="' + (alto ? 'height:' + alto + 'px;' : '') + '--pyd-logo:url(\'' + u + '\')"><img src="' + u + '" alt="Parte y Detalles"></span>';
+  };
+  P.iconoPlano = function (t, extra) { t = t || 18; return '<svg width="' + t + '" height="' + t + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:-.18em' + (extra ? ';' + extra : '') + '">' + P.ICONO_PLANO + '</svg>'; };
   P.STAFF_URL = P.STAFF_URL || P.ruta('staff');
   P.PANEL_URL = P.PANEL_URL || P.ruta('panel');
 
@@ -68,7 +88,7 @@ window.PYD = Object.assign({
 
   /* -------------------------------------------------------------------------------------
    * Crédito "Hecho con amor ♥ por Parte y Detalles"
-   * P.credito({ modo, lang, oscuro, extra, contenedor })
+   * P.credito({ modo, lang, oscuro, extra, contenedor, lado })   · lado (v1.3.4): 'izquierda' para el modo 'discreto' (por defecto, derecha)
    *   modo: 'flotante'  píldora fija abajo: aparece SOLO cuando el scroll llega al final; si se sube, desaparece hasta volver a bajar
    *         'discreto'  solo un corazón pequeño en la esquina (también solo al llegar al final); al tocarlo muestra el crédito
    *         'final'     una línea al final del contenido (estática)
@@ -111,6 +131,8 @@ window.PYD = Object.assign({
     '.pc-disc .pc-linea{position:absolute;right:0;bottom:40px;width:max-content;max-width:calc(100vw - 20px);justify-content:flex-end;padding:.5em .6em .5em 1em;border-radius:18px;background:var(--pc-b);' +
       'border:1px solid var(--pc-l);box-shadow:0 6px 18px rgba(0,0,0,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transform-origin:100% 100%;transition:transform .3s,opacity .3s}' +
     '.pc-disc:not(.abierto) .pc-linea{transform:scale(.9) translateY(6px);opacity:0;pointer-events:none}' +
+    /* v1.3.4 · lado: 'izquierda' (discreto en la esquina izquierda: deja libre la derecha para el botón de música) */
+    '.pc-disc.izq{right:auto;left:calc(12px + env(safe-area-inset-left));justify-content:flex-start}.pc-disc.izq .pc-linea{right:auto;left:0;justify-content:flex-start;transform-origin:0 100%}' +
     '@media (max-width:299px){.pc-redes{display:none}}' +
     '@media print{.pc{display:none!important}}';
 
@@ -151,7 +173,7 @@ window.PYD = Object.assign({
       return el;
     }
     if (modo === 'discreto') {
-      el.className += ' pc-disc oculta';
+      el.className += ' pc-disc oculta' + (opc.lado === 'izquierda' ? ' izq' : '');
       el.innerHTML = linea + '<button type="button" class="pc-btn" aria-expanded="false" aria-label="Parte y Detalles">' + COR + '</button>';
       document.body.appendChild(el);
       var b = el.querySelector('.pc-btn'), t;

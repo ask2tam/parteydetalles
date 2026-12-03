@@ -39,10 +39,12 @@
       soloYo: '1 (solo yo)', yoMas: function (v) { return v.n + ' (yo + ' + v.k + (v.k === 1 ? ' acompañante)' : ' acompañantes)'); },
       pasesRes: function (v) { return v.n + (v.n === 1 ? ' pase reservado' : ' pases reservados'); },
       pasesConf: function (v) { return v.n + (v.n === 1 ? ' pase confirmado' : ' pases confirmados'); },
-      tienes: 'Tienes {p}.', mesa: 'Mesa', bienvenida: '¡Nos hará felices contar contigo!',
+      elegirMesa: 'Elige tu mesa', cambiarMesa: 'Cambiar de sitio', tienes: 'Tienes {p}.', mesa: 'Mesa', miMesa: 'Mi mesa', verMesa: 'Ver mi mesa', tuMesa: 'Tu mesa', tusAsientos: 'Tus lugares: {a}', tuAsiento: 'Tu lugar: {a}', asientoN: 'asiento', mesaNota: 'Los lugares resaltados son los tuyos. Si tienes dudas el día del evento, pregunta en la recepción.', mesaPend: 'Los novios aún están organizando las mesas. Vuelve a mirar más cerca de la fecha.', cerrarMesa: 'Cerrar', buscandoAuto: 'Buscando tu nombre…', bienvenida: '¡Nos hará felices contar contigo!',
       primera: 'Primera respuesta', ultima: 'Última modificación', ediciones: 'Ediciones',
       plazo: 'Confirma antes del {f} h', cerrado: 'La confirmación cerró el {f} h. Si necesitas cambiar algo, escríbenos directamente.', inactivo: 'Las confirmaciones para este evento ya están cerradas. Si necesitas cambiar algo, escríbenos directamente.',
-      acomp1: 'Escribe el nombre de tu acompañante', acompN: 'Escribe los nombres de tus {n} acompañantes, separados por comas', deN: '{k} de {n}',
+      acomp1: 'Escribe el nombre de tu acompañante', acompN: 'Escribe el nombre de cada uno de tus {n} acompañantes', deN: '{k} de {n}',
+      acompMarca: 'Marca quiénes irán contigo. Puedes corregir un nombre o cambiarlo por otra persona.', acompPhK: 'Nombre y apellido · acompañante {k}', acompPh1: 'Nombre y apellido',
+      enTuMesa: 'Quiénes se sientan en tu mesa', tu: 'tú', mesaNota2: '{m} son tus lugares. Los asientos no están numerados: así queda la mesa y quiénes te acompañan alrededor.',
       min3: 'Escribe al menos 3 letras de tu nombre.', buscando: 'Buscando…', encontrado: 'Encontramos tu registro. Puedes revisarlo y actualizarlo.',
       candidatos: 'No hay un registro exacto. ¿Eres alguno de estos?',
       noNombreNuevo: 'No encontramos ese nombre. Si es tu primera vez, completa el formulario y crearemos tu registro. ',
@@ -78,10 +80,12 @@
       soloYo: '1 (just me)', yoMas: function (v) { return v.n + ' (me + ' + v.k + (v.k === 1 ? ' guest)' : ' guests)'); },
       pasesRes: function (v) { return v.n + (v.n === 1 ? ' seat reserved' : ' seats reserved'); },
       pasesConf: function (v) { return v.n + (v.n === 1 ? ' seat confirmed' : ' seats confirmed'); },
-      tienes: 'You have {p}.', mesa: 'Table', bienvenida: 'We’d love to celebrate with you!',
+      elegirMesa: 'Pick your table', cambiarMesa: 'Change seat', tienes: 'You have {p}.', mesa: 'Table', miMesa: 'My table', verMesa: 'See my table', tuMesa: 'Your table', tusAsientos: 'Your seats: {a}', tuAsiento: 'Your seat: {a}', asientoN: 'seat', mesaNota: 'Your seats are highlighted. If in doubt on the day, ask at the reception desk.', mesaPend: 'The couple is still arranging the tables. Check again closer to the date.', cerrarMesa: 'Close', buscandoAuto: 'Looking for your name…', bienvenida: 'We’d love to celebrate with you!',
       primera: 'First reply', ultima: 'Last updated', ediciones: 'Edits',
       plazo: 'Please reply by {f}', cerrado: 'RSVP closed on {f}. If you need to change anything, please contact us directly.', inactivo: 'RSVP for this event is now closed. If you need to change anything, please contact us directly.',
-      acomp1: 'Write your guest’s name', acompN: 'Write the names of your {n} guests, separated by commas', deN: '{k} of {n}',
+      acomp1: 'Write your guest’s name', acompN: 'Write the name of each of your {n} guests', deN: '{k} of {n}',
+      acompMarca: 'Tick who is coming with you. You can fix a name or replace someone.', acompPhK: 'First and last name · guest {k}', acompPh1: 'First and last name',
+      enTuMesa: 'Who is sitting at your table', tu: 'you', mesaNota2: '{m} are your seats. Seats are not numbered: this is how the table is set and who is around you.',
       min3: 'Type at least 3 letters of your name.', buscando: 'Searching…', encontrado: 'We found your RSVP. You can review and update it.',
       candidatos: 'No exact match. Are you one of these?',
       noNombreNuevo: 'We couldn’t find that name. If this is your first time, fill in the form and we’ll create your RSVP. ',
@@ -107,8 +111,16 @@
     }
   };
   var lang = 'es';
+  /* v1.3.4 · Textos propios del evento (Panel › Configuración › Formulario › Textos): formulario.textos = { asisLbl: '¿Vas a la mejor fiesta
+     del año?', si: '…', no: '…', msgLbl: '…', … }. Un texto simple vale para el español; { es: '…', en: '…' } para cada idioma. Vacío = el de siempre. */
+  function textoPropio(k) {
+    var o = typeof cfg !== 'undefined' && cfg.form && cfg.form.textos && cfg.form.textos[k];
+    if (!o) return null;
+    if (typeof o === 'object') return o[lang] || null;
+    return lang === 'es' ? String(o) : null;
+  }
   function T(k, v) {
-    var s = (TXT[lang] || TXT.es)[k]; if (s == null) s = TXT.es[k]; if (s == null) return k;
+    var s = textoPropio(k); if (s == null) s = (TXT[lang] || TXT.es)[k]; if (s == null) s = TXT.es[k]; if (s == null) return k;
     if (typeof s === 'function') return s(v || {});
     return v ? s.replace(/\{(\w+)\}/g, function (m, x) { return v[x] != null ? v[x] : m; }) : s;
   }
@@ -247,6 +259,9 @@ details.mensaje>summary::after{content:"";width:9px;height:9px;border-right:2px 
 details.mensaje[open]>summary::after{transform:rotate(-135deg);margin-top:4px}\
 .contador{margin-top:5px;text-align:right;font-size:calc(11px*var(--fz,1));color:var(--suave)}\
 .ayuda{margin:8px 2px 0;font-size:calc(12.5px*var(--fz,1));line-height:1.45;color:var(--suave)}.ayuda.error{color:var(--error)}\
+.acomp-lista{display:grid;gap:8px}.acomp-fila{display:flex;align-items:center;gap:10px;margin:0;font-weight:500}\
+.acomp-fila input[type=checkbox]{flex:none;width:calc(20px*var(--fz,1));height:calc(20px*var(--fz,1));margin:0;accent-color:var(--boton);cursor:pointer}\
+.acomp-fila input[type=text]{flex:1;min-width:0}.acomp-fila.fuera input[type=text]{opacity:.55}.acomp-fila.fuera input[type=text]:not(:placeholder-shown){text-decoration:line-through}\
 .acciones-nombre{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 16px}\
 .enlace{background:none;border:0;padding:0;margin:0;cursor:pointer;font:600 calc(12.5px*var(--fz,1))/1.4 Montserrat,sans-serif;color:var(--boton-osc);text-decoration:underline;text-underline-offset:3px}\
 .candidatos{margin-top:8px;display:grid;gap:6px}\
@@ -264,9 +279,30 @@ details.mensaje[open]>summary::after{transform:rotate(-135deg);margin-top:4px}\
 button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);outline-offset:3px}\
 .std{flex:1;zoom:var(--rsvp-zoom,1);width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}\
 .std canvas{display:block;width:100%;height:auto;aspect-ratio:5/7;border-radius:8px;box-shadow:var(--sombra);background:#fbf8f3}\
-.iconos{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}\
-.icono{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--boton-osc);background:#fff;color:var(--boton-osc);display:grid;place-items:center;cursor:pointer;padding:0}\
+.iconos{display:flex;justify-content:center;flex-wrap:nowrap;gap:clamp(6px,2.2vw,10px);width:100%}\
+.icono{flex:0 1 48px;min-width:36px;aspect-ratio:1;height:auto;border-radius:50%;border:1.5px solid var(--boton-osc);background:#fff;color:var(--boton-osc);display:grid;place-items:center;cursor:pointer;padding:0}\
 .icono.principal{background:var(--boton);border-color:var(--boton);color:#fff}\
+.icono.destacado{position:relative;border-width:2px;box-shadow:0 0 0 0 color-mix(in srgb,var(--boton) 55%,transparent);animation:pulso-mesa 2.4s ease-out 4}\
+@keyframes pulso-mesa{70%{box-shadow:0 0 0 12px transparent}}\
+.con-ico{position:relative}.con-ico input{padding-right:40px}\
+.busca-ico{position:absolute;right:12px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:2px solid color-mix(in srgb,var(--boton) 30%,transparent);border-top-color:var(--boton-osc);animation:gira-busca .8s linear infinite}\
+@keyframes gira-busca{to{transform:rotate(360deg)}}\
+.ver-tarjeta{gap:18px;flex-wrap:wrap}\
+.mi-mesa{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(30,24,20,.5);animation:aparece-mesa .3s ease}\
+@keyframes aparece-mesa{from{opacity:0}}\
+.mi-mesa .hoja{width:min(100%,560px);max-height:100%;overflow:auto;background:#fff;border-radius:22px;padding:20px 18px 18px;box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center;font-family:Montserrat,system-ui,sans-serif;color:var(--texto)}\
+.mi-mesa .eti{margin:0;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--suave)}\
+.mi-mesa h3{margin:4px 0 2px;font:italic 700 44px/1.05 Georgia,serif;color:var(--boton-osc)}\
+.mi-mesa .asi{margin:0 0 6px;font-weight:600;font-size:14px}\
+.mi-mesa .dib{margin:6px auto 4px;max-width:100%}\
+.mi-mesa .junto{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#faf7f3;text-align:left}\
+.mi-mesa .junto p{margin:0 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--suave)}\
+.mi-mesa .junto ol{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:13.5px;line-height:1.35}\
+.mi-mesa .junto li{display:flex;gap:8px;align-items:baseline}.mi-mesa .junto li i{flex:none;width:9px;height:9px;border-radius:50%;background:#b9aea3;transform:translateY(-1px)}\
+.mi-mesa .junto li.tuya{font-weight:700}.mi-mesa .junto li.tuya i{background:var(--acento,var(--boton))}\
+.mi-mesa .nota{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--suave)}\
+.mi-mesa .resp-novios{text-align:left;margin:14px 0 0}\
+.mi-mesa .cerrar{margin-top:16px;border:0;border-radius:999px;background:var(--boton);color:#fff;padding:11px 26px;cursor:pointer;font:600 13px/1 Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase}\
 .icono svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.icono:active{transform:scale(.94)}\
 .btn-confirmar{border:0;border-radius:999px;background:var(--boton);color:#fff;padding:11px 22px;cursor:pointer;font:600 13px/1 Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase}\
 .menu-cal{display:grid;gap:8px;width:100%;max-width:300px;padding:12px;background:#fff;border-radius:14px;box-shadow:var(--sombra)}\
@@ -279,7 +315,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"/>',
     compartir: '<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
     copiar: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
-    imprimir: '<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/>'
+    imprimir: '<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/>',
+    mesa: (window.PYD && window.PYD.ICONO_PLANO) || '<circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="3.6" r="1.6"/><circle cx="12" cy="20.4" r="1.6"/><circle cx="3.6" cy="12" r="1.6"/><circle cx="20.4" cy="12" r="1.6"/><circle cx="6.1" cy="6.1" r="1.4"/><circle cx="17.9" cy="17.9" r="1.4"/>'
   };
   var svg = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>'; };
   var ib = function (id, k, t, cls, extra) { return '<button type="button" class="icono' + (cls ? ' ' + cls : '') + '" id="' + id + '" data-ta="' + t + '"' + (extra || '') + '>' + svg(k) + '</button>'; };
@@ -289,15 +326,15 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
       '<header class="saludo" id="saludo" hidden><p class="nombres" id="saludo-nombre"></p><p class="linea" id="saludo-linea"></p></header>' +
       '<p class="plazo" id="plazo" hidden></p><p class="aviso-cierre" id="aviso-cierre" hidden></p>' +
       '<form id="form" novalidate autocomplete="off">' +
-        '<div class="campo" id="campo-nombre"><label for="nombre" data-t="nombreLbl"></label><input type="text" id="nombre" maxlength="80" autocomplete="name" required>' +
+        '<div class="campo" id="campo-nombre"><label for="nombre" data-t="nombreLbl"></label><div class="con-ico"><input type="text" id="nombre" maxlength="80" autocomplete="name" required><i class="busca-ico" id="busca-ico" aria-hidden="true" hidden></i></div>' +
           '<p class="ayuda" id="ayuda-nombre" hidden></p><div class="candidatos" id="candidatos" hidden></div>' +
           '<div class="acciones-nombre"><button type="button" class="enlace" id="btn-buscar" data-t="buscar" hidden></button>' +
           '<button type="button" class="enlace" id="btn-cambiar" data-t="cambiar" hidden></button></div></div>' +
         '<div class="campo"><label for="asistencia" data-t="asisLbl"></label><select id="asistencia" required>' +
           '<option value="" data-t="selOpcion"></option><option value="si" data-t="si"></option><option value="no" data-t="no"></option></select></div>' +
         '<div class="campo" id="campo-pases" hidden><label for="pases" data-t="pasesLbl"></label><select id="pases"></select><p class="ayuda" id="ayuda-pases"></p></div>' +
-        '<div class="campo" id="campo-acomp" hidden><label for="acompanantes" data-t="acompLbl"></label>' +
-          '<textarea id="acompanantes" class="corto" maxlength="500" data-tph="acompPh"></textarea><p class="ayuda" id="ayuda-acomp"></p></div>' +
+        '<div class="campo" id="campo-acomp" hidden><p class="lbl" data-t="acompLbl"></p>' +
+          '<div class="acomp-lista" id="acomp-lista"></div><textarea id="acompanantes" class="corto" maxlength="500" data-tph="acompPh" hidden tabindex="-1" aria-hidden="true"></textarea><p class="ayuda" id="ayuda-acomp"></p></div>' +
         '<div id="extras"></div>' +
         '<details class="mensaje" id="det-mensaje"><summary><span data-t="msgLbl"></span> <span class="opc" data-t="opcional"></span></summary>' +
           '<textarea id="mensaje" maxlength="1000" data-ta="msgAria"></textarea><div class="contador"><span id="contador">0</span>/1000</div></details>' +
@@ -306,13 +343,13 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
         '<div class="enviar-fila"><button type="submit" class="btn-enviar" id="btn-enviar"></button></div>' +
         '<p class="estado" id="estado" role="status" aria-live="polite"></p><p class="meta" id="meta" hidden></p>' +
       '</form>' +
-      '<div class="ver-tarjeta"><button type="button" class="enlace" id="btn-ver-tarjeta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I.giro + '</svg><span data-t="voltear"></span></button></div>' +
+      '<div class="ver-tarjeta"><button type="button" class="enlace" id="btn-ver-mesa" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' + I.mesa + '</svg><span data-t="verMesa"></span></button><button type="button" class="enlace" id="btn-ver-tarjeta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I.giro + '</svg><span data-t="voltear"></span></button></div>' +
     '</div></section>' +
     '<section class="cara reverso" id="reverso" data-ta="reversoAria" inert aria-hidden="true"><div class="std">' +
       '<canvas id="tarjeta" width="1200" height="1680" role="img"></canvas>' +
       '<button type="button" class="btn-confirmar" id="btn-confirmar" data-t="confirmar" hidden></button>' +
       '<div class="iconos" role="toolbar" data-ta="accionesAria">' +
-        ib('btn-volver', 'giro', 'volver', 'principal') + ib('btn-cal', 'cal', 'cal', '', ' aria-expanded="false"') +
+        ib('btn-volver', 'giro', 'volver', 'principal') + ib('btn-mesa', 'mesa', 'miMesa', 'destacado', ' hidden') + ib('btn-cal', 'cal', 'cal', '', ' aria-expanded="false"') +
         ib('btn-compartir', 'compartir', 'compartir', '', ' hidden') + ib('btn-copiar', 'copiar', 'copiar') + ib('btn-imprimir', 'imprimir', 'imprimir') + '</div>' +
       '<div class="menu-cal" id="menu-cal" hidden><button type="button" id="cal-ics" data-t="calIcs"></button><button type="button" id="cal-google">Google Calendar</button></div>' +
       '<p class="aviso-std" id="aviso-std" role="status" aria-live="polite"></p>' +
@@ -329,9 +366,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
   var el = {};
   ['form', 'logo-rsvp', 'campo-nombre', 'nombre', 'asistencia', 'pases', 'mensaje', 'det-mensaje', 'contador', 'saludo', 'saludo-nombre', 'saludo-linea',
    'ayuda-nombre', 'candidatos', 'btn-buscar', 'btn-cambiar', 'btn-enviar', 'estado', 'meta', 'resp-novios', 'resp-novios-txt',
-   'web', 'campo-pases', 'ayuda-pases', 'campo-acomp', 'acompanantes', 'ayuda-acomp', 'extras', 'plazo', 'aviso-cierre', 'caja', 'fondo-caja',
+   'web', 'campo-pases', 'ayuda-pases', 'campo-acomp', 'acompanantes', 'acomp-lista', 'ayuda-acomp', 'extras', 'plazo', 'aviso-cierre', 'caja', 'fondo-caja',
    'escena', 'giro', 'frente', 'reverso', 'tarjeta', 'btn-ver-tarjeta', 'btn-volver', 'btn-cal', 'menu-cal', 'cal-ics',
-   'cal-google', 'btn-compartir', 'btn-copiar', 'btn-imprimir', 'btn-confirmar', 'aviso-std']
+   'cal-google', 'btn-compartir', 'btn-copiar', 'btn-imprimir', 'btn-confirmar', 'aviso-std', 'btn-mesa', 'btn-ver-mesa', 'busca-ico']
     .forEach(function (id) { el[id.replace(/-(\w)/g, function (_, c) { return c.toUpperCase(); })] = $(id); });
 
   /* ================================================================ estado */
@@ -519,6 +556,61 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
       else d.querySelector('input,select,textarea').value = v == null ? '' : v;
     });
     el.acompanantes.value = g.acompanantes || '';
+    iniciarAcomp(g.acompanantes);
+  }
+
+  /* ================================================================ acompañantes (v1.3.2)
+     Antes: un cuadro de texto «separados por comas». Ahora:
+       · Sin nombres previos: después de «¿Cuántos asistirán?» aparece un campo por acompañante.
+       · Con nombres previos (importación del Excel o una respuesta anterior): lista con casillas ✓ para marcar quiénes irán, cada nombre
+         editable (si está mal escrito o cambia de persona) y filas vacías hasta completar los pases. Marcar o desmarcar ajusta «¿Cuántos
+         asistirán?» (y al revés). Lo que se envía es el mismo texto de siempre («Nombre, Nombre») en el textarea oculto: el SQL, el panel,
+         la recepción y el Excel no cambian. */
+  var acomp = [], acompBase = 0;
+  function iniciarAcomp(texto) { var b = nombres(texto); acompBase = b.length; acomp = b.map(function (x) { return { nombre: x, va: true }; }); }
+  function modoLista() { return acompBase > 0 && !el.campoPases.hidden; }
+  function acompElegidos() { var n = pasesElegidos() - 1; return modoLista() ? acomp.filter(function (a) { return a.va; }) : acomp.slice(0, Math.max(0, n)); }
+  function syncAcomp() {
+    var ok = acompElegidos().map(function (a) { return a.nombre.trim(); }).filter(Boolean);
+    el.acompanantes.value = ok.join(', ');
+    var n = pasesElegidos() - 1;
+    el.ayudaAcomp.textContent = (modoLista() ? T('acompMarca') : n === 1 ? T('acomp1') : T('acompN', { n: n })) + (n > 0 ? ' \u00b7 ' + T('deN', { k: Math.min(ok.length, n), n: n }) : '');
+  }
+  function pintarAcomp() {
+    var n = Math.max(0, pasesElegidos() - 1), lista = modoLista(), filas = lista ? Math.max(acompBase, estado.pases - 1) : n;
+    while (acomp.length < filas) acomp.push({ nombre: '', va: false });
+    if (lista) {                                                             // las casillas marcadas siguen a «¿Cuántos asistirán?»
+      var marc = acomp.slice(0, filas).filter(function (a) { return a.va; });
+      for (var k = filas - 1; marc.length > n && k >= 0; k--) if (acomp[k].va && !acomp[k].nombre.trim()) { acomp[k].va = false; marc.pop(); }
+      for (k = filas - 1; marc.length > n && k >= 0; k--) if (acomp[k].va) { acomp[k].va = false; marc.pop(); }
+      for (k = 0; marc.length < n && k < filas; k++) if (!acomp[k].va && acomp[k].nombre.trim()) { acomp[k].va = true; marc.push(1); }
+      for (k = 0; marc.length < n && k < filas; k++) if (!acomp[k].va) { acomp[k].va = true; marc.push(1); }
+      acomp.slice(filas).forEach(function (a) { a.va = false; });
+    }
+    var dis = !estado.abierto ? ' disabled' : '';
+    el.acompLista.innerHTML = acomp.slice(0, filas).map(function (a, i) {
+      var ph = escH(filas === 1 ? T('acompPh1') : T('acompPhK', { k: i + 1 }));
+      return '<div class="acomp-fila' + (lista && !a.va ? ' fuera' : '') + '">' + (lista ? '<input type="checkbox" data-ac="' + i + '"' + (a.va ? ' checked' : '') + dis + ' aria-label="' + ph + '">' : '') +
+        '<input type="text" data-an="' + i + '" maxlength="80" autocomplete="off" placeholder="' + ph + '" value="' + escH(a.nombre) + '"' + dis + '></div>';
+    }).join('');
+    syncAcomp();
+  }
+  el.acompLista.addEventListener('input', function (e) {
+    var i = e.target.dataset.an; if (i == null) return;
+    e.target.classList.remove('invalido'); acomp[+i].nombre = e.target.value;
+    if (modoLista() && e.target.value.trim() && !acomp[+i].va) { acomp[+i].va = true; return ajustarPasesAcomp(); }   // escribió en una fila vacía: va
+    syncAcomp();
+  });
+  el.acompLista.addEventListener('change', function (e) {
+    var i = e.target.dataset.ac; if (i == null) return;
+    acomp[+i].va = e.target.checked; ajustarPasesAcomp();
+  });
+  /* marcar/desmarcar → «¿Cuántos asistirán?» = yo + marcados (dentro de los pases asignados) */
+  function ajustarPasesAcomp() {
+    var m = acomp.filter(function (a) { return a.va; }).length, v = Math.max(1, Math.min(estado.pases, 1 + m));
+    var foco = RAIZ.activeElement && RAIZ.activeElement.dataset ? RAIZ.activeElement.dataset.an : null;
+    el.pases.value = String(v); actualizarCondicionales();
+    if (foco != null) { var f = el.acompLista.querySelector('[data-an="' + foco + '"]'); if (f) { f.focus(); var L = f.value.length; try { f.setSelectionRange(L, L); } catch (x) {} } }
   }
 
   /* ================================================================ formulario */
@@ -537,8 +629,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     var si = el.asistencia.value === 'si';
     el.campoPases.hidden = !(si && cfg.form.preguntar_pases && estado.pases > 1);
     var n = pasesElegidos() - 1;
-    el.campoAcomp.hidden = !(si && cfg.form.pedir_acompanantes && n > 0);
-    if (!el.campoAcomp.hidden) el.ayudaAcomp.textContent = (n === 1 ? T('acomp1') : T('acompN', { n: n })) + ' \u00b7 ' + T('deN', { k: nombres(el.acompanantes.value).length, n: n });
+    el.campoAcomp.hidden = !(si && cfg.form.pedir_acompanantes && (n > 0 || modoLista()));   // con lista ✓ se ve aunque desmarquen a todos
+    if (!el.campoAcomp.hidden) pintarAcomp();
     el.extras.querySelectorAll('[data-pregunta]').forEach(function (d) { d.hidden = d.dataset.siAsiste === '1' && !si; });
   }
   function pintarSaludo() {
@@ -607,11 +699,18 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     actualizarCondicionales(); bloquearNombre(false); pintarSaludo(); mensajeEstado(''); pintarTarjeta();
   }
 
-  function buscarPorNombre(nombre) {
+  /* v1.3.1: además del botón «Buscar mi registro», la búsqueda se lanza sola cuando la persona deja de escribir 1,2 s
+     (≥ 4 letras). En modo automático no muestra «no encontramos…» (puede que aún esté escribiendo): solo el registro o las sugerencias. */
+  var busquedaN = 0, ultimaAuto = '', autoT = 0;
+  function normTxt(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function buscarPorNombre(nombre, auto) {
     nombre = (nombre || el.nombre.value).trim();
-    if (nombre.length < 3) { ayuda(T('min3'), true); return; }
-    ayuda(T('buscando')); el.candidatos.hidden = true;
+    if (nombre.length < 3) { if (!auto) ayuda(T('min3'), true); return; }
+    var n = ++busquedaN; ultimaAuto = normTxt(nombre);
+    ayuda(auto ? T('buscandoAuto') : T('buscando')); el.candidatos.hidden = true; el.buscaIco.hidden = false;
     API.leer({ action: 'buscar', q: nombre }).then(function (r) {
+      if (n !== busquedaN || el.nombre.readOnly) return;                  // llegó tarde: la persona siguió escribiendo o ya eligió
+      el.buscaIco.hidden = true;
       if (r.encontrado) { cargarInvitado(r.invitado, 'editar'); mensajeEstado(T('encontrado'), 'ok'); return; }
       if (cfg.form.sugerir_nombres && r.candidatos && r.candidatos.length) {
         ayuda(T('candidatos'));
@@ -623,8 +722,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
         });
         el.candidatos.hidden = false; return;
       }
+      if (auto) { ayuda(''); return; }
       ayuda(estado.permitirNuevos ? T('noNombreNuevo') + T('hintDup') : T('noNombre'));
-    }).catch(function () { ayuda(T('errBuscar'), true); });
+    }).catch(function () { if (n !== busquedaN) return; el.buscaIco.hidden = true; if (!auto) ayuda(T('errBuscar'), true); else ayuda(''); });
   }
 
   function marcar(nodo) { nodo.classList.add('invalido'); if (nodo.focus) nodo.focus(); }
@@ -633,14 +733,16 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     RAIZ.querySelectorAll('.invalido').forEach(function (n) { n.classList.remove('invalido'); });
     if (el.nombre.value.trim().length < 3) m(el.nombre);
     if (!el.asistencia.value) m(el.asistencia);
-    if (!el.campoAcomp.hidden) { var n = pasesElegidos() - 1; if (nombres(el.acompanantes.value).length !== n) m(el.acompanantes); }
+    if (!el.campoAcomp.hidden) {                                             // cada acompañante que va, con nombre
+      acompElegidos().forEach(function (a) { if (!a.nombre.trim()) { var i = acomp.indexOf(a), f = el.acompLista.querySelector('[data-an="' + i + '"]'); if (f) m(f); } });
+    }
     var resp = leerRespuestas();
     cfg.form.preguntas.forEach(function (pq) {
       var d = el.extras.querySelector('[data-pregunta="' + (window.CSS && window.CSS.escape ? window.CSS.escape(pq.id) : pq.id) + '"]');
       if (pq.obligatoria && d && !d.hidden && !(pq.id in resp)) m(d.querySelector('.grupo,input,select,textarea'));
     });
     if (primero) {
-      mensajeEstado(primero === el.acompanantes ? el.ayudaAcomp.textContent.split(' \u00b7 ')[0] + '.' : T('obligatorios'), 'error');
+      mensajeEstado(primero.dataset && primero.dataset.an != null ? T(pasesElegidos() - 1 === 1 ? 'acomp1' : 'acompN', { n: pasesElegidos() - 1 }) + '.' : T('obligatorios'), 'error');
       if (primero.focus) primero.focus(); else primero.scrollIntoView({ block: 'center' });
       return null;
     }
@@ -665,6 +767,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
           var u = new URL(location.href); u.searchParams.delete('pase'); u.searchParams.set('to', r.invitado.codigo); history.replaceState(null, '', u.toString());
         }
         mensajeEstado(r.cambio === false ? T('yaGuardada') : yaTenia ? T('actualizada') : T('recibida'), 'ok');
+        if (puedeElegir() && !(estado.g && estado.g.mesa)) { setTimeout(abrirElegir, 1100); return; }   // v1.3.4: recién confirmó → que elija su sitio
         if (GIRO.autoGirar && puedeGirar()) setTimeout(function () { girarA('reverso'); }, 900);
         return;
       }
@@ -684,12 +787,16 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
   el.form.addEventListener('input', function () { if (/error/.test(el.estado.className)) mensajeEstado(''); });
   el.asistencia.addEventListener('change', function () { el.asistencia.classList.remove('invalido'); actualizarCondicionales(); });
   el.pases.addEventListener('change', actualizarCondicionales);
-  el.acompanantes.addEventListener('input', function () { el.acompanantes.classList.remove('invalido'); actualizarCondicionales(); });
   el.extras.addEventListener('change', function (e) { var g = e.target.closest('.grupo'); if (g) g.classList.remove('invalido'); e.target.classList.remove('invalido'); });
   el.btnBuscar.addEventListener('click', function () { buscarPorNombre(); });
   el.btnCambiar.addEventListener('click', function () { reiniciarComoNuevo(true); el.nombre.focus(); });
   el.nombre.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !el.nombre.readOnly) { e.preventDefault(); buscarPorNombre(); } });
-  el.nombre.addEventListener('input', function () { el.nombre.classList.remove('invalido'); if (!el.nombre.readOnly) { ayuda(''); el.candidatos.hidden = true; } });
+  el.nombre.addEventListener('input', function () {
+    el.nombre.classList.remove('invalido'); if (el.nombre.readOnly) return;
+    ayuda(''); el.candidatos.hidden = true; clearTimeout(autoT); busquedaN++; el.buscaIco.hidden = true;
+    var v = el.nombre.value.trim();
+    if (estado.listo && estado.abierto && v.replace(/[^\p{L}]/gu, '').length >= 4 && normTxt(v) !== ultimaAuto) autoT = setTimeout(function () { buscarPorNombre(v, true); }, 1200);
+  });
 
   /* ================================================================ tarjeta (canvas 1200×1680 = 5×7 in) */
   function situacion() { var a = estado.g && estado.g.asistenciaCodigo; return a === 'si' || a === 'no' ? a : 'pendiente'; }
@@ -804,8 +911,89 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     el.btnCompartir.hidden = s === 'no' || !puedeCompartir;
     el.btnCopiar.hidden = s === 'no';
     el.btnImprimir.hidden = s === 'no';
+    var conMesa = s === 'si' && !!(estado.g && estado.g.mesa), elegir = puedeElegir();
+    el.btnMesa.hidden = !(conMesa || elegir); el.btnVerMesa.hidden = !(conMesa || elegir);
+    /* v1.3.4: con «Elige tu mesa» activo y el RSVP abierto, el mismo botón abre el plano para separar (o cambiar) sitio */
+    var tv = el.btnVerMesa.querySelector('[data-t]'); if (tv) { tv.dataset.t = elegir ? (conMesa ? 'cambiarMesa' : 'elegirMesa') : 'verMesa'; tv.textContent = T(tv.dataset.t); }
+    el.btnMesa.title = T(elegir ? (conMesa ? 'cambiarMesa' : 'elegirMesa') : 'miMesa');
     if (el.btnCal.hidden) el.menuCal.hidden = true;
   }
+
+  /* ================================================================ mi mesa (v1.3.1)
+     Muestra la mesa del invitado, sus lugares resaltados en el dibujo de la mesa (mesas.js › svgMesa, se carga a pedido) y el mensaje
+     de los novios si lo hay. Los datos llegan en invitado.mesaPlano (solo SU mesa: el plano completo no es público). */
+  var cargaMesas = null;
+  function libMesas() {
+    if (window.PYD_MESAS) return Promise.resolve(window.PYD_MESAS);
+    var P = window.PYD || {}; if (!P.ruta) return Promise.resolve(null);
+    cargaMesas = cargaMesas || new Promise(function (ok) { var sc = document.createElement('script'); sc.src = P.ruta('mesas'); sc.onload = function () { ok(window.PYD_MESAS || null); }; sc.onerror = function () { cargaMesas = null; ok(null); }; document.head.appendChild(sc); });
+    return cargaMesas;
+  }
+  /* v1.3.2: la mesa se ve EN GRANDE con el nombre de cada asiento y la lista de quiénes se sientan en ella (mesaPlano.invitaciones/sillas,
+     ver 01_esquema.sql › _mesa_publica). Se quitó «Tus lugares: 3 y 4»: los asientos no están numerados en el salón y confundía; lo útil
+     es cómo queda la mesa y quién está al lado. Sin el SQL de v1.3.2 (no llegan los nombres) se ve como antes: solo los lugares propios. */
+  /* v1.3.5: con «Elige tu mesa» el sitio propio se marca con ✓ en vez de ♥ */
+  function marcaMia() { return cfg.form.elegir_mesa ? '\u2713' : '\u2665'; }
+  function abrirMesa() {
+    var g = estado.g; if (!g || !g.mesa) return;
+    var mp = g.mesaPlano || { nombre: g.mesa }, mios = (mp.mios || []).map(Number), ocu = (mp.ocupados || []).map(Number);
+    var conNombres = Array.isArray(mp.invitaciones) && Array.isArray(mp.sillas) && mp.invitaciones.length > 0;
+    var v = document.createElement('div'); v.className = 'mi-mesa'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', T('tuMesa') + ' ' + g.mesa);
+    v.innerHTML = '<div class="hoja" translate="no"><p class="eti">' + escH(T('tuMesa')) + '</p><h3>' + escH(mp.nombre || g.mesa) + '</h3>' +
+      '<div class="dib" id="mm-dib"></div>' + (mp.asientos ? '<p class="nota">' + escH(T(conNombres ? 'mesaNota2' : 'mesaNota', { m: marcaMia() })) + '</p>' : '') +
+      '<div class="junto" id="mm-junto" hidden></div>' +
+      (g.respuestaNovios ? '<section class="resp-novios"><p class="t">\ud83d\udc8c ' + escH(T('respNovios')) + '</p><p class="c"></p></section>' : '') +
+      '<button type="button" class="cerrar">' + escH(T('cerrarMesa')) + '</button></div>';
+    if (g.respuestaNovios) v.querySelector('.resp-novios .c').textContent = g.respuestaNovios;
+    v.style.setProperty('--acento', cfg.tarjeta.colores.acento);
+    RAIZ.querySelector('.rsvp-raiz').appendChild(v);
+    var cerrar = function () { v.remove(); document.removeEventListener('keydown', esc, true); }, esc = function (e) { if (e.key === 'Escape') cerrar(); };
+    v.addEventListener('click', function (e) { if (e.target === v) cerrar(); }); v.querySelector('.cerrar').onclick = cerrar; document.addEventListener('keydown', esc, true);
+    v.querySelector('.cerrar').focus({ preventScroll: true });
+    if (mp.asientos) libMesas().then(function (L) {
+      if (!L || !v.isConnected) return;
+      var ac = cfg.tarjeta.colores.acento, sillas = [], gente = [];
+      if (conNombres) {
+        /* nombres de cada asiento con las mismas reglas del panel («y esposa», «y familia», acompañantes escritos…) */
+        gente = mp.invitaciones.map(function (x, i) { return { x: x, p: L.personas({ codigo: 'I' + i, nombre: x.nombre, pases_asignados: x.pases, pases_confirmados: x.pasesConfirmados, asistencia: x.asistencia, acompanantes: x.acompanantes }, lang) }; });
+        for (var k = 0; k < mp.asientos; k++) {
+          var s = mp.sillas[k], h = s && gente[s[0]], nom = h ? (h.p.nombres[s[1] - 1] || h.x.nombre) : '';
+          sillas.push(!h ? { clase: 'libre' } : h.x.tuya ? { clase: 'mio', color: ac, txt: marcaMia(), grupo: 'i' + s[0], nombre: nom }
+            : { clase: 'lleno', color: '#a8998a', txt: iniciales(nom), grupo: 'i' + s[0], nombre: nom });
+        }
+      } else for (var k2 = 0; k2 < mp.asientos; k2++) sillas.push(mios.indexOf(k2) >= 0 ? { clase: 'mio', color: ac, txt: marcaMia(), grupo: 'yo' } : ocu.indexOf(k2) >= 0 ? { clase: 'ocupado', color: '#b9aea3' } : { clase: 'libre' });
+      v.querySelector('#mm-dib').innerHTML = L.svgMesa({ forma: mp.forma || 'redonda', asientos: mp.asientos }, sillas, { titulo: mp.nombre, alto: conNombres ? 56 : 42, nombres: conNombres, sinNumeros: true, ext: 168 });
+      if (conNombres) {                                                       // lista en el sentido de las agujas del reloj, por invitación
+        var vistos = {}, items = [];
+        mp.sillas.forEach(function (s) { if (!s || vistos[s[0]]) return; vistos[s[0]] = 1; var h = gente[s[0]];
+          var noms = mp.sillas.filter(function (x) { return x && x[0] === s[0]; }).map(function (x) { return h.p.nombres[x[1] - 1] || h.x.nombre; });
+          items.push('<li class="' + (h.x.tuya ? 'tuya' : '') + '"><i></i><span>' + escH(noms.join(' \u00b7 ')) + (h.x.tuya ? ' (' + escH(T('tu')) + ')' : '') + '</span></li>'); });
+        var j = v.querySelector('#mm-junto'); j.innerHTML = '<p>' + escH(T('enTuMesa')) + '</p><ol>' + items.join('') + '</ol>'; j.hidden = false;
+      }
+    });
+  }
+  function iniciales(n) { var w = String(n || '').replace(/^(sr|sra|srta|mr|mrs|ms|dr|dra)\.?\s+/i, '').split(/\s+/).filter(function (x) { return x && !/^(de|del|la|las|los|y|\(?\d+\)?)$/i.test(x); });
+    return ((w[0] || '?').replace(/\(.*$/, '')[0] + ((w[1] || '')[0] || '')).toUpperCase(); }
+  function escH(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* ================================================================ elige tu mesa (v1.3.4 · assets/elegir-mesa.js, se carga a pedido) */
+  function puedeElegir() { return !!(cfg.form.elegir_mesa && estado.abierto && situacion() === 'si' && estado.codigo); }
+  var cargaElegir = null;
+  function libElegir() {
+    if (window.PYD_ELEGIR) return Promise.resolve(window.PYD_ELEGIR);
+    cargaElegir = cargaElegir || Promise.all([libMesas(), new Promise(function (ok) { var sc = document.createElement('script'); sc.src = PYD.ruta('elegir'); sc.onload = function () { ok(); }; sc.onerror = function () { cargaElegir = null; ok(); }; document.head.appendChild(sc); })])
+      .then(function () { return window.PYD_ELEGIR || null; });
+    return cargaElegir;
+  }
+  function abrirElegir() {
+    libElegir().then(function (E) {
+      if (!E) return abrirMesa();
+      E.abrir({ codigo: estado.codigo, lang: lang, acento: cfg.tarjeta.colores.acento, nombre: estado.g && estado.g.nombre, contenedor: RAIZ.querySelector('.rsvp-raiz'),
+        alCambiar: function (inv) { if (inv) { estado.g = Object.assign(estado.g || {}, API.ficha ? API.ficha(inv) : { mesa: inv.mesa, mesaPlano: inv.mesaPlano }); } actualizarAcciones(); } });
+    });
+  }
+  function botonMesa() { if (puedeElegir()) abrirElegir(); else abrirMesa(); }
+  el.btnMesa.addEventListener('click', botonMesa);
+  el.btnVerMesa.addEventListener('click', botonMesa);
 
   /* ================================================================ acciones de la tarjeta */
   var puedeCompartir = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }));
@@ -1008,7 +1196,17 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     API.invitado(CODIGO_URL).then(function (r) {
       window.removeEventListener('boda:reintento', alReintento); mensajeEstado('');
       aplicarProyecto(r.proyecto);
-      if (r.encontrado) cargarInvitado(r.invitado, 'codigo');
+      if (r.encontrado) {
+        cargarInvitado(r.invitado, 'codigo');
+        /* v1.3.1: el QR de la tarjeta lleva a esta misma página. Con el RSVP ya cerrado (o con ?ver=mesa), lo que el invitado busca es su
+           mesa: se abre encima del formulario (que sigue igual, en solo lectura). Dentro de la invitación (iframe) no se abre solo. */
+        var verMesa = q.get('ver') === 'mesa' || (!estado.abierto && window.RSVP_PAGINA && window.parent === window);
+        /* v1.3.2: detrás de «Tu mesa» queda la TARJETA (con su QR), no el formulario en solo lectura: se gira primero y luego se abre la mesa */
+        if (verMesa && r.invitado.mesa && r.invitado.asistenciaCodigo === 'si') esperarRecursos().then(function () {
+          var girar = puedeGirar() && !atras; if (girar) setTimeout(function () { girarA('reverso'); }, 350);
+          setTimeout(abrirMesa, girar ? 350 + GIRO.duracion + 450 : 700);
+        });
+      }
       else sinCodigo('noCodigo');
     }).catch(function (e) {
       window.removeEventListener('boda:reintento', alReintento); mensajeEstado('');

@@ -6,7 +6,11 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1f1b17">
 <title>Recepción · Parte y Detalles</title>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" href="assets/favicon_icono.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon_icono_180.png">
 <script src="assets/pyd-config.js"></script>
+<script>document.head.insertAdjacentHTML('beforeend', '<style>' + PYD.logoCSS + '</style>');   /* v1.3.3: logo con barrido */</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/buscar.js"></script>
 <style>
@@ -33,7 +37,7 @@
   /* acceso */
   .acceso { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
   .acceso form { width: 100%; max-width: 380px; background: #fff; border-radius: 22px; padding: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.08); display: grid; gap: 14px; }
-  .acceso img { height: 40px; width: auto; justify-self: start; }
+  .acceso .pyd-logo { justify-self: start; }
   .marca { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--oro); }
   .acceso h1 { margin: -6px 0 4px; font-size: 24px; }
   .msg { min-height: 1.3em; margin: 0; font-size: 14px; color: var(--mal); }
@@ -42,7 +46,8 @@
   /* principal */
   header.cab { position: sticky; top: 0; z-index: 10; background: var(--tinta); color: #fff; padding: max(10px, env(safe-area-inset-top)) 14px 12px; }
   .cab-fila { display: flex; align-items: center; gap: 8px; max-width: 760px; margin: 0 auto; }
-  .cab-fila img { height: 26px; width: auto; max-width: 84px; object-fit: contain; filter: brightness(0) invert(1); opacity: .95; }
+  /* v1.3.3: separación entre el logo y el título (como en el panel) */
+  .cab-titulo { border-left: 1px solid rgba(255,255,255,.28); padding-left: 10px; margin-left: 2px; }
   .cab-titulo { flex: 1; min-width: 0; }
   .cab-titulo small { display: block; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
   .cab-titulo b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -170,7 +175,7 @@ function leerMemoria() {
 let M = leerMemoria();
 function guardarMemoria() { try { localStorage.setItem(CLAVE, JSON.stringify(M)); } catch {} }
 const pendientes = (slug = null) => Object.entries(M.cola).reduce((n, [k, c]) => n + (slug && k !== slug ? 0 : Object.keys(c).length), 0);
-function guardarLista() { M.listas[S.slug] = { nombre: S.proyectos.find(p => p.slug === S.slug)?.nombre || S.slug, invitados: S.lista, preguntas: S.preguntas, ts: S.sync || Date.now() }; guardarMemoria(); }
+function guardarLista() { M.listas[S.slug] = { nombre: S.proyectos.find(p => p.slug === S.slug)?.nombre || S.slug, invitados: S.lista, preguntas: S.preguntas, mesas: S.mesas || null, ts: S.sync || Date.now() }; guardarMemoria(); }
 function aplicarCola() {
   const c = M.cola[S.slug] || {};
   for (const [cod, e] of Object.entries(c)) { const g = S.lista.find(x => x.codigo === cod); if (g) { g.ingresoPases = e.pases; g.ingresoFecha = e.pases ? e.cuando : null; } }
@@ -191,7 +196,7 @@ function pantallaLogin(msg = '') {
   S.modo = ''; clearInterval(S.timer);
   const n = pendientes();
   $('#app').innerHTML = `<main class="acceso"><form id="f-login" novalidate>
-    <img src="assets/logo_parteydetalles.png" alt="Parte y Detalles" onerror="this.hidden=true">
+    ${P.logoHTML(44)}
     <p class="marca">Modo recepción</p><h1>Registro de ingreso</h1>
     ${n ? `<p class="alerta" style="margin:0">Hay <b>${n}</b> ${n === 1 ? 'ingreso guardado' : 'ingresos guardados'} en este celular. Se enviarán al ingresar.</p>` : ''}
     <div><label for="l-email">Correo</label><input id="l-email" class="campo" type="email" autocomplete="email" value="${esc(M.email)}" required></div>
@@ -268,10 +273,12 @@ function layout() {
   $('#app').innerHTML = `
   <header class="cab">
     <div class="cab-fila">
-      <img src="assets/logo_parteydetalles.png" alt="" onerror="this.hidden=true">
+      ${P.logoHTML(32, 'logo-cab', true)}
       <div class="cab-titulo"><small>Recepción</small>${S.proyectos.length > 1
         ? `<select id="sel-p" aria-label="Evento">${S.proyectos.map(x => `<option value="${esc(x.slug)}" ${x.slug === S.slug ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select>`
         : `<b>${esc(p ? p.nombre : S.slug)}</b>`}</div>
+      <button class="icono" id="b-mesas" aria-label="Gestor de Mesas (plano)" title="Gestor de Mesas (plano)" hidden>${P.iconoPlano(22)}</button>
+      <button class="icono" id="b-vivo" aria-label="Pantalla de llegadas en vivo" title="Pantalla de llegadas en vivo" hidden>📺</button>
       <button class="icono" id="b-sync" aria-label="Actualizar" title="Actualizar">${ico('sync')}</button>
       <button class="icono" id="b-salir" aria-label="Cerrar sesión" title="Cerrar sesión">${ico('out')}</button>
     </div>
@@ -295,13 +302,25 @@ function layout() {
   $('#b-sync').onclick = () => S.modo === 'sesion' ? cargar(true) : pantallaLogin();
   $('#b-salir').onclick = salir;
   $('#b-scan').onclick = escanear;
+  /* v1.3: plano de mesas en solo lectura («¿dónde se sienta…?» y quién ya llegó, asiento por asiento). Sin el SQL de v1.3 igual
+     funciona: arma las mesas con la columna Mesa de cada invitado (sin el orden de los asientos). */
+  const conMesas = abrir => { if (window.PYD_MESAS) return abrir(); const sc = document.createElement('script'); sc.src = P.ruta('mesas'); sc.onload = abrir; sc.onerror = () => toast('No se pudo abrir el plano (sin conexión).', true); document.head.appendChild(sc); };
+  const proyPlano = () => ({ nombre: S.proyectos.find(p => p.slug === S.slug)?.nombre || S.slug, tarjeta: { mesas: S.mesas } });
+  $('#b-mesas').onclick = () => conMesas(() => PYD_MESAS.abrir({ proyecto: proyPlano(), invitados: S.lista, soloLectura: true }));
+  /* v1.3.1 · Pantalla de llegadas en vivo (para un televisor o proyector en la entrada/salón): el plano con ✓ a medida que llegan y la
+     lista de las últimas llegadas. Los ingresos de TODOS los celulares de recepción se leen de nuevo cada 5 s (mientras está abierta). */
+  $('#b-vivo').onclick = () => conMesas(() => {
+    let viva = true; S.vivo = true;
+    PYD_MESAS.abrir({ proyecto: proyPlano(), invitados: S.lista, vivo: true, cada: 5000, alCerrar: () => { viva = false; S.vivo = false; },
+      fuente: async () => { if (viva && S.modo === 'sesion') await cargar(); return S.lista; } });
+  });
   $('#sel-p')?.addEventListener('change', e => { S.slug = e.target.value; localStorage.setItem('pyd.staff.ultimo', S.slug); history.replaceState(null, '', '?p=' + S.slug); S.lista = []; desdeMemoria(); if (S.modo === 'sesion') cargar(); });
   $('#lista').addEventListener('click', e => { const f = e.target.closest('[data-cod]'); if (f) abrirFicha(f.dataset.cod); });
   $('#estado').addEventListener('click', e => { if (e.target.closest('[data-login]')) pantallaLogin(); });
 }
 function desdeMemoria() {
   const L = M.listas[S.slug];
-  if (L) { S.lista = L.invitados || []; S.preguntas = L.preguntas || []; S.sync = L.ts || 0; aplicarCola(); }
+  if (L) { S.lista = L.invitados || []; S.preguntas = L.preguntas || []; S.mesas = L.mesas || null; S.sync = L.ts || 0; aplicarCola(); }
   pintar(); estado();
 }
 function estado() {
@@ -326,7 +345,7 @@ async function cargar(manual = false) {
     toast(data?.error === 'no_autorizado' ? 'Sin permiso de recepción en este evento.' : 'No se pudo cargar la lista.', true); return;
   }
   marcarRed(true);
-  S.lista = data.invitados || []; S.preguntas = data.proyecto?.preguntas || []; S.sync = Date.now();
+  S.lista = data.invitados || []; S.preguntas = data.proyecto?.preguntas || []; S.mesas = data.mesas || null; S.sync = Date.now();   // mesas: plano (v1.3, si el SQL está al día)
   aplicarCola(); guardarLista(); pintar(); estado();
   if (S.abierto) pintarFicha();
   if (manual) toast('Lista actualizada');
@@ -371,6 +390,8 @@ function etiqueta(g) {
 }
 function pintar() {
   if (!$('#lista')) return;
+  const bm = $('#b-mesas'); if (bm) bm.hidden = !S.lista.some(g => g.mesa);
+  const bv = $('#b-vivo'); if (bv) bv.hidden = !S.lista.some(g => g.mesa) || S.modo !== 'sesion';
   const L = S.lista, conf = L.reduce((s, g) => s + confirmados(g), 0), dentro = L.reduce((s, g) => s + (g.ingresoPases || 0), 0);
   const fam = L.filter(g => g.ingresoPases > 0).length;
   $('#conts').innerHTML = `
@@ -401,6 +422,13 @@ function abrirFicha(cod) {
   S.abierto = cod; nIngreso = g.ingresoPases || confirmados(g) || 0;
   pintarFicha(); if (!dlgF.open) dlgF.showModal();
 }
+/* v1.3.2 · Llegadas de último momento: quien no tiene lugar en el plano (sin mesa) va al espacio «comodín» que marcaron los novios
+   (p. ej. una mesa lounge). Si tiene mesa aunque haya dicho que no, su lugar sigue reservado (en el plano se ve con borde rojo). */
+function lugarComodin(g) {
+  const zonas = (S.mesas && Array.isArray(S.mesas.zonas)) ? S.mesas.zonas : [], cm = zonas.find(z => z && z.comodin);
+  if (g.mesa) return g.asistencia === 'no' ? ` Conserva su lugar en la <b>Mesa ${esc(g.mesa)}</b>.` : '';
+  return cm ? ` Sin lugar en el plano: ubícalo en <b>${esc(cm.nombre)}</b> (espacio comodín).` : (g.asistencia === 'si' ? ' No tiene mesa asignada.' : '');
+}
 function pintarFicha() {
   const g = S.lista.find(x => x.codigo === S.abierto); if (!g) return;
   const c = confirmados(g), resp = g.respuestas || {}, enCola = (M.cola[S.slug] || {})[g.codigo];
@@ -414,7 +442,7 @@ function pintarFicha() {
       <div class="dato"><b>${c}<small style="font-size:15px;color:var(--suave)"> / ${g.pases}</small></b><span>Pases confirmados / asignados</span></div>
       <div class="dato"><b>${esc(g.mesa || '—')}</b><span>Mesa</span></div>
     </div>
-    ${g.asistencia !== 'si' ? `<div class="alerta">${g.asistencia === 'no' ? 'Este invitado indicó que <b>no asistirá</b>.' : 'Este invitado <b>no confirmó</b> su asistencia.'} Puedes registrar su ingreso igualmente.</div>` : ''}
+    ${g.asistencia !== 'si' ? `<div class="alerta">${g.asistencia === 'no' ? 'Este invitado indicó que <b>no asistirá</b>.' : 'Este invitado <b>no confirmó</b> su asistencia.'} Puedes registrar su ingreso igualmente.${lugarComodin(g)}</div>` : lugarComodin(g) ? `<div class="alerta">${lugarComodin(g)}</div>` : ''}
     ${g.acompanantes || filas ? `<dl class="bloque">${g.acompanantes ? `<dt>Acompañantes</dt><dd>${esc(g.acompanantes)}</dd>` : ''}${filas}</dl>` : ''}
     <div class="stepper">
       <button type="button" id="menos" aria-label="Uno menos">−</button>
