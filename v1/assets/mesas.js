@@ -60,6 +60,7 @@
       selTool: 'Seleccionar', selTip: 'Arrastra sobre el plano para elegir varias mesas y espacios (con el mouse también funciona sin activar esta herramienta)',
       gN: '{n} elementos elegidos', gMover: 'Arrástralos para moverlos juntos · flechas = 10 px', gBorrar: 'Borrar', gQuitar: 'Deseleccionar',
       gConfirma: '¿Borrar {m} mesas y {z} espacios? {p} personas quedarán sin mesa (puedes deshacer).',
+      verLista: 'ver lista ▲', ocultarLista: 'ver plano ▼', tocaMesa: 'Toca una mesa en el plano para sentar a {n}',
       lyT: 'Leyenda', lyLlego: 'Llegó', lyEspera: 'Por llegar', lyNo: 'Respondió que no', lyLibre: 'Libre', asignadosDe: 'de {n} lugares asignados'
     },
     en: {
@@ -92,6 +93,7 @@
       selTool: 'Select', selTip: 'Drag over the plan to pick several tables and areas (with a mouse it also works without this tool)',
       gN: '{n} items selected', gMover: 'Drag them to move them together · arrows = 10 px', gBorrar: 'Delete', gQuitar: 'Deselect',
       gConfirma: 'Delete {m} tables and {z} areas? {p} people will be left without a table (you can undo).',
+      verLista: 'see list ▲', ocultarLista: 'see plan ▼', tocaMesa: 'Tap a table on the plan to seat {n}',
       lyT: 'Legend', lyLlego: 'Arrived', lyEspera: 'Not yet', lyNo: 'Replied no', lyLibre: 'Free', asignadosDe: 'of {n} assigned seats'
     }
   };
@@ -224,7 +226,7 @@
     pos.forEach(function (p, k) {
       var x = sillas[k] || { clase: 'libre' }, c = x.clase, rojo = c === 'baja' || !!x.no, fill = c === 'libre' ? '#fff' : (x.color || '#b08d57'), st = c === 'libre' ? '#ddd2c0' : rojo ? '#dc2626' : c === 'mio' || c === 'hit' ? '#292524' : '#fff';
       var op = c === 'pend' ? .6 : c === 'ocupado' ? .55 : c === 'baja' ? .7 : 1;
-      s += '<g' + (o.clic ? ' data-k="' + k + '" style="cursor:' + (x.toca === false ? 'not-allowed' : 'pointer') + '"' : '') + '><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (c === 'mio' || c === 'hit' ? R + 2 : R) + '" fill="' + fill + '" fill-opacity="' + op + '" stroke="' + st + '" stroke-width="' + (rojo ? 3 : c === 'mio' || c === 'hit' ? 3 : 1.5) + '"/>';
+      s += '<g' + (o.clic ? ' data-k="' + k + '" class="s-' + c + '" style="cursor:' + (x.toca === false ? 'not-allowed' : 'pointer') + '"' : '') + '><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (c === 'mio' || c === 'hit' ? R + 2 : R) + '" fill="' + fill + '" fill-opacity="' + op + '" stroke="' + st + '" stroke-width="' + (rojo ? 3 : c === 'mio' || c === 'hit' ? 3 : 1.5) + '"/>';
       s += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 4).toFixed(1) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="10.5" fill="' + (c === 'libre' ? '#c4b8a6' : '#fff') + '">' + esc(c === 'libre' ? (o.sinNumeros ? '' : k + 1) : x.txt || '') + '</text>';
       if (c === 'llego') s += '<circle cx="' + (p.x + 11).toFixed(1) + '" cy="' + (p.y + 11).toFixed(1) + '" r="7" fill="#16a34a" stroke="#fff" stroke-width="1.5"/><text x="' + (p.x + 11).toFixed(1) + '" y="' + (p.y + 14.5).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">✓</text>';
       if (o.nombres && x.nombre) {
@@ -403,6 +405,18 @@ canvas.confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none
 .bienvenida small{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#bbf7d0}.bienvenida b{display:block;font:italic 700 28px/1.15 Georgia,serif;margin-top:4px}.bienvenida span{display:block;margin-top:4px;font-size:15px;color:#dcfce7}\
 @keyframes baja{from{opacity:0;transform:translate(-50%,-20px)}}\
 @media (max-width:760px){.cuerpo{flex-direction:column-reverse}.lectura .lado{height:30%}.lado{width:auto;height:38%;border-right:0;border-top:1px solid #e7e5e4}.cab h1{font-size:18px}.oculta-movil{display:none}.llegadas{width:auto;height:35%}.vivo .cuerpo{flex-direction:column}}\
+.asa{display:none}.tipsel{display:none}\
+@media (max-width:760px){\
+.m:not(.vivo) .cab{gap:6px;padding:6px 10px}.m:not(.vivo) .cab .b{padding:6px 10px;font-size:13px}.m:not(.vivo) .cab h1{font-size:16px}.m:not(.vivo) .cab .logo,.m:not(.vivo) .cab .sep{display:none}\
+.m:not(.vivo):not(.lectura) .cuerpo{display:block;position:relative}.m:not(.vivo):not(.lectura) .lienzo{position:absolute;inset:0}\
+.m:not(.vivo):not(.lectura) .lado{position:absolute;left:0;right:0;bottom:0;z-index:6;height:min(64%,520px);border-top:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);transform:translateY(calc(100% - 54px));transition:transform .28s cubic-bezier(.2,.8,.2,1)}\
+.m.hoja .lado{transform:none!important}\
+.asa{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;height:54px;width:100%;border:0;background:none;font:700 14px/1.2 system-ui,sans-serif;color:#292524;cursor:pointer}\
+.asa i{position:absolute;top:7px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:5px;background:#d6d3d1}.asa b{color:#b45309}\
+.m:not(.vivo):not(.lectura) .zoom{bottom:66px}.zoom .b{min-width:42px;min-height:40px}\
+.tipsel{position:absolute;left:10px;right:10px;top:10px;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#292524;color:#fff;font:600 13.5px/1.3 system-ui,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.25)}\
+.tipsel[hidden]{display:none}.tipsel button{all:unset;cursor:pointer;flex:none;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16)}\
+.lectura .asa{display:none}}\
 ';
 
   /* ================================================================ confeti (pequeño, para «¡todos tienen mesa!») */
@@ -618,12 +632,12 @@ canvas.confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none
           '<button class="b" id="b-mesa">' + esc(T('agregar')) + '</button><button class="b" id="b-zona" title="' + esc(T('espTit')) + '">' + esc(T('espacio')) + '</button><button class="b" id="b-lazo" aria-pressed="false" title="' + esc(T('selTip')) + '">⬚<span class="oculta-movil ocl"> ' + esc(T('selTool')) + '</span></button><button class="b" id="b-sug">' + esc(T('sugerir')) + '</button><button class="b" id="b-undo" title="Ctrl+Z">↶<span class="oculta-movil ocl"> ' + esc(T('deshacer')) + '</span></button>') +
         '<button class="b oculta-movil" id="b-ayuda">?</button><button class="b" id="b-print" title="' + esc(T('imprimir')) + '">🖨<span class="oculta-movil ocl"> ' + esc(T('imprimir')) + '</span></button>' +
         (lectura ? '' : '<button class="b p" id="b-guardar">' + esc(T('guardar')) + '</button>')) +
-      '<button class="b" id="b-cerrar" aria-label="' + esc(T('cerrar')) + '">✕</button></div>' +
+      (opts.fijo ? '' : '<button class="b" id="b-cerrar" aria-label="' + esc(T('cerrar')) + '">✕</button>') + '</div>' +   // fijo (v1.3.6): pantalla en vivo pública, sin cerrar
       '<p class="ayuda" id="ayuda" hidden><span>• ' + esc(T('ay1')) + '</span><span>• ' + esc(T('ay2')) + '</span><span>• ' + esc(T('ay3')) + '</span><span>• ' + esc(T('ay4')) + '</span></p>' +
-      '<div class="cuerpo"><aside class="lado"><div class="top"><input type="search" id="q" placeholder="' + esc(T('buscar')) + '" autocomplete="off">' +
+      '<div class="cuerpo"><aside class="lado">' + (lectura ? '' : '<button type="button" class="asa" id="asa" aria-expanded="false"><i></i><span id="asa-t"></span></button>') + '<div class="top"><input type="search" id="q" placeholder="' + esc(T('buscar')) + '" autocomplete="off">' +
       (lectura ? '' : '<label><input type="checkbox" id="c-pend"> ' + esc(T('pendientes')) + '</label><label><input type="checkbox" id="c-no"> ' + esc(T('incluirNo')) + '</label><div class="selinfo" id="selinfo"></div>') +
       '</div><div class="leyenda" id="leyenda"></div><div id="avisos"></div><div class="ubicar" id="ubicar"></div></aside>' +
-      '<div class="lienzo" id="lienzo"><div class="escala" id="escala"></div>' + (vivo ? '<div class="lyvivo" id="lyvivo"></div>' : '') + '<div class="zoom"><button class="b" id="z-menos" aria-label="−">−</button><button class="b" id="z-fit">' + esc(T('ajustar')) + '</button><button class="b" id="z-mas" aria-label="+">＋</button></div></div>' +
+      '<div class="lienzo" id="lienzo"><div class="escala" id="escala"></div>' + (lectura ? '' : '<div class="tipsel" id="tipsel" hidden></div>') + (vivo ? '<div class="lyvivo" id="lyvivo"></div>' : '') + '<div class="zoom"><button class="b" id="z-menos" aria-label="−">−</button><button class="b" id="z-fit">' + esc(T('ajustar')) + '</button><button class="b" id="z-mas" aria-label="+">＋</button></div></div>' +
       (vivo ? '<aside class="llegadas"><h3>' + esc(T('vivoUlt')) + '</h3><ol id="llegadas"></ol></aside>' : '') + '</div></div>';
     var $ = function (id) { return raiz.getElementById(id); }, M = raiz.querySelector('.m');
     var prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
@@ -720,7 +734,22 @@ canvas.confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none
         return '<button type="button" data-cat="' + esc(k) + '" aria-pressed="' + (st.cat === k) + '" style="--c:' + colorDe[k] + '"><i></i>' + esc(GRUPOS[k].nombre) + '</button>'; }).join('');
       pintarSel();
     }
+    /* v1.3.6 · celular: la lista es una hoja que sube desde abajo (manija «Por ubicar: N»); al tocar a alguien se baja sola y un aviso
+       sobre el plano dice «toca la mesa». Pellizcar con dos dedos acerca o aleja el plano. */
+    function esMovil() { return window.matchMedia && matchMedia('(max-width:760px)').matches; }
+    function hoja(abrir) { M.classList.toggle('hoja', !!abrir); var a = $('asa'); if (a) a.setAttribute('aria-expanded', String(!!abrir)); }
+    function pintarAsa() {
+      var a = $('asa-t'); if (!a) return;
+      var n = G.filter(function (g) { return !g.mesa && elegible(g); }).reduce(function (t, g) { return t + g.p.n; }, 0);
+      a.innerHTML = esc(T('porUbicar')) + ': <b>' + n + '</b> · ' + esc(M.classList.contains('hoja') ? T('ocultarLista') : T('verLista'));
+    }
     function pintarSel() {
+      var tp = $('tipsel'), cs0 = st.sel && st.sel.cods || [];
+      if (tp) {
+        tp.hidden = !(cs0.length && esMovil());
+        if (!tp.hidden) { tp.innerHTML = '<span style="flex:1">' + esc(T('tocaMesa', { n: cs0.length === 1 ? porCod[cs0[0]].nombre.split(/\s+/)[0] : cs0.length })) + '</span><button type="button" id="tip-x">✕</button>'; tp.querySelector('#tip-x').onclick = function () { st.sel = null; pintarLado(); }; hoja(false); }
+      }
+      pintarAsa();
       var s = $('selinfo'); if (!s) return;
       var cods = st.sel && st.sel.cods || [];
       s.innerHTML = cods.length ? '<button type="button" id="b-desel" title="' + esc(T('quitarSel')) + '">✕</button><span>' + esc(T('elegidas', { n: cods.length, p: cods.reduce(function (t, c) { return t + porCod[c].p.n; }, 0) })) + '</span>' : '';
@@ -786,6 +815,29 @@ canvas.confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none
 
     /* ---------- arrastrar (pointer events: mouse y dedo) o tocar */
     var arr = null, fantasma = null, tip = null;
+    var asa = $('asa'); if (asa) asa.onclick = function () { hoja(!M.classList.contains('hoja')); pintarAsa(); };
+    /* pellizco (dos dedos) para el zoom: mantiene fijo el punto entre los dedos */
+    var dedos = {}, pinza = null;
+    function distDedos() { var p = Object.keys(dedos).map(function (k) { return dedos[k]; }); return { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 }; }
+    $('lienzo').addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'touch') return; dedos[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (Object.keys(dedos).length === 2) {
+        arr = null; if (fantasma) { fantasma.remove(); fantasma = null; }
+        var l = $('lienzo'), r = l.getBoundingClientRect(), dd = distDedos();
+        pinza = { d: dd.d, z: st.zoom, px: (l.scrollLeft + dd.x - r.left) / st.zoom, py: (l.scrollTop + dd.y - r.top) / st.zoom };
+        e.stopPropagation();
+      }
+    }, true);
+    $('lienzo').addEventListener('pointermove', function (e) {
+      if (!dedos[e.pointerId]) return; dedos[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (!pinza || Object.keys(dedos).length < 2) return;
+      e.stopPropagation(); e.preventDefault();
+      var l = $('lienzo'), r = l.getBoundingClientRect(), dd = distDedos(), z = Math.max(.25, Math.min(2.5, pinza.z * dd.d / Math.max(10, pinza.d)));
+      st.zoom = z; $('escala').style.transform = 'scale(' + z + ')';
+      l.scrollLeft = pinza.px * z - (dd.x - r.left); l.scrollTop = pinza.py * z - (dd.y - r.top);
+    }, true);
+    var finDedo = function (e) { if (!dedos[e.pointerId]) return; delete dedos[e.pointerId]; if (pinza && Object.keys(dedos).length < 2) { pinza = null; e.stopPropagation(); pintarMesas(); } };
+    $('lienzo').addEventListener('pointerup', finDedo, true); $('lienzo').addEventListener('pointercancel', finDedo, true);
     function bajo(x, y) { return raiz.elementFromPoint ? raiz.elementFromPoint(x, y) : document.elementFromPoint(x, y); }
     function destino(x, y) {
       var e = bajo(x, y); if (!e || !e.closest) return null;
@@ -1213,7 +1265,7 @@ canvas.confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none
       }
     }
     document.addEventListener('keydown', teclas, true);
-    $('b-cerrar').onclick = function () { cerrar(); };
+    if ($('b-cerrar')) $('b-cerrar').onclick = function () { cerrar(); };
     if (!vivo) { $('b-print').onclick = imprimir; $('b-ayuda').onclick = function () { $('ayuda').hidden = !$('ayuda').hidden; }; }
     /* la búsqueda resalta en el plano hasta que se borre; se lleva la vista a la primera coincidencia solo cuando cambia el texto */
     var qT = 0;

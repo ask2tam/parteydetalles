@@ -42,6 +42,23 @@
   #rt-estado { position: fixed; left: 12px; bottom: 12px; z-index: 40; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
                font: 600 12px/1.2 system-ui, sans-serif; background: #fff; color: #57534e; box-shadow: 0 4px 14px rgba(0,0,0,.12); border: 1px solid #e7e5e4; }
   #rt-estado i { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
+  /* v1.3.6 · celular: indicadores en una fila deslizable y compactos (antes ocupaban toda la primera pantalla) */
+  @media (max-width: 639px) {
+    #kpis { display: flex; overflow-x: auto; gap: .5rem; margin: 0 -.75rem; padding: 0 .75rem 6px; scroll-snap-type: x proximity; scroll-padding-inline: .75rem; scrollbar-width: none; }
+    #kpis::-webkit-scrollbar { display: none; }
+    #kpis > * { flex: 0 0 auto; min-width: 8.6rem; padding: .6rem .8rem !important; border-radius: 1rem; scroll-snap-align: start; }
+    #kpis .text-2xl { font-size: 1.25rem; line-height: 1.6rem; } #kpis .mt-1 { margin-top: 0; } #kpis .mt-2 { margin-top: .35rem; }
+    main { padding-left: .75rem !important; padding-right: .75rem !important; }
+  }
+  /* barra de selección: flotante abajo (ya no empuja la lista) */
+  #selbar { width: min(calc(100% - 1.5rem), 56rem); animation: subir .22s ease-out; }
+  @keyframes subir { from { transform: translateY(16px); opacity: 0; } }
+  body.con-sel main { padding-bottom: 6.5rem; } body.con-sel #rt-estado { display: none; }
+  /* respuestas del formulario bajo cada invitado (vista lista) */
+  tr.con-det > td { border-bottom: 0; } tr.det td { padding-top: 0; }
+  .rchip { display: inline-flex; align-items: baseline; gap: .3rem; max-width: 22rem; min-width: 0; padding: .1rem .45rem; border-radius: .4rem; background: #fafaf9; box-shadow: inset 0 0 0 1px #e7e5e4; font-size: 11.5px; line-height: 1.35; color: #44403c; }
+  .rchip > b { flex: none; font-weight: 600; color: #a8a29e; } .rchip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rchip.msg { background: #fdf8ef; box-shadow: inset 0 0 0 1px #f1e3c6; font-style: italic; color: #57534e; }
   #rt-estado.off i { background: #f59e0b; animation: parpadeo 1s steps(1) infinite; }
   .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .escribiendo::after { content: '▍'; animation: parpadeo 1s steps(1) infinite; color: #a3825c; }
@@ -89,8 +106,9 @@ const altaPendiente = () => localStorage.getItem('pyd.alta') || '';
 const sb = window.supabase.createClient(P.SUPABASE_URL, P.SUPABASE_ANON);
 const S = {
   user: null, perfil: null, proyectos: [], p: null, lista: [], sel: new Set(), canal: null, recientes: new Map(),
+  detalle: localStorage.getItem('panel.detalle') !== '0',             // v1.3.6: respuestas bajo cada invitado (vista lista)
   hist: null,                                                   // historial del evento (cambios de respuesta, línea de tiempo de la historia); se carga en segundo plano
-  q: '', seg: 'todos', cat: '', orden: 'fecha_registro', dir: 'desc', ordenAntes: null, parcial: false, motivos: new Map(), recuperando: VIENE_DE_RECUPERACION, ia: null,
+  q: '', seg: 'todos', cat: '', orden: localStorage.getItem('panel.orden') || 'ultima_modificacion', dir: localStorage.getItem('panel.dir') || 'desc', ordenAntes: null, parcial: false, motivos: new Map(), recuperando: VIENE_DE_RECUPERACION, ia: null,
   vista: localStorage.getItem('panel.vista') || (innerWidth < 768 ? 'tarjetas' : 'tabla')
 };
 const URL_PANEL = location.origin + location.pathname;
@@ -162,7 +180,9 @@ function hace(iso) {
 /* ------------------------------------------------------------------ valores por defecto (iguales a los de assets/rsvp.js) */
 /* v1.3.4 · textos del RSVP que se pueden cambiar por evento (formulario.textos): [clave de rsvp.js, nombre, texto por defecto] */
 const TEXTOS_FORM = [['asisLbl', 'Pregunta de asistencia', '*¿Asistirás a nuestra boda?'], ['si', 'Opción «sí»', 'Sí, asistiré'], ['no', 'Opción «no»', 'No podré asistir'],
-  ['msgLbl', 'Título del mensaje', 'Déjanos un mensajito'], ['msgAria', 'Destinatario del mensaje', 'Mensaje para los novios'], ['respNovios', 'Título de la respuesta', 'Respuesta de los novios']];
+  ['msgLbl', 'Título del mensaje', 'Déjanos un mensajito'], ['msgAria', 'Destinatario del mensaje', 'Mensaje para los novios'], ['respNovios', 'Título de la respuesta', 'Respuesta de los novios'],
+  ['cabTitulo', 'Título sobre el RSVP (página del evento)', '¿Vas a la mejor fiesta del año?'], ['cabTexto', 'Texto sobre el RSVP (página del evento)', 'Busca tu nombre, confirma y elige tu mesa en el plano.'],
+  ['cabCierre', 'Línea del cierre (página del evento)', 'Cierra el {fecha}']];
 const DEF_FORM = { elegir_mesa: false, textos: {}, preguntar_pases: true, permitir_mensaje: true, pedir_acompanantes: false, mostrar_saludo: true, mostrar_nombre_codigo: true, mostrar_fechas: true, mostrar_voltear: true, permitir_giro: true, sugerir_nombres: true, logo: { mostrar: false, ancho: 140 }, escala_fuente: 100, preguntas: [] };
 const DEF_TEXTOS = { etiqueta_pendiente: 'Save the date', etiqueta_si: 'Te esperamos', etiqueta_no: 'Gracias',
   mensaje_pendiente: 'Confirma tu asistencia antes del {fecha_limite}',
@@ -191,7 +211,7 @@ const TIPOS = [['texto', 'Texto corto'], ['parrafo', 'Texto largo'], ['opcion', 
 const PLANTILLAS_WA = [
   { id: 'simple', nombre: 'Simple y directo', texto: 'Hola {tratamiento} {nombre} 💛\n\nCon mucha alegría te compartimos nuestra invitación. Tienes {pases} reservado(s) para ti.\n\nConfirma tu asistencia aquí antes del {fecha_limite}:\n{link}\n\nCon cariño,\n{novios}' },
   { id: 'nos_casamos', nombre: '¡Nos casamos!', texto: '¡Hola, {nombre}! ✨\n\nQueremos compartir contigo una de las noticias más felices e importantes de nuestras vidas: *¡Nos casamos!* 💍💒\n\nNos encantaría contar con tu presencia para celebrar nuestro amor y este nuevo comienzo. Preparamos una invitación digital con todos los detalles del evento.\n\n📲 Ver invitación: {link}\n\nPor favor, no olvides confirmar tu asistencia desde el enlace antes del {fecha_limite}. ¡Nos hará muy felices verte ahí! ❤️\n\n{novios}' },
-  { id: 'nuevo_capitulo', nombre: 'Un nuevo capítulo', texto: 'Un nuevo capítulo comienza… 🤍✨\n\nQuerido(a) {nombre}:\n\nDespués de tantos momentos compartidos, risas, sueños y aventuras, llegó el momento de dar un paso muy especial en nuestras vidas. Nos hace mucha ilusión compartir contigo este día tan importante: *nuestro matrimonio*. 💍🥂\n\nQueremos celebrar el amor, la familia, la amistad y a todas esas personas que han sido parte de nuestra historia.\n\nTe invitamos a *confirmar tu asistencia* desde tu invitación hasta el {fecha_limite}, indicando el nombre completo de cada asistente:\n{link}\n\nCon mucho amor, esperamos contar contigo para celebrar este día tan especial. 🤍\n\n{novios}' },
+  { id: 'nuevo_capitulo', nombre: 'Un nuevo capítulo', texto: 'Un nuevo capítulo comienza… 💛✨\n\nQuerido(a) {nombre}:\n\nDespués de tantos momentos compartidos, risas, sueños y aventuras, llegó el momento de dar un paso muy especial en nuestras vidas. Nos hace mucha ilusión compartir contigo este día tan importante: *nuestro matrimonio*. 💍🥂\n\nQueremos celebrar el amor, la familia, la amistad y a todas esas personas que han sido parte de nuestra historia.\n\nTe invitamos a *confirmar tu asistencia* desde tu invitación hasta el {fecha_limite}, indicando el nombre completo de cada asistente:\n{link}\n\nCon mucho amor, esperamos contar contigo para celebrar este día tan especial. 💛\n\n{novios}' },
   { id: 'getting_married_en', nombre: "We're getting married!", idioma: 'en', texto: "Hello, {tratamiento} {nombre}!\n\nWe have some very special news we'd love to share with you: *We're getting married!* \uD83D\uDC8D\n\nIt would mean so much to us to have you there on this very special day, celebrating our love and the beginning of this new chapter in our lives together.\n\nYou can find all the details of our wedding at the following link:\n\n\uD83D\uDC8C View invitation: {link}\n\nWe would really appreciate it if you could confirm your attendance through the invitation. We truly hope to share this special day with you!\n\nWith love,\n{novios}" }
 ];
 const TONOS = ['Romántico', 'Divertido', 'Elegante', 'Breve', 'Familiar', 'Emotivo'];
@@ -215,6 +235,11 @@ const PI = {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',
   chev: '<path d="M6 9l6 6 6-6"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
 };
+Object.assign(PI, {                                                     // v1.3.6
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  story: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 9.5l4 2.5-4 2.5z" fill="currentColor"/><path d="M9 5.5h6"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>' });
 const ico = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${PI[n]}</svg>`;
 const BADGE = { si: ['Asistirá', 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'], no: ['No asistirá', 'bg-rose-50 text-rose-700 ring-rose-600/20'], pendiente: ['Pendiente', 'bg-amber-50 text-amber-700 ring-amber-600/20'] };
 const badge = i => { const [tx, c] = BADGE[estadoDe(i)]; return `<span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${c}">${tx}</span>`; };
@@ -349,7 +374,7 @@ async function pantallaAlta() {
   }
   $('#app').innerHTML = tarjetaAcceso(`
     <h2 class="mt-3 font-semibold">Crea tu cuenta</h2>
-    <p class="mt-1 text-sm text-stone-600"><span>Te invitaron a gestionar</span> <b data-notr>${esc(data.evento)}</b> <span>${data.rol === 'novios' ? t('como novios (panel de invitados).') : t('como staff (modo recepción).')}</span></p>
+    <p class="mt-1 text-sm text-stone-600"><span>Te invitaron a gestionar</span> <b data-notr>${esc(data.evento)}</b> <span>${data.rol === 'novios' ? t('como anfitrión (panel de invitados).') : t('como staff (modo recepción).')}</span></p>
     <form id="al" class="mt-4 grid gap-3" novalidate>
       <div><label class="${lbl}" for="al-email">Correo</label><input id="al-email" type="email" autocomplete="email" class="${campo}"></div>
       <div><label class="${lbl}" for="al-1">Contraseña</label><input id="al-1" type="password" autocomplete="new-password" class="${campo}"></div>
@@ -509,7 +534,7 @@ function abrirHistoria() {
   cargaHistoria = cargaHistoria || new Promise((ok, ko) => { if (window.PYD_HISTORIA) return ok(); const sc = document.createElement('script'); sc.src = P.ruta('historia'); sc.onload = ok; sc.onerror = () => { cargaHistoria = null; ko(new Error('no se pudo cargar la historia')); }; document.head.appendChild(sc); });
   cargaHistoria.then(() => PYD_HISTORIA.abrir({ proyecto: S.p, invitados: S.lista, historial: S.hist?.filas || null, idioma: IDIOMA,
     fuente: () => S.lista,                                                         // v1.3: la lámina «en vivo» se refresca con los ingresos que llegan por Realtime
-    ir: seg => { S.seg = seg; refrescar(); } })).catch(() => toast(t('No se pudo abrir la historia. Revisa tu conexión.'), 'error'));
+    ir: seg => { S.seg = seg; refrescar(); } })).catch(() => toast(t('No se pudo abrir el Story. Revisa tu conexión.'), 'error'));
 }
 /* MESA A MESA (v1.3): plano interactivo en assets/mesas.js (se carga la primera vez). La mesa de cada invitado sigue en invitados.mesa;
    la forma, posición y el orden de los asientos se guardan en proyectos.tarjeta.mesas (campo aditivo, sin SQL). */
@@ -577,7 +602,10 @@ async function recargar() {
    Ahora: temporizador corto (agrupa ráfagas de 150 ms y funciona en segundo plano), reconexión con «puesta al día» (lo cambiado desde
    el último dato, columna «actualizado»), puesta al día al volver a la pestaña, al recuperar la red y cada 30 s, y resaltado de 8 s. */
 let rtReintento = 0, rtEstado = '', rtSeguro = 0;
-const tms = x => Date.parse(String(x || '').replace(' ', 'T')) || 0;
+/* fechas: la API entrega «2026-12-03T23:31:05.1+00:00» pero el tiempo real puede entregar «2026-12-03 23:31:05.1+00» (Date.parse no lo entiende) */
+const tms = x => x ? (Date.parse(String(x).trim().replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')) || 0) : 0;
+const TS_INV = ['fecha_registro', 'primera_vista', 'ultima_vista', 'primera_respuesta', 'ultima_modificacion', 'whatsapp_enviado', 'ingreso_fecha', 'ingreso_marca', 'actualizado'];
+const normalizarFechas = r => { TS_INV.forEach(k => { if (r[k]) { const n = tms(r[k]); if (n) r[k] = new Date(n).toISOString(); } }); return r; };
 function marcaRT() { const m = S.lista.reduce((a, i) => Math.max(a, tms(i.actualizado)), 0); return m ? new Date(m).toISOString() : ''; }
 function estadoRT(e) {
   rtEstado = e; let b = document.getElementById('rt-estado');
@@ -617,7 +645,7 @@ function suscribir() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.p && S.canal) { if (rtEstado !== 'SUBSCRIBED') suscribir(); else ponerseAlDia(); programar(); } });
 window.addEventListener('online', () => { if (S.p && S.canal) suscribir(); });
-function upsertLocal(r) { const k = S.lista.findIndex(i => i.id === r.id); if (k >= 0) S.lista[k] = r; else S.lista.push(r); }
+function upsertLocal(r) { normalizarFechas(r); const k = S.lista.findIndex(i => i.id === r.id); if (k >= 0) S.lista[k] = r; else S.lista.push(r); }
 let pendiente = 0;
 function programar() { clearTimeout(pendiente); pendiente = setTimeout(refrescar, 150); }
 /* el destello sigue donde iba aunque la lista se repinte (usado por tabla() y tarjetas()) */
@@ -662,7 +690,7 @@ const SEGMENTOS = [
     ['ingreso', 'Ya ingresaron', i => i.ingreso_pases > 0]]]
 ];
 const SEG = Object.fromEntries(SEGMENTOS.flatMap(([, l]) => l.map(([k, n, f]) => [k, { n, f }])));
-const ORDENES = [['relevancia', 'Relevancia'], ['fecha_registro', 'Fecha de registro'], ['nombre', 'Nombre'], ['categoria', 'Categoría'], ['ultima_modificacion', 'Última respuesta'],
+const ORDENES = [['relevancia', 'Relevancia'], ['ultima_modificacion', 'Respuesta (luego registro)'], ['fecha_registro', 'Fecha de registro'], ['nombre', 'Nombre'], ['categoria', 'Categoría'],
   ['ultima_vista', 'Última vista'], ['pases_asignados', 'Pases'], ['mesa', 'Mesa'], ['estado', 'Estado']];
 function selectorProyecto() {
   if (S.proyectos.length < 2 && !esAdmin()) return `<h1 class="truncate text-lg font-semibold">${esc(S.p.nombre)}</h1>`;
@@ -674,19 +702,21 @@ function enlazarSelector() { $('#sel-p')?.addEventListener('change', e => { if (
 function layout() {
   $('#app').innerHTML = `
   <header class="sticky top-0 z-30 border-b border-stone-200 bg-stone-100/90 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl items-center gap-1 px-4 py-2.5 sm:gap-3">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-1 gap-y-1.5 px-3 py-2 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-2.5">
       <a href="${esc(P.WEB)}" target="_blank" rel="noopener" class="shrink-0" title="Parte y Detalles">${logo('h-9 sm:h-10')}</a>
       <div class="min-w-0 flex-1 border-l border-stone-300 pl-3 sm:pl-4">
         <p class="text-[11px] font-semibold uppercase tracking-[.2em] text-oro-600">Panel de invitados</p>
         <div id="titulo" class="min-w-0">${selectorProyecto()}</div>
         <p id="fecha-evento" class="text-xs leading-snug text-stone-500" hidden></p>
       </div>
-      <button id="b-historia" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-500 via-fuchsia-500 to-amber-400 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:brightness-110" title="${esc(t('La historia de tu evento, en una presentación'))}">✨<span class="hidden sm:inline">${t('Historia')}</span></button>
+      <div id="acciones-cab" class="order-last flex w-full items-center justify-end gap-1 border-t border-stone-200 pt-1.5 sm:order-none sm:w-auto sm:border-0 sm:pt-0">
+      <button id="b-historia" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-500 via-fuchsia-500 to-amber-400 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:brightness-110" title="${esc(t('El Story de tu evento: el RSVP en una presentación'))}">${ico('story', 'size-4')}<span>Story</span></button>
       <button id="b-mesas" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-oro-700 shadow-sm ring-1 ring-oro-200 hover:bg-oro-50" title="${esc(t('Gestor de Mesas: plano del salón, mesas y quién se sienta con quién'))}">${P.iconoPlano(18)}<span class="hidden sm:inline">${t('Gestor de Mesas')}</span></button>
       ${botonIdioma('hidden sm:inline-flex')}
       <button class="${icoBtn}" id="b-config" title="Configuración" aria-label="Configuración">${ico('gear')}</button>
       <button class="${icoBtn}" id="b-clave" title="Cambiar contraseña" aria-label="Cambiar contraseña">${ico('key')}</button>
       <button class="${icoBtn}" id="b-salir" title="Cerrar sesión" aria-label="Cerrar sesión">${ico('out')}</button>
+      </div>
     </div>
   </header>
   <main class="mx-auto max-w-7xl px-4 pb-6 pt-4">
@@ -697,44 +727,46 @@ function layout() {
         <span class="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-stone-400">${ico('search')}</span>
         <input id="q" type="search" placeholder="Buscar nombre, código, mesa, categoría, alergias…" autocomplete="off" spellcheck="false" class="${campo} pl-10" aria-label="Buscar">
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="seg" class="${campoA} max-w-64 py-2" aria-label="Filtrar">${SEGMENTOS.map(([g, l]) => { const o = l.map(([v, tx]) => `<option value="${v}" data-etq="${esc(tx)}">${t(tx)}</option>`).join(''); return g ? `<optgroup label="${esc(t(g))}">${o}</optgroup>` : o; }).join('')}</select>
-        <select id="cat" class="${campoA} max-w-48 py-2" aria-label="Categoría" hidden></select>
-        <div class="flex items-center gap-1">
-          <select id="orden" class="${campoA} py-2" aria-label="Ordenar por">${ORDENES.map(([v, tx]) => `<option value="${v}">${tx}</option>`).join('')}</select>
+      <div class="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+        <select id="seg" class="${campoA} min-w-0 py-2 sm:max-w-64" aria-label="Filtrar">${SEGMENTOS.map(([g, l]) => { const o = l.map(([v, tx]) => `<option value="${v}" data-etq="${esc(tx)}">${t(tx)}</option>`).join(''); return g ? `<optgroup label="${esc(t(g))}">${o}</optgroup>` : o; }).join('')}</select>
+        <select id="cat" class="${campoA} min-w-0 py-2 sm:max-w-48" aria-label="Categoría" hidden></select>
+        <div class="col-span-2 flex min-w-0 items-center gap-1">
+          <select id="orden" class="${campoA} min-w-0 flex-1 py-2 sm:flex-none" aria-label="Ordenar por">${ORDENES.map(([v, tx]) => `<option value="${v}">${tx}</option>`).join('')}</select>
           <button id="dir" class="${icoBtn} bg-white ring-1 ring-stone-300" aria-label="Invertir orden" title="Invertir orden">${ico('sort')}</button>
-        </div>
         <div class="flex rounded-xl bg-white p-0.5 ring-1 ring-stone-300" role="group" aria-label="Vista">
           <button id="v-tabla" class="rounded-lg px-2.5 py-1.5" title="Vista tabla" aria-label="Vista tabla">${ico('table')}</button>
           <button id="v-tarjetas" class="rounded-lg px-2.5 py-1.5" title="Vista tarjetas" aria-label="Vista tarjetas">${ico('cards')}</button>
         </div>
-        ${botonIdioma('sm:hidden ring-1 ring-stone-300 bg-white')}
+        <button id="v-det" class="${icoBtn} shrink-0 bg-white ring-1 ring-stone-300" title="${esc(t('Mostrar las respuestas bajo cada invitado'))}" aria-label="${esc(t('Mostrar respuestas'))}">${ico('list')}</button>
+        </div>
       </div>
     </section>
     <section class="mt-3 flex flex-wrap items-center gap-2">
       <button id="b-agregar" class="${btnP}">${ico('plus')} Agregar</button>
-      <button id="b-importar" class="${btnS}">${ico('up')} Importar Excel</button>
-      <button id="b-exportar" class="${btnS}" title="${esc(t('Exporta todos los invitados con sus datos completos (respaldo)'))}">${ico('down')} Exportar</button>
-      <button id="b-borrar-todo" class="${btn} text-rose-700 hover:bg-rose-50">${ico('trash')} Borrar todo</button>
+      <button id="b-importar" class="${btnS}" title="Importar Excel">${ico('up')} <span class="hidden sm:inline">Importar Excel</span><span class="sm:hidden">Importar</span></button>
+      <button id="b-exportar" class="${btnS}" title="${esc(t('Exporta los invitados a Excel con sus respuestas'))}">${ico('down')} <span class="hidden sm:inline">Exportar</span></button>
+      <button id="b-borrar-todo" class="${btn} text-rose-700 hover:bg-rose-50" title="Borrar todo">${ico('trash')} <span class="hidden sm:inline">Borrar todo</span></button>
       <p id="conteo" class="ml-auto text-sm text-stone-500"></p>
     </section>
-    <section id="selbar" class="sticky top-16 z-20 mt-3 hidden items-center gap-2 rounded-xl bg-stone-900 px-3 py-2 text-sm text-white shadow-lg"></section>
+    <section id="selbar" class="fixed inset-x-0 bottom-3 z-40 mx-auto hidden flex-wrap items-center gap-1 rounded-2xl bg-stone-900/95 px-3 py-2 text-sm text-white shadow-2xl ring-1 ring-black/10 backdrop-blur" aria-label="Acciones de la selección"></section>
     <section id="lista" class="mt-3"></section>
     ${piePagina()}
   </main>`;
   $('#q').addEventListener('input', e => {
     const antes = !!S.q.trim(); S.q = e.target.value; const ahora = !!S.q.trim();
     if (!antes && ahora && S.orden !== 'relevancia') { S.ordenAntes = [S.orden, S.dir]; S.orden = 'relevancia'; }
-    if (antes && !ahora && S.orden === 'relevancia') { [S.orden, S.dir] = S.ordenAntes || ['fecha_registro', 'desc']; S.ordenAntes = null; }
+    if (antes && !ahora && S.orden === 'relevancia') { [S.orden, S.dir] = S.ordenAntes || ['ultima_modificacion', 'desc']; S.ordenAntes = null; }
     refrescar();
   });
   $('#seg').addEventListener('change', e => { S.seg = e.target.value; refrescar(); });
   $('#cat').addEventListener('change', e => { S.cat = e.target.value; refrescar(); });
   $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { S.cat = S.cat === b.dataset.cat ? '' : b.dataset.cat; refrescar(); } });
-  $('#orden').addEventListener('change', e => { S.orden = e.target.value; S.ordenAntes = null; S.dir = ['nombre', 'mesa', 'estado', 'categoria'].includes(S.orden) ? 'asc' : 'desc'; refrescar(); });
-  $('#dir').addEventListener('click', () => { S.dir = S.dir === 'asc' ? 'desc' : 'asc'; refrescar(); });
+  const recordarOrden = () => { if (S.orden !== 'relevancia') { localStorage.setItem('panel.orden', S.orden); localStorage.setItem('panel.dir', S.dir); } };
+  $('#orden').addEventListener('change', e => { S.orden = e.target.value; S.ordenAntes = null; S.dir = ['nombre', 'mesa', 'estado', 'categoria'].includes(S.orden) ? 'asc' : 'desc'; recordarOrden(); refrescar(); });
+  $('#dir').addEventListener('click', () => { S.dir = S.dir === 'asc' ? 'desc' : 'asc'; recordarOrden(); refrescar(); });
   $('#v-tabla').addEventListener('click', () => cambiarVista('tabla'));
   $('#v-tarjetas').addEventListener('click', () => cambiarVista('tarjetas'));
+  $('#v-det').addEventListener('click', () => { S.detalle = !S.detalle; localStorage.setItem('panel.detalle', S.detalle ? '1' : '0'); refrescar(); });
   $('#b-agregar').addEventListener('click', () => editar(null));
   $('#b-importar').addEventListener('click', () => importar());
   $('#b-exportar').addEventListener('click', exportarMenu);
@@ -762,15 +794,38 @@ function respuestasTxt(i, sep = ' · ') {
   return preguntas().filter(q => r[q.id] != null).map(q => `${q.etiqueta}: ${Array.isArray(r[q.id]) ? r[q.id].join(', ') : q.tipo === 'sino' ? t(r[q.id] === 'si' ? 'Sí' : 'No') : r[q.id]}`).join(sep);
 }
 const enCategoria = i => S.cat === '__sin' ? !etiquetasDe(i).length : !S.cat || etiquetasDe(i).some(e => norm(e) === S.cat);
+/* v1.3.6 · Filtros por respuesta: una opción por alternativa de cada pregunta (opción, sí/no, varias) y «respondió» para las de texto.
+   Claves «f:<id de pregunta>:<n.º de alternativa | si | no | *>». Se rehacen al cambiar las preguntas. */
+function segForm() {
+  const out = [];
+  preguntas().forEach(q => {
+    const r = i => (i.respuestas || {})[q.id], e = etqCorta(q), tiene = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
+    if (q.tipo === 'sino') { out.push(['f:' + q.id + ':si', `${e}: ${t('Sí')}`, i => r(i) === 'si'], ['f:' + q.id + ':no', `${e}: ${t('No')}`, i => r(i) === 'no']); return; }
+    if ((q.tipo === 'opcion' || q.tipo === 'multiple') && (q.opciones || []).length) {
+      q.opciones.forEach((o, k) => out.push(['f:' + q.id + ':' + k, `${e}: ${o}`, i => Array.isArray(r(i)) ? r(i).includes(o) : r(i) === o]));
+      return;
+    }
+    out.push(['f:' + q.id + ':*', `${e}: ${t('respondieron')}`, i => tiene(r(i))]);
+  });
+  return out;
+}
+const segDe = k => SEG[k] || (String(k).startsWith('f:') ? (x => x && { n: x[1], f: x[2] })(segForm().find(x => x[0] === k)) : null);
 function coincide(i) {
-  const f = (SEG[S.seg] || SEG.todos).f;
+  const f = (segDe(S.seg) || SEG.todos).f;
   return f(i) && enCategoria(i);
 }
 /* Contadores de cada filtro (dentro de la categoría elegida), en el texto de cada opción */
 function contarSegmentos() {
   const sel = $('#seg'); if (!sel) return;
   const base = S.lista.filter(enCategoria);
+  const fs = segForm(), firma = fs.map(x => x[0] + x[1]).join('|');
+  if (sel.dataset.form !== firma) {                                          // preguntas nuevas o cambiadas: se rehace el grupo «Respuestas del formulario»
+    sel.querySelector('optgroup[data-form]')?.remove();
+    if (fs.length) sel.insertAdjacentHTML('beforeend', `<optgroup data-form label="${esc(t('Respuestas del formulario'))}">${fs.map(x => `<option value="${esc(x[0])}" data-notr></option>`).join('')}</optgroup>`);
+    sel.dataset.form = firma; sel.value = S.seg; if (sel.value !== S.seg) S.seg = 'todos';
+  }
   sel.querySelectorAll('option').forEach(o => { const s = SEG[o.value]; if (s) o.textContent = `${t(s.n)} · ${base.filter(s.f).length}`; });
+  sel.querySelectorAll('optgroup[data-form] option').forEach((o, k) => { const x = fs[k]; if (x) o.textContent = `${x[1]} · ${base.filter(x[2]).length}`; });
 }
 /* Campos de búsqueda (assets/buscar.js): el nombre pesa más; acompañantes, categoría, respuestas y mensajes menos */
 const camposBusqueda = i => {
@@ -783,7 +838,7 @@ const camposBusqueda = i => {
     { k: 'categoria', etiqueta: t('Categoría'), texto: i.categoria, peso: .6 },
     ...preguntas().filter(q => r[q.id] != null).map(q => ({ k: 'r_' + q.id, etiqueta: q.etiqueta, alias: q.etiqueta, peso: .5,
       texto: Array.isArray(r[q.id]) ? r[q.id].join(', ') : q.tipo === 'sino' ? t(r[q.id] === 'si' ? 'Sí' : 'No') : r[q.id] })),
-    { k: 'mensaje', etiqueta: t('Mensaje'), texto: i.mensaje, peso: .35 }, { k: 'respuesta_novios', etiqueta: t('Respuesta de los novios'), texto: i.respuesta_novios, peso: .35 }
+    { k: 'mensaje', etiqueta: t('Mensaje'), texto: i.mensaje, peso: .35 }, { k: 'respuesta_novios', etiqueta: t('Respuesta de los anfitriones'), texto: i.respuesta_novios, peso: .35 }
   ];
 };
 function visibles() {
@@ -797,12 +852,16 @@ function visibles() {
     if (k === 'relevancia') return lista;
     base.length = 0; base.push(...lista);
   } else if (k === 'relevancia') return base.sort((a, b) => b.id - a.id);
-  const val = i => k === 'estado' ? ord[estadoDe(i)] : k === 'categoria' ? etiquetasDe(i)[0] : i[k];
+  /* v1.3.6 · Las fechas se comparan como fechas: el tiempo real envía «2026-12-03 23:31:05+00» y la API «2026-12-03T23:31:05+00:00»;
+     comparadas como texto, lo recién llegado quedaba ABAJO aunque el orden fuera por respuesta. Empates: registro más reciente primero. */
+  const FECHAS = { ultima_modificacion: 1, ultima_vista: 1, fecha_registro: 1, primera_respuesta: 1, ingreso_fecha: 1 };
+  const val = i => k === 'estado' ? ord[estadoDe(i)] : k === 'categoria' ? etiquetasDe(i)[0] : FECHAS[k] ? (tms(i[k]) || null) : i[k];
+  const desempate = (a, b) => (tms(b.fecha_registro) - tms(a.fecha_registro)) || (b.id - a.id);
   return base.sort((a, b) => {
-    const x = val(a), y = val(b);
-    if (x == null || x === '') return 1; if (y == null || y === '') return -1;
-    if (typeof x === 'number') return (x - y) * d;
-    return String(x).localeCompare(String(y), 'es', { numeric: true, sensitivity: 'base' }) * d;
+    const x = val(a), y = val(b), vx = x == null || x === '', vy = y == null || y === '';
+    if (vx || vy) return vx && vy ? desempate(a, b) : vx ? 1 : -1;
+    const c = typeof x === 'number' ? (x - y) * d : String(x).localeCompare(String(y), 'es', { numeric: true, sensitivity: 'base' }) * d;
+    return c || desempate(a, b);
   });
 }
 function kpis() {
@@ -872,9 +931,9 @@ function fechaEvento() {
   const dias = d => Math.ceil((d - Date.now()) / DIA), partes = [];
   if (ini && !isNaN(ini)) {
     const n = dias(ini), f = ini.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-    partes.push(`<span title="${esc(fmt(ini.toISOString()))}">💍 ${esc(f)} · <b class="font-semibold text-stone-700">${n > 1 ? t('faltan') + ' ' + n + ' ' + t('días') : n === 1 ? t('¡es mañana!') : n === 0 ? t('¡es hoy!') : t('ya fue')}</b></span>`);
-  } else if (T.fecha) partes.push(`<span>💍 <span data-notr>${esc(T.fecha)}</span></span>`);
-  if (lim && !isNaN(lim)) { const n = dias(lim); partes.push(`<span>📨 RSVP ${n > 0 ? t('cierra en') + ' ' + n + ' ' + t(n === 1 ? 'día' : 'días') : t('cerrado')}</span>`); }
+    partes.push(`<span class="whitespace-nowrap" title="${esc(fmt(ini.toISOString()))}">${ico('cal', 'size-3.5 -mt-0.5 inline')} ${esc(f)} · <b class="font-semibold text-stone-700">${n > 1 ? t('faltan') + ' ' + n + ' ' + t('días') : n === 1 ? t('¡es mañana!') : n === 0 ? t('¡es hoy!') : t('ya fue')}</b></span>`);
+  } else if (T.fecha) partes.push(`<span>${ico('cal', 'size-3.5 -mt-0.5 inline')} <span data-notr>${esc(T.fecha)}</span></span>`);
+  if (lim && !isNaN(lim)) { const n = dias(lim); partes.push(`<span class="whitespace-nowrap">${ico('mail', 'size-3.5 -mt-0.5 inline')} RSVP ${n > 0 ? t('cierra en') + ' ' + n + ' ' + t(n === 1 ? 'día' : 'días') : t('cerrado')}</span>`); }
   box.innerHTML = partes.join('<span class="text-stone-300"> · </span>'); box.hidden = !partes.length;
 }
 function refrescar() {
@@ -886,6 +945,7 @@ function refrescar() {
   $('#dir').title = t(S.dir === 'asc' ? 'Orden ascendente' : 'Orden descendente');
   $('#v-tabla').className = `rounded-lg px-2.5 py-1.5 ${S.vista === 'tabla' ? 'bg-oro-100 text-oro-700' : 'text-stone-500'}`;
   $('#v-tarjetas').className = `rounded-lg px-2.5 py-1.5 ${S.vista === 'tarjetas' ? 'bg-oro-100 text-oro-700' : 'text-stone-500'}`;
+  $('#v-det').hidden = S.vista !== 'tabla'; $('#v-det').setAttribute('aria-pressed', !!S.detalle); $('#v-det').classList.toggle('!bg-oro-100', !!S.detalle); $('#v-det').classList.toggle('text-oro-700', !!S.detalle);
   $('#v-tabla').setAttribute('aria-pressed', S.vista === 'tabla'); $('#v-tarjetas').setAttribute('aria-pressed', S.vista === 'tarjetas');
   $('#conteo').textContent = (v.length === S.lista.length ? plural(S.lista.length, 'invitado', 'invitados') : `${v.length} de ${S.lista.length}`) + (S.parcial && v.length ? ' · ' + t('coincidencias parciales') : '');
   if (!S.lista.length) {
@@ -911,14 +971,25 @@ const telHtml = i => { if (!i.telefono) return '<span class="text-stone-300">—
 const pasesTxt = i => i.asistencia === 'si' ? `<b>${i.pases_confirmados}</b><span class="text-stone-400">/${i.pases_asignados}</span>` : i.asistencia === 'no' ? `<span class="text-stone-400">0/${i.pases_asignados}</span>` : `<span class="text-stone-500">${i.pases_asignados}</span>`;
 const marcas = i => { const r = respuestasTxt(i, '\n'), a = i.acompanantes ? t('Acompañantes') + ': ' + i.acompanantes : '';
   return `${i.mensaje ? `<span title="${esc(i.mensaje)}" class="text-oro-600">${ico('chat', 'size-4')}</span>` : ''}${r || a ? `<span title="${esc([a, r].filter(Boolean).join('\n'))}" class="text-sky-600">${ico('list', 'size-4')}</span>` : ''}${i.respuesta_novios ? `<span title="${esc(i.respuesta_novios)}" class="text-rose-500">${ico('heart', 'size-4')}</span>` : ''}`; };
+/* v1.3.6 · Vista previa compacta de las respuestas (preguntas, acompañantes, mensaje) en una segunda línea de la lista */
+const etqCorta = q => { const e = String(q.etiqueta || '').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F\u200D]/gu, '').replace(/[¿?¡!*:]/g, '').trim();
+  return e.length > 24 ? e.split(/\s+/).slice(0, 3).join(' ') + '…' : e; };
+const valorResp = (q, v) => Array.isArray(v) ? v.join(', ') : q.tipo === 'sino' ? t(v === 'si' ? 'Sí' : 'No') : String(v).replace(/\s*\n\s*/g, ' · ');
+function detalleHtml(i) {
+  const r = i.respuestas || {}, chips = preguntas().filter(q => r[q.id] != null && r[q.id] !== '' && !(Array.isArray(r[q.id]) && !r[q.id].length))
+    .map(q => `<span class="rchip" title="${esc(q.etiqueta + ': ' + valorResp(q, r[q.id]))}"><b>${esc(etqCorta(q))}</b><span data-notr>${esc(valorResp(q, r[q.id]))}</span></span>`);
+  if (i.acompanantes) chips.push(`<span class="rchip" title="${esc(i.acompanantes)}"><b>${t('Acompañantes')}</b><span data-notr>${esc(i.acompanantes)}</span></span>`);
+  if (i.mensaje) chips.push(`<span class="rchip msg" title="${esc(i.mensaje)}"><span data-notr>“${esc(i.mensaje)}”</span></span>`);
+  return chips.length ? `<div class="flex flex-wrap gap-1">${chips.join('')}</div>` : '';
+}
 function tabla(v) {
   const todos = v.length && v.every(i => S.sel.has(i.id));
   const th = (k, tx, c = '') => `<th scope="col" class="px-3 py-2.5 text-left text-xs font-semibold text-stone-500 ${c}">${k ? `<button data-ordenar="${k}" class="inline-flex items-center gap-1 hover:text-stone-800"><span>${tx}</span>${S.orden === k ? (S.dir === 'asc' ? ' ↑' : ' ↓') : ''}</button>` : tx}</th>`;
-  return `<div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-stone-200"><table class="min-w-full divide-y divide-stone-200 text-sm">
+  return `<div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-stone-200"><table class="tabla-inv min-w-full divide-y divide-stone-200 text-sm">
     <thead class="bg-stone-50"><tr><th class="w-10 px-3"><input type="checkbox" data-todos="1" ${todos ? 'checked' : ''} aria-label="Seleccionar todos" class="size-4 accent-oro-600"></th>
       ${th('nombre', 'Invitado')}${th('estado', 'Estado')}${th('pases_asignados', 'Pases', 'text-center')}${th('mesa', 'Mesa')}
       ${th('', 'WhatsApp', 'hidden md:table-cell')}${th('ultima_vista', 'Vista', 'hidden lg:table-cell')}${th('ultima_modificacion', 'Respuesta', 'hidden lg:table-cell')}${th('fecha_registro', 'Registro', 'hidden xl:table-cell')}${th('', '<span class="sr-only">Acciones</span>')}</tr></thead>
-    <tbody class="divide-y divide-stone-100">${v.map(i => `<tr class="${S.recientes.has(i.id) ? 'destello' : ''} ${S.sel.has(i.id) ? 'bg-oro-50' : 'hover:bg-stone-50'}"${dz(i)}>
+    <tbody class="divide-y divide-stone-100">${v.map(i => { const det = S.detalle ? detalleHtml(i) : '', cl = `${S.recientes.has(i.id) ? 'destello' : ''} ${S.sel.has(i.id) ? 'bg-oro-50' : ''}`; return `<tr class="${cl} ${det ? 'con-det' : ''}"${dz(i)}>
       <td class="px-3"><input type="checkbox" data-id="${i.id}" ${S.sel.has(i.id) ? 'checked' : ''} aria-label="Seleccionar" class="size-4 accent-oro-600"></td>
       <td class="max-w-72 px-3 py-2.5"><div class="flex items-center gap-1.5"><button data-acc="editar" data-id="${i.id}" data-notr class="truncate text-left font-medium hover:text-oro-700">${conTrato(i)}${nombreHtml(i)}</button>${marcas(i)}</div>
         <div class="flex flex-wrap items-center gap-1 text-xs"><span class="font-mono text-stone-400">${esc(i.codigo)}</span>${etiquetasDe(i).map(chipCat).join('')}</div>${motivoHtml(i)}</td>
@@ -928,7 +999,7 @@ function tabla(v) {
       <td class="hidden px-3 text-xs text-stone-500 lg:table-cell">${i.ultima_vista ? `${hace(i.ultima_vista)}<br>${plural(i.vistas, 'vista', 'vistas')}` : '<span class="text-stone-300">No abrió</span>'}</td>
       <td class="hidden px-3 text-xs text-stone-500 lg:table-cell">${i.ultima_modificacion ? `${hace(i.ultima_modificacion)}<br>${plural(i.ediciones, 'edición', 'ediciones')}` : '<span class="text-stone-300">—</span>'}</td>
       <td class="hidden whitespace-nowrap px-3 text-xs text-stone-500 xl:table-cell" title="${esc(fmt(i.fecha_registro))}">${i.fecha_registro ? new Date(i.fecha_registro).toLocaleDateString(LOC, { day: '2-digit', month: 'short', year: '2-digit' }) : ''}<br><span class="text-stone-400">${esc(t({ panel: 'Panel', importacion: 'Excel', invitacion: 'Invitación' }[i.origen] || ''))}</span></td>
-      <td class="px-2">${acciones(i)}</td></tr>`).join('')}</tbody></table></div>`;
+      <td class="px-2">${acciones(i)}</td></tr>${det ? `<tr class="det ${cl}"${dz(i)}><td></td><td colspan="9" class="px-3 pb-2.5">${det}</td></tr>` : ''}`; }).join('')}</tbody></table></div>`;
 }
 function tarjetas(v) {
   return `<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">${v.map(i => { const r = respuestasTxt(i); return `
@@ -947,13 +1018,15 @@ function tarjetas(v) {
       ${acciones(i, 'mt-2 border-t border-stone-100 pt-2')}</article>`; }).join('')}</div>`;
 }
 function barraSeleccion() {
-  const n = S.sel.size, b = $('#selbar');
-  b.classList.toggle('hidden', !n); b.classList.toggle('flex', !!n);
+  const n = S.sel.size, b = $('#selbar'), antes = !b.classList.contains('hidden');
+  b.classList.toggle('hidden', !n); b.classList.toggle('flex', !!n); document.body.classList.toggle('con-sel', !!n);
   if (!n) return;
-  b.innerHTML = `<span class="font-medium">${plural(n, 'seleccionado', 'seleccionados')}</span>
-    <button data-sel="mesa" class="ml-auto rounded-lg px-2.5 py-1.5 hover:bg-white/10 inline-flex items-center gap-1">${P.iconoPlano(15)} ${t('Asignar mesa')}</button>
-    <button data-sel="exportar" class="rounded-lg px-2.5 py-1.5 hover:bg-white/10">Exportar</button>
-    <button data-sel="borrar" class="rounded-lg px-2.5 py-1.5 text-rose-300 hover:bg-white/10">Eliminar</button>
+  if (antes) b.style.animation = 'none';                                     // solo se anima al aparecer
+  b.innerHTML = `<span class="px-1 font-medium">${plural(n, 'seleccionado', 'seleccionados')}</span>
+    <button data-sel="mesa" class="ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 hover:bg-white/10">${P.iconoPlano(15)} <span class="hidden sm:inline">${t('Asignar mesa')}</span><span class="sm:hidden">${t('Mesa')}</span></button>
+    <button data-sel="exportar" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 hover:bg-white/10">${ico('down', 'size-4')} <span class="hidden sm:inline">Exportar</span></button>
+    <button data-sel="reset" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-amber-200 hover:bg-white/10" title="${esc(t('Dejar sus respuestas en blanco (como si no hubieran respondido)'))}">${ico('reset', 'size-4')} <span class="hidden sm:inline">${t('Borrar respuestas')}</span></button>
+    <button data-sel="borrar" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-rose-300 hover:bg-white/10">${ico('trash', 'size-4')} <span class="hidden sm:inline">Eliminar</span></button>
     <button data-sel="limpiar" class="rounded-lg px-2 py-1.5 hover:bg-white/10" aria-label="Quitar selección">${ico('x')}</button>`;
   b.onclick = e => {
     const a = e.target.closest('[data-sel]')?.dataset.sel; if (!a) return;
@@ -962,7 +1035,24 @@ function barraSeleccion() {
     if (a === 'exportar') exportar(elegidos, 'seleccion');
     if (a === 'mesa') asignarMesa(elegidos);
     if (a === 'borrar') borrar(elegidos);
+    if (a === 'reset') borrarRespuestas(elegidos);
   };
+}
+/* v1.3.6 · Deja en blanco las respuestas de los elegidos (asistencia, pases, acompañantes, preguntas, mensaje y fechas de respuesta).
+   Con «Elige tu mesa», también se libera el sitio que habían separado. Las vistas, el WhatsApp enviado y los ingresos no se tocan. */
+async function borrarRespuestas(lista) {
+  const resp = lista.filter(i => i.asistencia || i.primera_respuesta || Object.keys(i.respuestas || {}).length || i.mensaje);
+  if (!resp.length) return toast(t('Ninguno de los seleccionados ha respondido'), 'info');
+  const elegir = !!S.p?.formulario?.elegir_mesa;
+  const ok = await confirmar({ titulo: resp.length === 1 ? 'Borrar respuestas' : `Borrar las respuestas de ${resp.length} invitados`, peligro: true, ok: 'Borrar respuestas',
+    texto: `<span>${resp.length === 1 ? 'Las respuestas de' : 'Las respuestas de los'}</span> <b>${resp.length === 1 ? esc(resp[0].nombre) : resp.length + ' ' + t('invitados seleccionados')}</b> <span>${t('quedarán en blanco: asistencia, pases confirmados, acompañantes, preguntas y mensaje.')}</span>${elegir ? ' <span>' + t('También se libera el sitio que separaron en el plano.') + '</span>' : ''} <b>${t('¿Estás seguro? No se puede deshacer.')}</b>` });
+  if (!ok) return;
+  const cambio = { asistencia: null, pases_confirmados: null, acompanantes: '', respuestas: {}, mensaje: '', primera_respuesta: null, ultima_modificacion: null, ediciones: 0 };
+  if (elegir) cambio.mesa = '';
+  const ids = resp.map(i => i.id), { data, error } = await sb.from('invitados').update(cambio).in('id', ids).eq('proyecto_id', S.p.id).select();
+  if (error) return toast(t(errorAmigable(error)), 'error');
+  (data || []).forEach(r => { upsertLocal(r); S.recientes.set(r.id, Date.now()); }); S.sel.clear(); refrescar();
+  toast(resp.length === 1 ? t('Respuestas borradas') : `${resp.length} ${t('invitados sin respuestas')}`);
 }
 async function accionLista(e) {
   const o = e.target.closest('[data-ordenar]');
@@ -1024,11 +1114,11 @@ function editar(i) {
       <div class="sm:col-span-2">${f('asig', 'Pases asignados *', `<input id="e-asig" type="number" min="1" max="${max}" inputmode="numeric" class="${campo}" value="${i.pases_asignados}">`)}</div>
       <div class="sm:col-span-2">${f('mesa', 'Número de mesa', `<input id="e-mesa" class="${campo}" value="${esc(i.mesa)}">`)}</div>
       <div class="sm:col-span-2">${f('tel', 'WhatsApp', `<input id="e-tel" type="tel" inputmode="tel" class="${campo}" value="${esc(i.telefono)}" placeholder="+51 987 654 321">`)}<p id="e-tel-h" class="mt-1 text-xs text-stone-500">${t('Sin código de país se usa')} +${esc((window.PYD_TEL ? PYD_TEL.porIso(paisTel()) : ['', '', '51'])[2])}</p></div>
-      <div class="sm:col-span-6">${f('cat', 'Categoría', `<input id="e-cat" list="l-cat" maxlength="200" class="${campo}" value="${esc(i.categoria)}" placeholder="${esc(t('Familia novia, Amigos novio, Trabajo…'))}"><datalist id="l-cat">${todasEtiquetas().map(x => `<option value="${esc(x)}">`).join('')}</datalist>`)}<p class="mt-1 text-xs text-stone-500">${t('Solo para los novios (filtros, búsqueda y totales). Varias, separadas por comas. El invitado no la ve.')}</p></div>
+      <div class="sm:col-span-6">${f('cat', 'Categoría', `<input id="e-cat" list="l-cat" maxlength="200" class="${campo}" value="${esc(i.categoria)}" placeholder="${esc(t('Familia, Amigos, Trabajo, 5to A…'))}"><datalist id="l-cat">${todasEtiquetas().map(x => `<option value="${esc(x)}">`).join('')}</datalist>`)}<p class="mt-1 text-xs text-stone-500">${t('Solo para los novios (filtros, búsqueda y totales). Varias, separadas por comas. El invitado no la ve.')}</p></div>
       <div class="sm:col-span-3">${f('asis', 'Asistencia', `<select id="e-asis" class="${campo}"><option value="">Pendiente</option><option value="si" ${i.asistencia === 'si' ? 'selected' : ''}>Sí, asistirá</option><option value="no" ${i.asistencia === 'no' ? 'selected' : ''}>No podrá asistir</option></select>`)}</div>
       <div class="sm:col-span-3" id="w-conf">${f('conf', 'Pases confirmados', `<input id="e-conf" type="number" min="1" inputmode="numeric" class="${campo}" value="${i.pases_confirmados ?? ''}">`)}</div>
       <div class="sm:col-span-6" id="w-acomp">${f('acomp', 'Acompañantes (separados por comas)', `<input id="e-acomp" maxlength="500" class="${campo}" value="${esc(i.acompanantes)}">`)}</div>
-      <div class="sm:col-span-6">${f('resp', 'Respuesta de los novios (se muestra en la invitación)', `<textarea id="e-resp" rows="3" maxlength="1000" class="${campo}">${esc(i.respuesta_novios)}</textarea>`)}</div>
+      <div class="sm:col-span-6">${f('resp', 'Respuesta de los anfitriones (se muestra en la invitación)', `<textarea id="e-resp" rows="3" maxlength="1000" class="${campo}">${esc(i.respuesta_novios)}</textarea>`)}</div>
       ${!nuevo && (i.mensaje || r) ? `<div class="grid gap-2 sm:col-span-6">${r ? `<div><p class="${lbl}">Respuestas del formulario</p><p class="whitespace-pre-wrap rounded-xl bg-sky-50 p-3 text-sm text-stone-700" data-notr>${esc(r)}</p></div>` : ''}
         ${i.mensaje ? `<div><p class="${lbl}">Mensaje del invitado</p><p class="whitespace-pre-wrap rounded-xl bg-oro-50 p-3 text-sm italic text-stone-700" data-notr>${esc(i.mensaje)}</p></div>` : ''}</div>` : ''}
       ${nuevo ? '' : `<div class="grid gap-4 rounded-xl bg-stone-50 p-3 text-xs text-stone-600 sm:col-span-6 sm:grid-cols-[1fr_auto]">
@@ -1113,13 +1203,13 @@ async function borrar(lista) {
 async function borrarTodo() {
   if (!S.lista.length) return toast(t('No hay invitados para borrar'), 'info');
   const ok = await confirmar({ titulo: 'Borrar TODOS los invitados', peligro: true, ok: 'Borrar todo', palabra: 'BORRAR',
-    texto: `<span>Se eliminarán</span> <b>${S.lista.length}</b> <span>invitados con todas sus respuestas, mensajes, historial y registros de ingreso. Los links enviados dejarán de funcionar.</span> <b>No se puede deshacer.</b><br><br><button type="button" id="cf-exp" class="font-medium text-oro-700 underline">Exportar un respaldo antes</button>` });
+    texto: `<span>Se eliminarán</span> <b>${S.lista.length}</b> <span>invitados con todas sus respuestas, mensajes, historial y registros de ingreso. Los links enviados dejarán de funcionar.</span> <b>No se puede deshacer.</b><br><br><button type="button" id="cf-exp" class="font-medium text-oro-700 underline">Exportar a Excel antes</button>` });
   if (!ok) return;
   const { data, error } = await sb.rpc('admin_borrar_todo', { p_proyecto: S.p.id, p_confirmacion: 'BORRAR' });
   if (error) return toast(t(errorAmigable(error)), 'error');
   S.lista = []; S.sel.clear(); refrescar(); toast(`${data.borrados} ${t('invitados borrados')}`);
 }
-dlg.addEventListener('click', e => { if (e.target.id === 'cf-exp') exportar(S.lista, 'respaldo'); });
+dlg.addEventListener('click', e => { if (e.target.id === 'cf-exp') exportar(S.lista, 'todos'); });
 
 /* =====================================================================================
    WHATSAPP
@@ -1131,7 +1221,7 @@ function mensajeWa(i, plantilla) {
   const novios = fusionar(DEF_TARJETA, p.tarjeta).titulo || p.nombre;
   return tx.replace(/\{(\w+)\}/g, (m, k) => ({
     tratamiento: i.tratamiento && !norm(i.nombre).startsWith(norm(i.tratamiento)) ? i.tratamiento : '', nombre: i.nombre, link: link(i), link_rsvp: linkRsvp(i),
-    pases: plural(i.pases_asignados, I.pase[0], I.pase[1]), codigo: i.codigo, mesa: i.mesa, fecha_limite: fl, novios }[k] ?? m))
+    pases: plural(i.pases_asignados, I.pase[0], I.pase[1]), codigo: i.codigo, mesa: i.mesa, fecha_limite: fl, novios, anfitriones: novios }[k] ?? m))
     .replace(/[ \t]{2,}/g, ' ').replace(/^ /gm, '').replace(/ ([,.:;!?])/g, '$1');
 }
 /* Número para WhatsApp: si no trae código de país se usa el del evento (Configuración › General) */
@@ -1282,7 +1372,7 @@ function configurar(pestana = 'general') {
     ${inp('c-max', 'Pases máximos por invitado', c.pases_max, 'type="number" min="1" max="50"')}
     <div><label class="${lbl}" for="c-idioma">Idioma del RSVP</label><select id="c-idioma" class="${campo}">
       ${[['es', 'Español'], ['en', 'English'], ['es,en', 'Bilingüe (botón ES / EN)']].map(([v, n]) => `<option value="${v}" ${(c.idioma || 'es') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
-      <p class="mt-1 text-xs text-stone-500">Los textos que escriban los novios (preguntas, mensajes) se muestran tal cual.</p></div>
+      <p class="mt-1 text-xs text-stone-500">Los textos que escriban los anfitriones (preguntas, mensajes) se muestran tal cual.</p></div>
     <div class="flex items-end">${cajaChk('c-nuevos', c.permitir_nuevos, 'Permitir que invitados sin código creen su registro (link con ?pase=N)')}</div>
     <div class="grid gap-3 rounded-xl bg-stone-50 p-3 sm:col-span-2 sm:grid-cols-[1fr_auto] sm:items-end">
       <div><label class="${lbl}" for="c-pais">País por defecto de los teléfonos</label><select id="c-pais" class="${campo}">${opcionesPais(c.pais_tel || 'PE')}</select>
@@ -1291,10 +1381,13 @@ function configurar(pestana = 'general') {
     <div class="sm:col-span-2"><label class="${lbl}" for="c-credito">Crédito “Hecho con amor por Parte y Detalles” en el RSVP</label>
       <select id="c-credito" class="${campo}" ${bloq}>${CREDITOS.map(([v, n]) => `<option value="${v}" ${(c.credito || 'flotante') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <div class="grid gap-2 rounded-xl bg-stone-50 p-3 sm:col-span-2 sm:grid-cols-[1fr_auto] sm:items-end">
-      <div><label class="${lbl}" for="c-musica">${t('Música de la Historia y de su video')}</label>
+      <div><label class="${lbl}" for="c-musica">${t('Música del Story')}</label>
         <select id="c-musica" class="${campo}" data-actual="${esc(((c.tarjeta || {}).historia || {}).musica || 'auto')}"><option value="auto">${t('Automática: la del evento (assets/musica.mp3) y, si no hay, la del motor')}</option></select>
         <p class="mt-1 text-xs text-stone-500" id="c-musica-h"></p></div>
       <button type="button" id="c-musica-oir" class="${btnS}">▶ <span>${t('Escuchar')}</span></button></div>
+    <div class="grid gap-2 rounded-xl bg-stone-50 p-3 sm:col-span-2 sm:grid-cols-[1fr_auto] sm:items-center">
+      ${cajaChk('c-envivo', !!((c.tarjeta || {}).envivo || {}).publico, 'Pantalla en vivo pública', 'Cualquiera con el link ve el plano y las llegadas (nombre, mesa e ingreso), sin poder cambiar nada. Para el televisor del salón. Sin activarla, solo se ve con una sesión de recepción o del panel.')}
+      <button type="button" id="c-envivo-copiar" class="${btnS}">${ico('link')} <span>${t('Copiar link')}</span></button></div>
     ${admin ? `<div class="sm:col-span-2">${cajaChk('c-activo', c.activo, 'Evento activo · si se desactiva, el RSVP queda cerrado (solo lectura) y se conservan todos los datos')}</div>` : ''}</div>`;
 
   const panelFormulario = `<div class="grid gap-4">
@@ -1311,11 +1404,11 @@ function configurar(pestana = 'general') {
       <div class="mt-3 grid gap-3 sm:grid-cols-2">${TEXTOS_FORM.map(([k, n, def]) => `<div><label class="${lbl}" for="f-tx-${k}">${t(n)}</label><input id="f-tx-${k}" data-tx="${k}" class="${campo}" maxlength="90" placeholder="${esc(def)}" value="${esc(typeof (F.textos || {})[k] === 'string' ? F.textos[k] : ((F.textos || {})[k] || {}).es || '')}"></div>`).join('')}</div>
       <p class="mt-2 text-xs text-stone-500">${t('Vacío = el texto de siempre. Valen para el español; en inglés se mantiene el texto original.')}</p></details>
     <div class="grid gap-2 rounded-xl bg-stone-50 p-3">
-      <p class="text-sm font-medium">Tarjeta con QR (Save the Date) al reverso del formulario</p>
-      ${cajaChk('f-giro', F.permitir_giro, 'Permitir que el invitado voltee la tarjeta (con el dedo, el botón o al enviar su respuesta). Si lo desactivas, la tarjeta y el QR no se muestran nunca')}
-      ${cajaChk('f-voltear', F.mostrar_voltear, 'Mostrar el botón “Voltear tarjeta” (si lo desactivas, la tarjeta solo se alcanza con el dedo o al enviar la respuesta)')}</div>
+      <p class="text-sm font-medium">${t('Tarjeta con QR (reverso del formulario)')}</p>
+      ${cajaChk('f-giro', F.permitir_giro, 'Permitir voltear la tarjeta', 'Con el dedo, el botón o al enviar la respuesta. Si lo desactivas, la tarjeta y el QR no se muestran nunca')}
+      ${cajaChk('f-voltear', F.mostrar_voltear, 'Botón «Voltear tarjeta»', 'Si lo desactivas, la tarjeta solo se alcanza con el dedo o al enviar la respuesta')}</div>
     <div class="grid items-center gap-3 rounded-xl bg-stone-50 p-3 sm:grid-cols-[1fr_auto]">
-      ${cajaChk('f-logo', F.logo.mostrar, 'Mostrar el logo del evento arriba del formulario')}
+      ${cajaChk('f-logo', F.logo.mostrar, 'Logo del evento arriba', 'Se muestra arriba del formulario, con el ancho elegido')}
       <label class="flex items-center gap-2 text-sm"><span>Ancho</span><input id="f-logo-ancho" type="range" min="60" max="320" step="10" value="${esc(F.logo.ancho || 140)}" class="w-32 accent-oro-600" aria-label="Ancho del logo"><output id="f-logo-v" class="w-14 text-right tabular-nums">${esc(F.logo.ancho || 140)} px</output></label></div>
     <div class="grid items-center gap-3 rounded-xl bg-stone-50 p-3 sm:grid-cols-[1fr_auto]">
       <div><p class="text-sm font-medium">Tamaño de las letras del formulario</p><p class="text-xs text-stone-500">Mueve todos los textos del formulario a la vez. 100 % = tamaño original.</p></div>
@@ -1363,7 +1456,7 @@ function configurar(pestana = 'general') {
     ${inp('t-titulo', 'Nombres en la tarjeta', T.titulo, `placeholder="${esc(c.nombre)}"`)}
     ${inp('t-fecha', 'Fecha (texto)', T.fecha, 'placeholder="15 · 05 · 2027"')}
     ${inp('t-lugar', 'Lugar (texto)', T.lugar, 'placeholder="Sábado · Lima, Perú"')}
-    <div class="mt-2 sm:col-span-2"><h3 class="font-semibold">Mensajes de la tarjeta</h3><p class="text-xs text-stone-500">Si escribes una “Respuesta de los novios” para un invitado, reemplaza el mensaje de agradecimiento solo para él.</p></div>
+    <div class="mt-2 sm:col-span-2"><h3 class="font-semibold">Mensajes de la tarjeta</h3><p class="text-xs text-stone-500">Si escribes una “Respuesta de los anfitriones” para un invitado, reemplaza el mensaje de agradecimiento solo para él.</p></div>
     ${inp('t-e-pend', 'Etiqueta · sin responder', X.etiqueta_pendiente)}${inp('t-m-pend', 'Mensaje · sin responder', X.mensaje_pendiente)}
     ${inp('t-e-si', 'Etiqueta · asistirá', X.etiqueta_si)}${inp('t-m-si', 'Mensaje · asistirá', X.mensaje_si)}
     ${inp('t-e-no', 'Etiqueta · no asistirá', X.etiqueta_no)}${inp('t-m-no', 'Mensaje · no asistirá', X.mensaje_no)}
@@ -1421,7 +1514,7 @@ function configurar(pestana = 'general') {
           <button type="button" id="ia-stop" class="${btnS}" hidden>${ico('stop')} Detener</button>
           <span id="ia-estado" class="text-xs text-stone-500" role="status"></span></div>
         <p class="mt-2 text-[11px] text-stone-500">La IA puede equivocarse: revisa el mensaje antes de guardar.</p></div></details>
-    <div><div class="mb-2 flex flex-wrap gap-1">${['tratamiento', 'nombre', 'pases', 'link', 'link_rsvp', 'fecha_limite', 'codigo', 'mesa', 'novios'].map(k => `<button type="button" data-chip="{${k}}" data-notr class="rounded-full bg-oro-100 px-2 py-0.5 font-mono text-xs text-oro-700 hover:bg-oro-200">{${k}}</button>`).join('')}</div>
+    <div><div class="mb-2 flex flex-wrap gap-1">${['tratamiento', 'nombre', 'pases', 'link', 'link_rsvp', 'fecha_limite', 'codigo', 'mesa', 'anfitriones'].map(k => `<button type="button" data-chip="{${k}}" data-notr class="rounded-full bg-oro-100 px-2 py-0.5 font-mono text-xs text-oro-700 hover:bg-oro-200">{${k}}</button>`).join('')}</div>
       <textarea id="c-wa" rows="9" class="${campo}" aria-label="Mensaje de WhatsApp">${esc(c.mensaje_whatsapp)}</textarea>
       <p class="mt-3 text-xs font-medium text-stone-500"><span>Vista previa</span> (<span data-notr>${esc(ejemplo.nombre)}</span>)</p>
       <p id="c-prev" data-notr class="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-xl bg-[#e7ffdb] p-3 text-sm text-stone-800"></p></div></div>`;
@@ -1438,14 +1531,14 @@ function configurar(pestana = 'general') {
   const panelAccesos = `<div class="grid gap-4"><div id="a-lista" class="grid gap-2"><p class="text-sm text-stone-500">Cargando accesos…</p></div>
     <div class="rounded-xl bg-stone-50 p-3"><p class="font-semibold">Dar acceso</p>
       <div class="mt-2 grid gap-2 sm:grid-cols-[1fr_auto_auto]"><input id="a-email" type="email" class="${campo}" placeholder="correo@ejemplo.com" aria-label="Correo">
-        <select id="a-rol" class="${campoA}" aria-label="Rol">${admin ? '<option value="novios">Novios (panel)</option>' : ''}<option value="staff">Staff (recepción)</option></select>
+        <select id="a-rol" class="${campoA}" aria-label="Rol">${admin ? '<option value="novios">Anfitrión (panel)</option>' : ''}<option value="staff">Staff (recepción)</option></select>
         <button type="button" id="a-add" class="${btnP}">${ico('plus')} Agregar</button></div>
-      <p class="mt-2 text-xs text-stone-500">Novios: gestionan invitados y la configuración de este evento. Staff: solo el modo recepción (búsqueda y registro de ingreso).</p>
+      <p class="mt-2 text-xs text-stone-500">Anfitriones (novios, comité, organizadores): gestionan invitados y la configuración de este evento. Staff: solo el modo recepción (búsqueda y registro de ingreso).</p>
       <p id="a-err" class="mt-1 min-h-5 text-sm text-rose-600" role="alert"></p></div>
     <div class="rounded-xl bg-stone-50 p-3"><p class="font-semibold">Enlaces de registro</p>
       <p class="mt-0.5 text-xs text-stone-500">Comparte el enlace y la persona crea su propia cuenta con su correo y contraseña. Recibe el acceso automáticamente.</p>
       <div class="mt-2 grid gap-2 sm:grid-cols-[auto_auto_auto_1fr]">
-        <select id="e-rol" class="${campoA}" aria-label="Rol">${admin ? '<option value="novios">Novios (panel)</option>' : ''}<option value="staff">Staff (recepción)</option></select>
+        <select id="e-rol" class="${campoA}" aria-label="Rol">${admin ? '<option value="novios">Anfitrión (panel)</option>' : ''}<option value="staff">Staff (recepción)</option></select>
         <select id="e-usos" class="${campoA}" aria-label="Usos">${[1, 2, 3, 5, 10].map(n => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${n === 1 ? '1 persona' : n + ' personas'}</option>`).join('')}</select>
         <select id="e-dias" class="${campoA}" aria-label="Vigencia">${[3, 7, 14, 30].map(n => `<option value="${n}" ${n === 14 ? 'selected' : ''}>${n} días</option>`).join('')}</select>
         <button type="button" id="e-crear" class="${btnS} justify-self-start">${ico('link')} Crear enlace</button></div>
@@ -1684,6 +1777,7 @@ function configurar(pestana = 'general') {
                     mensaje_pendiente: texto('#t-m-pend', 'mensaje_pendiente'), mensaje_si: texto('#t-m-si', 'mensaje_si'), mensaje_no: texto('#t-m-no', 'mensaje_no') },
           evento: { titulo: v('#t-ev-tit'), inicio: deLocal(q('#t-ini').value), fin: deLocal(q('#t-fin').value), lugar: v('#t-ev-lug'), detalle: v('#t-ev-det') },
           historia: { ...((c.tarjeta || {}).historia || {}), musica: q('#c-musica').value || 'auto' },
+          envivo: { ...((c.tarjeta || {}).envivo || {}), publico: q('#c-envivo').checked },
           enlaces: admin ? Object.keys(IDIOMAS).filter(l => l !== 'es').reduce((o, l) => ({ ...o, [l]: { invitacion: v('#c-uinv-' + l), rsvp: v('#c-ursvp-' + l) } }), { ...((c.tarjeta || {}).enlaces || {}) }) : ((c.tarjeta || {}).enlaces || {}) },
         mensaje_whatsapp: ta.value,
         reporte_activo: q('#c-rep').checked, reporte_destinatarios: correosValidos(dest.value).join(', '), reporte_hora: parseInt(q('#c-hora').value, 10)
@@ -1736,6 +1830,7 @@ function configurar(pestana = 'general') {
       };
       d.addEventListener('close', parar, { once: true });
     })();
+    q('#c-envivo-copiar').onclick = async () => { await copiar(P.ruta('envivo.html') + '?p=' + encodeURIComponent(c.slug)); toast(t('Link de la pantalla en vivo copiado')); };
     q('#f-cfg').addEventListener('submit', async e => { e.preventDefault(); if (await guardar()) toast(t('Configuración guardada')); });
     q('#c-idioma').addEventListener('change', e => { const sec = e.target.value.split(',').slice(1);                 // links por idioma: solo los idiomas secundarios del evento
       d.querySelectorAll('[data-enlaces-idioma]').forEach(b => { b.hidden = !sec.includes(b.dataset.enlacesIdioma); }); });
@@ -1763,7 +1858,7 @@ async function cargarAccesos(d) {
     const puedeBorrar = m => esAdmin() || m.rol === 'staff';
     box.innerHTML = (data.length ? data.map(m => `<div class="flex items-center gap-3 rounded-xl px-3 py-2 ring-1 ring-stone-200">
         <span class="grid size-8 place-items-center rounded-full ${m.rol === 'novios' ? 'bg-rose-50 text-rose-600' : 'bg-sky-50 text-sky-700'}">${ico(m.rol === 'novios' ? 'heart' : 'users', 'size-4')}</span>
-        <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium" data-notr>${esc(m.email)}</p><p class="text-xs text-stone-500">${m.rol === 'novios' ? 'Novios · panel' : 'Staff · recepción'}</p></div>
+        <div class="min-w-0 flex-1"><p class="truncate text-sm font-medium" data-notr>${esc(m.email)}</p><p class="text-xs text-stone-500">${m.rol === 'novios' ? 'Anfitrión · panel' : 'Staff · recepción'}</p></div>
         ${puedeBorrar(m) ? `<button type="button" class="${icoBtn} hover:text-rose-600" data-borrar-m="${m.id}" aria-label="Quitar acceso">${ico('trash')}</button>` : ''}</div>`).join('')
       : '<p class="text-sm text-stone-500">Nadie más tiene acceso a este evento.</p>') +
       (esAdmin() ? '<p class="text-xs text-stone-500">Accedes como administrador (todos los eventos).</p>' : '');
@@ -1782,7 +1877,7 @@ async function cargarAccesos(d) {
     const { data, error } = await sb.rpc('admin_enlaces', { p_proyecto: S.p.id });
     if (error) { eLista.innerHTML = `<p class="text-xs text-rose-600">${esc(t(errorAmigable(error)))}</p>`; return; }
     eLista.innerHTML = (data || []).length ? data.map(x => `<div class="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm ring-1 ${x.vigente ? 'ring-stone-200' : 'ring-stone-100 opacity-60'}">
-        <span class="rounded-full px-2 py-0.5 text-xs font-medium ${x.rol === 'novios' ? 'bg-rose-50 text-rose-700' : 'bg-sky-50 text-sky-700'}">${x.rol === 'novios' ? 'Novios' : 'Staff'}</span>
+        <span class="rounded-full px-2 py-0.5 text-xs font-medium ${x.rol === 'novios' ? 'bg-rose-50 text-rose-700' : 'bg-sky-50 text-sky-700'}">${x.rol === 'novios' ? 'Anfitrión' : 'Staff'}</span>
         <span class="text-xs text-stone-500"><span>${x.usos}/${x.usos_max}</span> · <span>${x.vigente ? t('vence') + ' ' + fmt(x.vence) : t('vencido o completo')}</span></span>
         ${(x.usado_por || []).length ? `<span class="min-w-0 truncate text-xs text-stone-500" data-notr>${esc(x.usado_por.join(', '))}</span>` : ''}
         <span class="ml-auto flex gap-0.5">${x.vigente ? `<button type="button" class="${icoBtn}" data-e-copiar="${esc(x.token)}" title="Copiar enlace" aria-label="Copiar enlace">${ico('link')}</button>
@@ -1849,7 +1944,7 @@ function nuevoProyecto() {
     <div><label class="${lbl}" for="np-nombre">Nombre</label><input id="np-nombre" class="${campo}" placeholder="Ignacio & Suly" maxlength="80"></div>
     <div><label class="${lbl}" for="np-slug">Identificador (carpeta del sitio)</label><input id="np-slug" class="${campo} font-mono" placeholder="ignacioysuly" maxlength="40">
       <p id="np-urls" class="mt-1 break-all text-xs text-stone-500" data-notr></p></div>
-    <div><label class="${lbl}" for="np-novios">Correos de los novios (opcional, separados por comas)</label><input id="np-novios" class="${campo}" placeholder="novia@correo.com, novio@correo.com"></div>
+    <div><label class="${lbl}" for="np-novios">Correos de los anfitriones (opcional, separados por comas)</label><input id="np-novios" class="${campo}" placeholder="comite@correo.com, novia@correo.com"></div>
     <p class="text-xs text-stone-500">No se puede cambiar el identificador después de enviar links: forma parte de los códigos y de las direcciones.</p>
     <p id="np-err" class="min-h-5 text-sm text-rose-600" role="alert"></p></div>`)}
     ${pie(`<button type="button" class="${btnS}" data-cerrar>Cancelar</button><button class="${btnP}" id="np-ok">Crear evento</button>`)}</form>`, d => {
@@ -1875,7 +1970,7 @@ function nuevoProyecto() {
 }
 
 /* =====================================================================================
-   TELÉFONOS GUARDADOS Y RESPALDO
+   TELÉFONOS GUARDADOS
    ===================================================================================== */
 /* Muestra qué teléfonos cambiarían con el país elegido y los corrige de una vez (se guardan con formato +51 945 709 988) */
 function revisarTelefonos(iso) {
@@ -1905,54 +2000,23 @@ function revisarTelefonos(iso) {
    ===================================================================================== */
 function sello() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; }
 const fecha = iso => iso ? new Date(iso) : null;
-/* ---- Excel como RESPALDO -----------------------------------------------------------------------------
-   El archivo trae 3 hojas:
-     · Invitados  → la vista para leer/editar en Excel (columnas con nombre legible, links, una columna por pregunta del formulario).
-     · Evento     → datos del respaldo (evento, fecha, alcance: completo o parcial, cantidad de invitados).
-     · Respaldo   → una fila por invitado con TODOS sus datos tal cual están guardados (respuestas del formulario en JSON, mensajes,
-                    WhatsApp enviado, ingresos de recepción, vistas, fechas y ediciones; fechas en ISO con hora exacta).
-   Al importar un archivo con la hoja «Respaldo» se ofrece restaurarlo completo. El historial de cambios no va en el Excel. */
-const CAMPOS_RESP = ['codigo', 'nombre', 'tratamiento', 'categoria', 'asistencia', 'pases_asignados', 'pases_confirmados', 'acompanantes', 'respuestas', 'mensaje', 'respuesta_novios', 'mesa', 'telefono',
-  'fecha_registro', 'primera_vista', 'ultima_vista', 'vistas', 'primera_respuesta', 'ultima_modificacion', 'ediciones', 'whatsapp_enviado', 'ingreso_pases', 'ingreso_fecha', 'ingreso_marca', 'origen'];
-const CAMPOS_TS = new Set(['fecha_registro', 'primera_vista', 'ultima_vista', 'primera_respuesta', 'ultima_modificacion', 'whatsapp_enviado', 'ingreso_fecha', 'ingreso_marca']);
-const CAMPOS_ENT = new Set(['pases_asignados', 'pases_confirmados', 'vistas', 'ediciones', 'ingreso_pases']);
-const ETQ_CAMPO = { codigo: 'Código', nombre: 'Nombre', tratamiento: 'Tratamiento', categoria: 'Categoría', asistencia: 'Asistencia', pases_asignados: 'Pases asignados', pases_confirmados: 'Pases confirmados',
-  acompanantes: 'Acompañantes', respuestas: 'Respuestas del formulario', mensaje: 'Mensaje del invitado', respuesta_novios: 'Respuesta de los novios', mesa: 'Mesa', telefono: 'WhatsApp',
-  fecha_registro: 'Fecha de registro', primera_vista: 'Primera vista', ultima_vista: 'Última vista', vistas: 'N.º de vistas', primera_respuesta: 'Primera respuesta', ultima_modificacion: 'Última modificación',
-  ediciones: 'N.º de ediciones', whatsapp_enviado: 'WhatsApp enviado', ingreso_pases: 'Ingresaron', ingreso_fecha: 'Hora de ingreso', ingreso_marca: 'Marca de ingreso', origen: 'Origen' };
-const ORIGENES = ['panel', 'importacion', 'invitacion'];
-const isoOrNull = v => { if (v == null || v === '') return null; const d = new Date(v); return isNaN(d) ? null : d.toISOString(); };
-const estable = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v);
-/* Registro «normalizado» de un invitado (así se guarda en el Excel, se lee de él y se compara) */
-function regDe(i) {
-  const r = {};
-  for (const k of CAMPOS_RESP) {
-    const v = i[k];
-    r[k] = CAMPOS_TS.has(k) ? isoOrNull(v)
-      : k === 'respuestas' ? (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
-      : CAMPOS_ENT.has(k) ? (v == null ? (k === 'pases_confirmados' ? null : 0) : +v)
-      : k === 'asistencia' ? (v || null)
-      : k === 'origen' ? (ORIGENES.includes(v) ? v : 'importacion')
-      : v == null ? '' : String(v);
-  }
-  return r;
-}
-const celdaResp = (k, v) => CAMPOS_TS.has(k) ? (v || '') : k === 'respuestas' ? JSON.stringify(v) : v == null ? '' : v;
+/* v1.3.6 · El Excel exportado tiene UNA hoja («Invitados»), para leer y trabajar en Excel. El respaldo completo del evento
+   (configuración, plano, invitados e historial) se hace desde el simulador del evento o el SQL, no desde aquí. */
 
 function exportar(lista, sufijo) {
   if (!window.XLSX) return toast(t('La librería de Excel aún está cargando, intenta en un segundo'), 'info');
   if (!lista.length) return toast(t('No hay invitados para exportar'), 'info');
-  const pq = preguntas(), completo = lista.length === S.lista.length;
+  const pq = preguntas();
   const fecha = iso => iso ? new Date(iso) : null;
   const filas = lista.map(i => {
     const o = { 'Nombre del invitado': i.nombre, 'Tratamiento': i.tratamiento, 'Código': i.codigo, 'Link': link(i), 'Link RSVP': linkRsvp(i), 'Categoría': i.categoria,
-      'Asistencia a la boda': i.asistencia === 'si' ? 'Sí, asistiré' : i.asistencia === 'no' ? 'No podré asistir' : '',
+      'Asistencia': i.asistencia === 'si' ? 'Sí' : i.asistencia === 'no' ? 'No' : 'Pendiente',
       'Pases asignados': i.pases_asignados, 'Pases confirmados': i.pases_confirmados ?? '', 'Acompañantes': i.acompanantes };
     pq.forEach(q => { const v = (i.respuestas || {})[q.id]; o[q.etiqueta] = v == null ? '' : Array.isArray(v) ? v.join(', ') : q.tipo === 'sino' ? (v === 'si' ? 'Sí' : 'No') : v; });
-    Object.assign(o, { 'Mensaje a los novios': i.mensaje,
+    Object.assign(o, { 'Mensaje del invitado': i.mensaje,
       'Fecha registro': fecha(i.fecha_registro), 'Fecha primera vista': fecha(i.primera_vista), 'Fecha última vista': fecha(i.ultima_vista), 'N.º de vistas': i.vistas,
       'Fecha primera respuesta': fecha(i.primera_respuesta), 'Fecha última modificación': fecha(i.ultima_modificacion), 'N.º de ediciones': i.ediciones,
-      'Respuesta de los novios': i.respuesta_novios, 'Número de mesa': i.mesa, 'WhatsApp': i.telefono, 'WhatsApp enviado': fecha(i.whatsapp_enviado),
+      'Respuesta de los anfitriones': i.respuesta_novios, 'Número de mesa': i.mesa, 'WhatsApp': i.telefono, 'WhatsApp enviado': fecha(i.whatsapp_enviado),
       'Ingresaron (pases)': i.ingreso_pases || '', 'Hora de ingreso': fecha(i.ingreso_fecha) });
     return o;
   });
@@ -1960,29 +2024,22 @@ function exportar(lista, sufijo) {
   ws['!cols'] = Object.keys(filas[0]).map(k => ({ wch: /Link/.test(k) ? 46 : /Mensaje|Respuesta de|Acompa/.test(k) ? 36 : /Nombre/.test(k) ? 28 : 14 }));
   ws['!autofilter'] = { ref: ws['!ref'] };
   filas.forEach((f, r) => { [3, 4].forEach(cI => { const a = XLSX.utils.encode_cell({ r: r + 1, c: cI }); if (ws[a]) ws[a].l = { Target: ws[a].v }; }); });
-  const wsR = XLSX.utils.json_to_sheet(lista.map(i => { const r = regDe(i); return Object.fromEntries(CAMPOS_RESP.map(k => [k, celdaResp(k, r[k])])); }), { header: CAMPOS_RESP });
-  wsR['!cols'] = CAMPOS_RESP.map(k => ({ wch: /mensaje|respuesta|acompa|respuestas/.test(k) ? 34 : /fecha|vista|ultima|primera|marca|whatsapp_env/.test(k) ? 26 : 14 }));
-  const wsE = XLSX.utils.aoa_to_sheet([['Clave', 'Valor'], ['formato', 'parteydetalles-invitados'], ['version', 2], ['evento_slug', S.p.slug], ['evento_nombre', S.p.nombre],
-    ['exportado', new Date().toISOString()], ['alcance', completo ? 'completo' : 'parcial'], ['invitados_en_el_archivo', lista.length], ['invitados_en_el_evento', S.lista.length], ['panel', P.VERSION || ''],
-    [], ['Nota', 'La hoja «Respaldo» es técnica: no la edites. Para cambiar datos desde Excel usa la hoja «Invitados» e impórtala eligiendo «Importar solo la hoja Invitados».'],
-    ['Nota', 'Al importar este archivo en el panel puedes restaurar a cada invitado tal como estaba (respuestas, mensajes, WhatsApp enviado, ingresos y fechas). El historial de cambios no va en el Excel.']]);
-  wsE['!cols'] = [{ wch: 26 }, { wch: 90 }];
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Invitados'); XLSX.utils.book_append_sheet(wb, wsE, 'Evento'); XLSX.utils.book_append_sheet(wb, wsR, 'Respaldo');
+  XLSX.utils.book_append_sheet(wb, ws, 'Invitados');
   XLSX.writeFile(wb, `invitados_${S.p.slug}_${sufijo}_${sello()}.xlsx`);
   toast(`${lista.length} ${t('invitados exportados')}`);
 }
-/* Botón «Exportar» de la barra: sin filtros = respaldo de TODOS; con filtros se pregunta qué exportar */
+/* Botón «Exportar» de la barra: sin filtros = TODOS; con filtros se pregunta qué exportar */
 function exportarMenu() {
   const v = visibles();
   if (!S.lista.length) return toast(t('No hay invitados para exportar'), 'info');
-  if (v.length === S.lista.length) return exportar(S.lista, 'respaldo');
+  if (v.length === S.lista.length) return exportar(S.lista, 'todos');
   modal(`${cabecera('Exportar a Excel')}${cuerpo(`<p class="text-sm text-stone-600">Hay un filtro o una búsqueda activa. ¿Qué quieres exportar?</p>
     <div class="mt-4 grid gap-2">
-      <button type="button" id="x-todos" class="${btnP} justify-center">${ico('down')} <span>Respaldo de todos los invitados</span> (<b>${S.lista.length}</b>)</button>
+      <button type="button" id="x-todos" class="${btnP} justify-center">${ico('down')} <span>Todos los invitados</span> (<b>${S.lista.length}</b>)</button>
       <button type="button" id="x-filtro" class="${btnS} justify-center"><span>Solo los que se ven ahora</span> (<b>${v.length}</b>)</button></div>
-    <p class="mt-3 text-xs text-stone-500">El respaldo de todos permite restaurar el evento completo; la exportación de solo algunos sirve para trabajar un grupo en Excel.</p>`)}`, d => {
-    d.querySelector('#x-todos').onclick = () => { cerrarModal(); exportar(S.lista, 'respaldo'); };
+`)}`, d => {
+    d.querySelector('#x-todos').onclick = () => { cerrarModal(); exportar(S.lista, 'todos'); };
     d.querySelector('#x-filtro').onclick = () => { cerrarModal(); exportar(v, 'parcial'); };
   });
 }
@@ -1993,7 +2050,7 @@ const COLUMNAS = [
   ['mesa', 'Número de mesa', false, 'Texto o número. Se muestra en la invitación.', ['numero de mesa', 'n de mesa', 'no de mesa', 'nro de mesa', 'mesa', 'table']],
   ['telefono', 'WhatsApp', false, 'Con o sin código de país: sin código se usa el país elegido al importar (945 709 988 → +51 945 709 988).', ['whatsapp', 'telefono', 'celular', 'movil', 'numero de whatsapp', 'numero de celular', 'phone']],
   ['categoria', 'Categoría', false, 'Etiquetas internas para filtrar y sumar (Familia novia, Amigos novio…). Varias separadas por comas. El invitado no la ve. En eventos bilingües, la etiqueta «Inglés» (o «English», «EN») define el idioma del invitado.', ['categoria', 'categorias', 'etiqueta', 'etiquetas', 'grupo', 'relacion', 'lado', 'category', 'group', 'tag', 'tags']],
-  ['respuesta_novios', 'Respuesta de los novios', false, 'Se muestra al invitado en la invitación.', ['respuesta de los novios', 'respuesta novios']],
+  ['respuesta_novios', 'Respuesta de los anfitriones', false, 'Se muestra al invitado en la invitación.', ['respuesta de los anfitriones', 'respuesta anfitriones', 'respuesta de los novios', 'respuesta novios']],
   ['codigo', 'Código', false, 'Clave para actualizar un invitado existente (aunque cambies su nombre). En nuevos: déjalo vacío y se genera.', ['codigo', 'cod', 'code']],
   ['asistencia', 'Asistencia a la boda', false, '“Sí” / “No” / vacío. Útil si alguien confirmó por teléfono.', ['asistencia a la boda', 'asistencia', 'asiste', 'rsvp']],
   ['pases_confirmados', 'Pases confirmados', false, 'No puede superar los pases asignados.', ['pases confirmados', 'confirmados']],
@@ -2002,15 +2059,14 @@ const COLUMNAS = [
 const normCab = tx => norm(tx).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 function plantilla() {
   if (!window.XLSX) return toast(t('La librería de Excel aún está cargando, intenta en un segundo'), 'info');
-  const cab = ['Nombre del invitado', 'Tratamiento', 'Pases asignados', 'Número de mesa', 'WhatsApp', 'Categoría', 'Respuesta de los novios', 'Código'];
+  const cab = ['Nombre del invitado', 'Tratamiento', 'Pases asignados', 'Número de mesa', 'WhatsApp', 'Categoría', 'Respuesta de los anfitriones', 'Código'];
   const ws = XLSX.utils.aoa_to_sheet([cab, ['Juan Pérez (Padre)', 'Señor', 2, '5', '987 654 321', 'Familia novio', '', ''], ['Familia Rojas', 'Familia', 4, '', '+1 305 310 1725', 'Amigos novia, Extranjero', '', ''], ['John Smith', 'Mr.', 2, '', '+44 7700 900123', 'Amigos novio, Inglés', '', '']]);
   ws['!cols'] = [30, 14, 15, 15, 18, 24, 36, 10].map(w => ({ wch: w }));
   const inst = XLSX.utils.aoa_to_sheet([['Columna', 'Obligatoria', 'Descripción'], ...COLUMNAS.map(c => [c[1], c[2] ? 'Sí' : 'No', c[3]]), [],
     ['Reglas'], ['• Un invitado por fila. Se reconoce por Código (si lo pones) o por Nombre.'], ['• Invitado existente: se reemplazan solo las columnas que incluyas. Nuevo: se agrega.'],
     ['• Puedes subir solo Nombre + Número de mesa (o + WhatsApp, o + Categoría) para actualizar esos datos.'], ['• WhatsApp: con código de país (+1 305…) o sin él; sin código se usa el país elegido al importar.'],
     ['• Idioma (eventos bilingües): agrega «Inglés» (o «English», «EN») en Categoría. Ese invitado recibe su link, su RSVP, sus pases y la fecha del mensaje en inglés. Sin etiqueta, va en el idioma principal del evento.'],
-    ['• Columnas como Link, fechas o Mensaje a los novios se ignoran (el sistema las administra).'], ['• Sirve también para re-importar un Excel exportado desde este panel.'],
-    ['• Un Excel exportado desde este panel es un respaldo: al importarlo puedes restaurar a cada invitado tal como estaba (incluye respuestas del formulario, mensajes, WhatsApp enviado, ingresos y fechas).']]);
+    ['• Columnas como Link, fechas o Mensaje del invitado se ignoran (el sistema las administra).'], ['• Sirve también para re-importar un Excel exportado desde este panel.']]);
   inst['!cols'] = [{ wch: 26 }, { wch: 12 }, { wch: 90 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Invitados'); XLSX.utils.book_append_sheet(wb, inst, 'Instrucciones');
   XLSX.writeFile(wb, 'plantilla_invitados.xlsx');
@@ -2043,7 +2099,6 @@ function importar() {
           <li>Cada fila se busca por Código (si la columna existe) o por Nombre: si existe se actualiza, si no se agrega.</li>
           <li>Solo se cambian las columnas que incluyas: para asignar mesas basta con Nombre + Número de mesa.</li>
           <li>Los WhatsApp sin código de país reciben el del país elegido abajo. Los dudosos se marcan en la vista previa.</li>
-          <li>Si el archivo es un respaldo exportado desde este panel, podrás restaurarlo completo: cada invitado vuelve a como estaba, con sus respuestas, mensajes, WhatsApp enviado e ingresos.</li>
           <li>Verás una vista previa antes de guardar nada.</li></ul></div>
       ${avisoIdiomasImportar()}
       <details class="rounded-xl ring-1 ring-stone-200"><summary class="cursor-pointer px-3 py-2 text-sm font-medium">Columnas reconocidas</summary>
@@ -2070,13 +2125,11 @@ async function procesarArchivo(file, vacias, pais = '') {
   let wb;
   try { wb = XLSX.read(await file.arrayBuffer(), { type: 'array' }); }
   catch { err.textContent = t('No se pudo leer el archivo. ¿Es un Excel válido?'); return; }
-  const resp = leerRespaldo(wb);                                           // ¿es un respaldo exportado desde este panel?
-  if (resp) return vistaRestaurar(resp, file.name, () => importarHoja(wb, file.name, vacias, pais, true));
   importarHoja(wb, file.name, vacias, pais, false);
 }
 /* Qué hoja del libro se importa. No se asume que sea la primera: se prueban en este orden y gana la primera que tenga
    una fila de títulos con «Nombre del invitado» (o «Código»):
-     1.º la hoja «Invitados» (la del panel: plantilla, exportación y respaldo)
+     1.º la hoja «Invitados» (la del panel: plantilla y exportación)
      2.º la hoja ACTIVA del libro (la que estaba abierta al guardar el Excel: en Excel/Sheets es la «hoja por defecto»)
      3.º el resto de hojas VISIBLES, en su orden
      4.º las hojas ocultas (último recurso: suelen ser cálculos auxiliares)
@@ -2087,7 +2140,7 @@ function analizarHoja(ws) {
   if (h < 0) return { motivo: 'titulos' };
   const mapa = {}, ignoradas = [];
   filas[h].forEach((c, k) => { const n = normCab(c); if (!n) return;
-    const col = COLUMNAS.find(col => col[4].includes(n) || (n.startsWith('respuesta de los novios') && col[0] === 'respuesta_novios'));
+    const col = COLUMNAS.find(col => col[4].includes(n) || ((n.startsWith('respuesta de los novios') || n.startsWith('respuesta de los anfitriones')) && col[0] === 'respuesta_novios'));
     if (col && !Object.values(mapa).includes(col[0])) mapa[k] = col[0]; else ignoradas.push(String(c).trim()); });
   const claves = Object.values(mapa);
   if (!claves.includes('nombre') && !claves.includes('codigo')) return { motivo: 'nombre' };
@@ -2119,133 +2172,6 @@ function importarHoja(wb, nombreArchivo, vacias, pais, desdeRespaldo) {
   vistaPrevia(planificar(filas.slice(h + 1).map((r, k) => ({ r, fila: h + k + 2 })), mapa, vacias, pais), claves, ignoradas, vacias, etiqueta);
 }
 
-/* ---- RESTAURAR UN RESPALDO ----------------------------------------------------------------------------- */
-function leerRespaldo(wb) {
-  const wsR = wb.Sheets.Respaldo; if (!wsR) return null;
-  const filas = XLSX.utils.sheet_to_json(wsR, { defval: '', raw: false, blankrows: false });
-  if (!filas.length || !('nombre' in filas[0]) || !('codigo' in filas[0])) return null;
-  const meta = {};
-  if (wb.Sheets.Evento) XLSX.utils.sheet_to_json(wb.Sheets.Evento, { header: 1, defval: '', raw: false }).forEach(([k, v]) => { if (k && !(k in meta)) meta[String(k).trim()] = String(v ?? '').trim(); });
-  return { filas, meta };
-}
-/* Valida una fila de la hoja Respaldo y la lleva al mismo formato que regDe() */
-function parsearReg(r) {
-  const e = [], s = k => String(r[k] ?? '').trim(), reg = {};
-  const ent = (k, min, max, def) => { const v = s(k); if (v === '') return def; const n = Number(v); if (!Number.isInteger(n) || n < min || n > max) { e.push(`${ETQ_CAMPO[k]} fuera de rango`); return def; } return n; };
-  reg.codigo = s('codigo').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (reg.codigo && !/^[A-Z0-9]{4,8}$/.test(reg.codigo)) e.push('Código inválido');
-  reg.nombre = s('nombre').replace(/\s+/g, ' ');
-  if (reg.nombre.length < 2 || reg.nombre.length > 80) e.push('Falta el nombre (de 2 a 80 caracteres)');
-  ['tratamiento', 'categoria', 'acompanantes', 'mensaje', 'respuesta_novios', 'mesa', 'telefono'].forEach(k => { reg[k] = s(k); });
-  const a = norm(s('asistencia')); reg.asistencia = a === '' ? null : /^(si|yes|s)$/.test(a) ? 'si' : /^(no|n)$/.test(a) ? 'no' : (e.push('Asistencia no reconocida'), null);
-  reg.pases_asignados = ent('pases_asignados', 1, 50, 1);
-  reg.pases_confirmados = ent('pases_confirmados', 0, 50, null);
-  if (reg.pases_confirmados != null && reg.pases_confirmados > reg.pases_asignados) e.push('Pases confirmados mayor que los asignados');
-  reg.vistas = ent('vistas', 0, 1e6, 0); reg.ediciones = ent('ediciones', 0, 1e6, 0); reg.ingreso_pases = ent('ingreso_pases', 0, 50, 0);
-  if (reg.ingreso_pases > reg.pases_asignados) e.push('Ingresaron más pases de los asignados');
-  const rj = s('respuestas');
-  if (!rj) reg.respuestas = {};
-  else { try { const o = JSON.parse(rj); if (o && typeof o === 'object' && !Array.isArray(o)) reg.respuestas = o; else throw 0; } catch { reg.respuestas = {}; e.push('Respuestas del formulario ilegibles'); } }
-  for (const k of CAMPOS_TS) { const v = s(k); if (!v) { reg[k] = null; continue; } const d = new Date(v); if (isNaN(d)) { e.push(`${ETQ_CAMPO[k]}: fecha inválida`); reg[k] = null; } else reg[k] = d.toISOString(); }
-  reg.origen = ORIGENES.includes(s('origen')) ? s('origen') : 'importacion';
-  return { reg, e };
-}
-function planificarRespaldo(filas) {
-  const porCod = new Map(S.lista.map(i => [i.codigo, i])), porNom = new Map(S.lista.map(i => [norm(i.nombre), i]));
-  const vistos = new Set(), nombresFinales = new Map(S.lista.map(i => [norm(i.nombre), i.id])), plan = [];
-  filas.forEach((r, k) => {
-    const fila = k + 2, { reg, e } = parsearReg(r), p = { fila, reg, errores: e.slice(), cambios: [] };
-    const ex = (reg.codigo && porCod.get(reg.codigo)) || (reg.nombre && porNom.get(norm(reg.nombre))) || null;
-    p.existente = ex; p.accion = ex ? 'actualizar' : 'nuevo';
-    const clave = ex ? 'id' + ex.id : 'n' + norm(reg.nombre);
-    if (vistos.has(clave) || (reg.codigo && vistos.has('c' + reg.codigo))) p.errores.push('Repetido en el archivo'); else { vistos.add(clave); if (reg.codigo) vistos.add('c' + reg.codigo); }
-    if (reg.nombre && !p.errores.includes('Repetido en el archivo')) { const dueno = nombresFinales.get(norm(reg.nombre)); if (dueno != null && dueno !== (ex?.id ?? -1)) p.errores.push('Nombre ya usado por otro invitado'); else nombresFinales.set(norm(reg.nombre), ex?.id ?? -fila); }
-    if (ex) {
-      const antes = regDe(ex); if (!reg.codigo) reg.codigo = ex.codigo;
-      for (const c of CAMPOS_RESP) { const a = antes[c], b = reg[c]; if (c === 'respuestas' ? estable(a) !== estable(b) : String(a ?? '') !== String(b ?? '')) p.cambios.push(c); }
-      if (!p.cambios.length) p.accion = 'igual';
-    }
-    if (p.errores.length) p.accion = 'error';
-    plan.push(p);
-  });
-  return plan;
-}
-const resumenCampo = (c, v) => { const x = v == null ? '' : c === 'respuestas' ? Object.entries(v).map(([k, y]) => `${k}: ${Array.isArray(y) ? y.join('/') : y}`).join(', ') : c === 'asistencia' ? ({ si: 'Sí', no: 'No' }[v] || '') : CAMPOS_TS.has(c) ? (v ? new Date(v).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '') : String(v); return x.length > 40 ? x.slice(0, 38) + '…' : x; };
-
-function vistaRestaurar({ filas, meta }, archivo, alternativa) {
-  const plan = planificarRespaldo(filas), c = a => plan.filter(p => p.accion === a).length;
-  const validos = plan.filter(p => p.accion === 'nuevo' || p.accion === 'actualizar'), hayErrores = c('error') > 0;
-  const completo = meta.alcance === 'completo';
-  const tocados = new Set(plan.map(p => p.existente?.id).filter(x => x != null)), extras = S.lista.filter(i => !tocados.has(i.id));
-  const otroEvento = meta.evento_slug && meta.evento_slug !== S.p.slug;
-  const etiqueta = { nuevo: ['Nuevo', 'bg-emerald-50 text-emerald-700'], actualizar: ['Actualiza', 'bg-sky-50 text-sky-700'], igual: ['Sin cambios', 'bg-stone-100 text-stone-500'], error: ['Error', 'bg-rose-50 text-rose-700'] };
-  const orden = { error: 0, nuevo: 1, actualizar: 2, igual: 3 }, mostrar = [...plan].sort((a, b) => orden[a.accion] - orden[b.accion]).slice(0, 300);
-  const cuando = meta.exportado && !isNaN(new Date(meta.exportado)) ? new Date(meta.exportado).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' }) : '';
-  modal(`${cabecera('Restaurar respaldo', `<span data-notr>${esc(archivo)}</span>`)}${cuerpo(`
-    <div class="rounded-xl bg-oro-50 p-3 text-sm text-stone-700">
-      <p><b>Respaldo exportado desde este panel</b>${meta.evento_nombre ? ` · <span data-notr>${esc(meta.evento_nombre)}</span>` : ''}${cuando ? ` · <span data-notr>${esc(cuando)}</span>` : ''} · <b>${filas.length}</b> <span>invitados</span> · <span>${completo ? 'Respaldo completo' : 'Respaldo parcial'}</span></p>
-      <p class="mt-1">Al restaurar, cada invitado vuelve a como estaba: respuestas, mensajes, WhatsApp enviado, ingresos, vistas y fechas. El historial de cambios no forma parte del Excel.</p></div>
-    ${otroEvento ? `<p class="mt-3 rounded-xl bg-amber-50 p-2.5 text-xs text-amber-800">⚠ <span>Este respaldo es de otro evento</span> (<span data-notr>${esc(meta.evento_slug)}</span>): <span>se importará en este evento y los códigos se conservan.</span></p>` : ''}
-    <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">${[['nuevo', 'Nuevos'], ['actualizar', 'Se actualizan'], ['igual', 'Sin cambios'], ['error', 'Con errores']].map(([a, tx]) => `<div class="rounded-xl p-3 ${etiqueta[a][1]}"><p class="text-2xl font-semibold tabular-nums">${c(a)}</p><p class="text-xs">${tx}</p></div>`).join('')}</div>
-    ${hayErrores ? `<p class="mt-2 rounded-xl bg-rose-50 p-2.5 text-xs text-rose-700">Las filas con error no se restaurarán. Corrígelas en el Excel y vuelve a subirlo, o continúa con el resto.</p>` : ''}
-    <div class="mt-4 grid gap-2 rounded-xl bg-stone-50 p-3 text-sm">
-      <label class="flex items-start gap-2"><input id="r-antes" type="checkbox" class="${chk}" checked><span>Descargar antes un respaldo del estado actual (recomendado)</span></label>
-      ${completo ? `<label class="flex items-start gap-2 ${hayErrores || !extras.length ? 'opacity-50' : ''}"><input id="r-exacto" type="checkbox" class="${chk}" ${hayErrores || !extras.length ? 'disabled' : ''}>
-        <span><span>Dejar el evento exactamente como el respaldo: eliminar los invitados que no están en el archivo</span> (<b>${extras.length}</b>)${hayErrores ? `<br><span class="text-xs text-stone-500">Corrige primero las filas con error para usar esta opción.</span>` : ''}</span></label>` : ''}
-    </div>
-    <div class="mt-3 overflow-x-auto rounded-xl ring-1 ring-stone-200"><table class="min-w-full text-xs">
-      <thead class="bg-stone-50 text-left text-stone-500"><tr><th class="px-2 py-2">Fila</th><th class="px-2 py-2">Acción</th><th class="px-2 py-2">Nombre</th><th class="px-2 py-2">Detalle</th></tr></thead>
-      <tbody class="divide-y divide-stone-100">${mostrar.map(p => `<tr class="align-top"><td class="px-2 py-1.5 tabular-nums text-stone-400">${p.fila}</td>
-        <td class="px-2 py-1.5"><span class="whitespace-nowrap rounded-full px-2 py-0.5 ${etiqueta[p.accion][1]}">${etiqueta[p.accion][0]}</span></td>
-        <td class="px-2 py-1.5 font-medium" data-notr>${esc(p.reg.nombre || p.existente?.nombre || '')}${p.existente && p.reg.nombre && norm(p.reg.nombre) !== norm(p.existente.nombre) ? `<div class="font-normal text-stone-400">← ${esc(p.existente.nombre)}</div>` : ''}</td>
-        <td class="px-2 py-1.5">${p.errores.map(e => `<div class="text-rose-700">${esc(t(e))}</div>`).join('')}${p.accion === 'actualizar' ? p.cambios.map(k => `<div class="text-sky-700"><span>${esc(t(ETQ_CAMPO[k]))}</span>: <span class="text-stone-400 line-through" data-notr>${esc(resumenCampo(k, regDe(p.existente)[k]))}</span> → <span data-notr>${esc(resumenCampo(k, p.reg[k]))}</span></div>`).join('') : ''}</td></tr>`).join('')}</tbody></table></div>
-    ${plan.length > 300 ? `<p class="mt-2 text-xs text-stone-500">300 / ${plan.length}</p>` : ''}`)}
-    ${pie(`<button type="button" id="r-hoja" class="${btnS} mr-auto">Importar solo la hoja Invitados</button><button type="button" class="${btnS}" data-cerrar>Cancelar</button>
-      <button type="button" id="r-ok" class="${btnP}" ${validos.length || extras.length ? '' : 'disabled'}><span>Restaurar</span> (${validos.length})</button>`)}`, d => {
-    const exacto = d.querySelector('#r-exacto'), antes = d.querySelector('#r-antes');
-    exacto?.addEventListener('change', () => { if (exacto.checked) { antes.checked = true; antes.disabled = true; } else antes.disabled = false; });
-    d.querySelector('#r-hoja').onclick = alternativa;
-    d.querySelector('#r-ok').onclick = () => restaurar(plan, extras, { exacto: !!exacto?.checked, antes: antes.checked, boton: d.querySelector('#r-ok') });
-  });
-}
-const registroDb = reg => ({ proyecto_id: S.p.id, ...Object.fromEntries(CAMPOS_RESP.map(k => [k, reg[k]])) });
-async function restaurar(plan, extras, { exacto, antes, boton }) {
-  const validos = plan.filter(p => p.accion === 'nuevo' || p.accion === 'actualizar'), errores = [];
-  let nuevos = 0, actualizados = 0, eliminados = 0, hecho = 0;
-  const total = validos.length + (exacto ? extras.length : 0), progreso = () => { boton.textContent = `${t('Restaurando…')} ${hecho}/${total}`; };
-  boton.disabled = true; progreso();
-  try {
-    if (antes) exportar(S.lista, 'antes_de_restaurar');                                   // copia de seguridad del estado actual
-    if (exacto) {                                                                          // primero salen los que no están en el respaldo (liberan nombres y códigos)
-      for (let k = 0; k < extras.length; k += 100) {
-        const ids = extras.slice(k, k + 100).map(i => i.id), { error } = await sb.from('invitados').delete().in('id', ids);
-        if (error) throw error; eliminados += ids.length; hecho += ids.length; progreso();
-      }
-    }
-    const lote = async (filas, existe) => {
-      for (let k = 0; k < filas.length; k += 100) {
-        const trozo = filas.slice(k, k + 100), filasDb = trozo.map(p => existe ? { id: p.existente.id, ...registroDb(p.reg) } : registroDb(p.reg));
-        const op = lista => existe ? sb.from('invitados').upsert(lista, { onConflict: 'id' }) : sb.from('invitados').insert(lista);
-        let { error } = await op(filasDb);
-        if (error) {                                                                         // el lote falló: se repite fila por fila para saber cuál es el problema
-          for (let j = 0; j < trozo.length; j++) {
-            const r = await op([filasDb[j]]);
-            if (r.error) errores.push({ fila: trozo[j].fila, nombre: trozo[j].reg.nombre, error: t(errorAmigable(r.error)) }); else existe ? actualizados++ : nuevos++;
-            hecho++; progreso();
-          }
-        } else { existe ? actualizados += trozo.length : nuevos += trozo.length; hecho += trozo.length; progreso(); }
-      }
-    };
-    await lote(validos.filter(p => p.accion === 'actualizar'), true);
-    await lote(validos.filter(p => p.accion === 'nuevo'), false);
-  } catch (e) {
-    await recargar(); boton.disabled = false; boton.textContent = t('Reintentar');
-    return toast(t(errorAmigable(e)), 'error');
-  }
-  await recargar();
-  modal(`${cabecera('Respaldo restaurado')}${cuerpo(`<p class="text-sm"><span>Nuevos</span>: <b>${nuevos}</b> · <span>Se actualizan</span>: <b>${actualizados}</b>${exacto ? ` · <span>Eliminados</span>: <b>${eliminados}</b>` : ''}</p>
-    ${errores.length ? `<p class="mt-3 text-sm font-medium text-rose-700">Hubo filas que no se pudieron restaurar:</p><ul class="mt-1 space-y-1 text-sm text-rose-700">${errores.map(e => `<li data-notr>${e.fila}${e.nombre ? ` (${esc(e.nombre)})` : ''}: ${esc(e.error)}</li>`).join('')}</ul>` : `<p class="mt-3 text-sm text-emerald-700">Todo quedó restaurado.</p>`}`)}${pie(`<button class="${btnP}" data-cerrar>Entendido</button>`)}`);
-}
 function planificar(filas, mapa, vacias, pais = '') {
   const porCod = new Map(S.lista.map(i => [i.codigo, i])), porNom = new Map(S.lista.map(i => [norm(i.nombre), i]));
   const vistos = new Map(), nombresFinales = new Map(S.lista.map(i => [norm(i.nombre), i.id]));

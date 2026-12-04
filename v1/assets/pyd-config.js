@@ -15,14 +15,14 @@ window.PYD = Object.assign({
   INSTAGRAM: 'https://www.instagram.com/parteydetalles/',
   TIKTOK: 'https://www.tiktok.com/@parteydetalles',
   WHATSAPP: '51907954996',                            // sin "+" ni espacios
-  VERSION: 'v1.3.5',                                  // se muestra en el pie del panel y en los respaldos de Excel
+  VERSION: 'v1.3.6',                                  // se muestra en el pie del panel y en los respaldos de Excel
   /* Librerías OPCIONALES que se cargan a pedido desde una CDN (si no cargan, el motor sigue con lo propio):
        intlTelInput: selector de país con bandera en el campo WhatsApp de la ficha del invitado (panel) */
   CDN: { intlTelInput: 'https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.10/build/js/intlTelInputWithUtils.min.js',
          intlTelInputCss: 'https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.10/build/css/intlTelInput.css' },
   MUSICA_HISTORIA: '',                                // (opcional) URL de una pista que reemplaza a la «defecto» del catálogo v1/musica/catalogo.json
   /* v1.3.2 · Icono del «Gestor de Mesas» (plano visto desde arriba: salón, mesa redonda con sillas, mesa rectangular y pista).
-     Reemplaza al emoji 🪑 (se leía como «silla»). Se usa en el panel, recepción, RSVP («Mi mesa») y la Historia: PYD.iconoPlano(tamaño). */
+     Reemplaza al emoji 🍽️ (se leía como «silla»). Se usa en el panel, recepción, RSVP («Mi mesa») y la Historia: PYD.iconoPlano(tamaño). */
   ICONO_PLANO: '<rect x="2.5" y="2.5" width="19" height="19" rx="2.6"/><circle cx="9" cy="9" r="2.5"/><g fill="currentColor" stroke="none"><circle cx="9" cy="4.9" r="1"/><circle cx="13.1" cy="9" r="1"/><circle cx="9" cy="13.1" r="1"/><circle cx="4.9" cy="9" r="1"/><circle cx="15.2" cy="12.6" r=".9"/><circle cx="18.2" cy="12.6" r=".9"/></g><rect x="14" y="14.4" width="5.4" height="4" rx=".8"/><path d="M5 17.6h5.5" stroke-dasharray="1.2 1.9"/>'
 }, window.PYD || {});
 

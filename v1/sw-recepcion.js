@@ -4,7 +4,7 @@
  *   · Librerías del CDN (Supabase, lector QR): la copia guardada al instante y se actualiza en segundo plano.
  *   · Las llamadas a Supabase (datos) no pasan por aquí: los datos sin señal los maneja staff.html.
  * Si cambias esta lista, sube VERSION para que los celulares descarguen la nueva. */
-const VERSION = 'recepcion-v1.3.5';   // v1.3.3: logo y favicon nuevos, selección múltiple en el Gestor de Mesas · al cambiar esta lista (o el nombre/ubicación de un archivo), sube este número
+const VERSION = 'recepcion-v1.3.6';   // v1.3.3: logo y favicon nuevos, selección múltiple en el Gestor de Mesas · al cambiar esta lista (o el nombre/ubicación de un archivo), sube este número
 /* Rutas relativas a ESTE archivo (el service worker vive junto a staff.html, dentro de la carpeta del motor). Deben existir: _herramientas/verificar_rutas.py lo comprueba. */
 const PROPIOS = ['staff.html', 'assets/pyd-config.js', 'assets/buscar.js', 'assets/mesas.js', 'assets/logo_parteydetalles.png', 'assets/logo_parteydetalles_claro.png', 'assets/favicon.ico'].map(u => new URL(u, self.location).href);
 const CDN = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'];

@@ -18,9 +18,9 @@
   /* ================================================================ textos */
   var TX = {
     es: {
-      loc: 'es-PE', titulo: 'La historia de', corte: 'Al corte del {f}', toca: 'Toca para avanzar',
+      loc: 'es-PE', titulo: 'RSVP de', corte: 'Al corte del {f}', toca: 'Toca para avanzar',
       faltan: 'Faltan', dias: 'días', dia: 'día', horas: 'horas', esHoy: '¡Es hoy!', yaFue: 'Ya fue el gran día',
-      c_t: 'Todo empezó el', c_s: '{n} invitaciones · {p} pases', c_l: 'Así fue creciendo la lista', c_ult: 'La última llegó el {f}',
+      c_t: 'Primer registro en el RSVP', c_s: '{n} invitaciones · {p} pases', c_l: 'Así fue creciendo la lista', c_ult: 'La última llegó el {f}',
       v_t: 'Se corrió la voz', v_inv: 'Invitaciones', v_wa: 'WhatsApp enviados', v_ab: 'Abrieron la invitación', v_re: 'Respondieron',
       v_vis: '{n} visitas en total', v_fan: '🥇 {x} abrió su invitación {n} veces',
       r_t: 'Tasa de respuesta', r_s: '{r} de {n} invitaciones ya tienen respuesta',
@@ -47,16 +47,16 @@
       vivo_t: 'El gran día, en vivo', vivo_post: 'Así fue la llegada', vivo_eti: 'En vivo', vivo_s: 'personas ya llegaron', vivo_de: 'de {n} confirmadas',
       vivo_fal: '{n} invitaciones por llegar', vivo_ult: 'Últimos en llegar', vivo_ritmo: 'Llegadas cada 15 minutos', vivo_pico: '🔥 Hora punta: {h} ({n} personas)',
       vivo_act: 'Se actualiza solo · toca para seguir', vivo_fin: '✓ {n} invitaciones completas', vivo_primero: '🥇 Primero en llegar: {x} ({h})',
-      musica: 'Música', video: 'Video', vid_t: 'Video de la historia', vid_s: 'Se graban las mismas láminas de la historia, en tiempo real y con la música. Deja esta pantalla abierta hasta que termine.',
-      vid_ir: 'Grabar video', vid_corto: 'Video corto (≈ {s} s)', vid_largo: 'Historia completa (≈ {s} s)', vid_grab: 'Grabando… {p} %', vid_listo: '¡Tu video está listo!', vid_comp: 'Compartir', vid_desc: 'Descargar', vid_cerrar: 'Cerrar',
+      musica: 'Música', video: 'Video', vid_t: 'Video del Story', vid_s: 'Se graban las mismas láminas del Story, en tiempo real y con la música. Deja esta pantalla abierta hasta que termine.',
+      vid_ir: 'Grabar video', vid_corto: 'Video corto (≈ {s} s)', vid_largo: 'Story completo (≈ {s} s)', vid_grab: 'Grabando… {p} %', vid_listo: '¡Tu video está listo!', vid_comp: 'Compartir', vid_desc: 'Descargar', vid_cerrar: 'Cerrar',
       vid_err: 'Este navegador no puede grabar video. Prueba con Chrome, Edge o Safari actualizados.', vid_fmt: 'Formato {f}', vid_webm: 'Formato WebM: se ve en Chrome y Android; para WhatsApp en iPhone conviene grabarlo desde Safari o Chrome reciente (MP4).',
       vid_hecho: 'Hecho con amor ♥ por Parte y Detalles', vid_mesas: 'Gestor de Mesas', vid_mesas_s: '{n} mesas · {p} personas con su lugar',
       semana: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], y: 'y'
     },
     en: {
-      loc: 'en-US', titulo: 'The story of', corte: 'As of {f}', toca: 'Tap to continue',
+      loc: 'en-US', titulo: 'RSVP of', corte: 'As of {f}', toca: 'Tap to continue',
       faltan: '', dias: 'days to go', dia: 'day to go', horas: 'hours', esHoy: 'It’s today!', yaFue: 'The big day has passed',
-      c_t: 'It all started on', c_s: '{n} invitations · {p} seats', c_l: 'How the list grew', c_ult: 'The latest one arrived on {f}',
+      c_t: 'First RSVP record', c_s: '{n} invitations · {p} seats', c_l: 'How the list grew', c_ult: 'The latest one arrived on {f}',
       v_t: 'The word got out', v_inv: 'Invitations', v_wa: 'WhatsApp sent', v_ab: 'Opened the invitation', v_re: 'Replied',
       v_vis: '{n} visits in total', v_fan: '🥇 {x} opened their invitation {n} times',
       r_t: 'Reply rate', r_s: '{r} of {n} invitations already replied',
@@ -266,6 +266,7 @@
 .fondo{position:absolute;inset:-10%;transition:opacity .9s ease;background-size:200% 200%;animation:mover 16s ease-in-out infinite alternate}\
 @keyframes mover{0%{background-position:0% 30%}100%{background-position:100% 70%}}\
 .marco{position:relative;width:min(100vw,calc(100dvh*.5625),560px);height:min(100dvh,980px);margin:auto;overflow:hidden}\
+@media (max-width:699px){.marco{width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0}}\
 @media (min-width:700px){.marco{border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.45);height:min(94dvh,980px)}}\
 .lam{position:absolute;inset:0;padding:74px 26px 40px;display:flex;flex-direction:column;gap:14px;overflow:hidden}\
 .barras{position:absolute;left:10px;right:10px;top:1px;padding:9px 0;display:flex;gap:4px;z-index:7;cursor:pointer}\
@@ -335,7 +336,7 @@ canvas.confeti{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
     var s = ''; for (var k = 0; k < (n || 10); k++) s += '<span class="flota" style="left:' + (Math.random() * 92) + '%;font-size:' + (16 + Math.random() * 18) + 'px;animation-duration:' + (9 + Math.random() * 9) + 's;animation-delay:calc(' + (-Math.random() * 12).toFixed(2) + 's - var(--T, 0s))">' + emojis[k % emojis.length] + '</span>';
     return s;
   }
-  /* v1.3.2: icono del Gestor de Mesas (antes 🪑). SVG en línea: también sale en el video fiel (foreignObject) */
+  /* v1.3.2: icono del Gestor de Mesas (antes 🍽️). SVG en línea: también sale en el video fiel (foreignObject) */
   function iconoPlano(t) { var P = window.PYD || {}; return P.iconoPlano ? P.iconoPlano(t) : '\uD83D\uDDFA\uFE0F'; }
   var cuenta = function (n, sufijo) { return '<span data-n="' + n + '" data-suf="' + (sufijo || '') + '">0' + (sufijo || '') + '</span>'; };
   function dona(partes, tam, grosor, centro) {
@@ -438,7 +439,7 @@ canvas.confeti{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 
     /* 1 · portada */
     var c = cd();
-    add(G.rosa, flotantes(['💛', '💍', '✨', '🤍', '💌'], 14) +
+    add(G.rosa, flotantes(['💛', '💍', '✨', '💛', '💌'], 14) +
       '<div class="col" style="margin:auto 0;text-align:center;align-items:center;gap:18px">' +
       '<div class="pop late" style="font-size:64px;--d:.2">💍</div>' +
       '<p class="eti ent" style="--d:.5">' + esc(T('titulo')) + '</p>' +
@@ -475,7 +476,7 @@ canvas.confeti{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
       '<div class="ent" style="--d:.3;position:relative;margin:10px auto 0;width:min(100%,250px)">' + dona([{ v: M.si, c: '#2ecc71' }, { v: M.no, c: '#ff6b81' }, { v: M.pen, c: 'rgba(255,255,255,.35)' }], 250, 30,
         '<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div class="big" style="font-size:64px">' + cuenta(M.tasa, '%') + '</div></div></div>') + '</div>' +
       '<p class="sub ent" style="--d:1;text-align:center">' + esc(T('r_s', { r: M.resp, n: M.n })) + '</p>' +
-      '<div class="fila ent" style="--d:1.3;text-align:center;font-size:13px"><span>🟢 ' + M.si + '</span><span>🔴 ' + M.no + '</span><span>⚪ ' + M.pen + '</span></div>' +
+      '<div class="fila ent" style="--d:1.3;text-align:center;font-size:13px"><span>✅ ' + M.si + '</span><span>❌ ' + M.no + '</span><span>⏳ ' + M.pen + '</span></div>' +
       '<p class="chip ent" style="--d:1.8;align-self:center;margin-top:auto">' + esc(M.tasa >= 75 ? T('r_alta') : M.tasa >= 50 ? T('r_media') : T('r_baja')) + '</p>');
 
     /* 5 · sí 🎉 */
@@ -490,7 +491,7 @@ canvas.confeti{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
       }).join('') + '</div>', { confeti: true });
 
     /* 6 · no, con lo positivo */
-    if (M.no || M.parciales.length) add(G.lila, flotantes(['💛', '🤍', '🌷'], 9) +
+    if (M.no || M.parciales.length) add(G.lila, flotantes(['💛', '💛', '🌷'], 9) +
       '<p class="eti ent" style="--d:.2">' + esc(T('n_t')) + '</p>' +
       '<div class="fila" style="margin-top:6px"><div class="card ent" style="--d:.4;text-align:center"><div class="mid">' + cuenta(M.no) + '</div><p class="sub">' + esc(T('n_inv')) + '</p></div>' +
       '<div class="card ent" style="--d:.6;text-align:center"><div class="mid">' + cuenta(M.liberados) + '</div><p class="sub">🎟️ ' + esc(T('n_lib')) + '</p></div></div>' +
@@ -554,7 +555,7 @@ canvas.confeti{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
     }
 
     /* 11 · países e idiomas */
-    if (M.paises.length >= 2 || M.idiomas.length >= 2) add(G.mar, flotantes(['✈️', '🌎', '🧳'], 8) +
+    if (M.paises.length >= 2 || M.idiomas.length >= 2) add(G.mar, flotantes(['✈️', '🌎', '💼'], 8) +
       '<p class="eti ent" style="--d:.2">🌎 ' + esc(T('l_t')) + '</p>' +
       (M.paises.length >= 2 ? '<div class="mid ent" style="--d:.4">' + esc(T('l_pais', { n: M.paises.length })) + '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">' + M.paises.slice(0, 12).map(function (p, k) { return '<span class="chip pop" style="--d:' + (.6 + k * .12) + '"><span style="font-size:20px">' + bandera(p.iso) + '</span>' + esc(p.nombre) + ' · <b>' + p.n + '</b></span>'; }).join('') + '</div>' : '') +
@@ -609,7 +610,7 @@ canvas.confeti{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
     if (!M.enVivo && M.ingresos) add(G.vino, laminaVivo(M), { dur: 9 });
 
     /* 17 · resumen */
-    add(G.rosa, flotantes(['💛', '✨', '💍', '🤍'], 14) +
+    add(G.rosa, flotantes(['💛', '✨', '💍', '💛'], 14) +
       '<p class="eti ent" style="--d:.2">✨ ' + esc(T('z_t')) + '</p><h2 class="ttl ent" style="--d:.3">' + esc(M.novios) + '</h2>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">' +
       [[M.n, T('v_inv'), '💌'], [M.tasa + '%', T('r_t'), '🎯'], [M.pasesSi, T('s_pas'), '🎉'], [M.pen, T('p_t'), '⏳'], [M.liberados, T('n_lib'), '🎟️'], [M.mensajes.length, T('t_msg'), '💬']].map(function (x, k) {
@@ -1013,7 +1014,7 @@ canvas.confeti{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
       rec.onstop = function () {
         if (!vivo) return;
         var mime = (rec.mimeType || tipo || 'video/webm').split(';')[0], ext = /mp4/.test(mime) ? 'mp4' : 'webm', blob = new Blob(partes, { type: mime });
-        var nombre = 'historia_' + (slug || 'evento') + (corto ? '_corto' : '') + '.' + ext, url = URL.createObjectURL(blob), file = null;
+        var nombre = 'story_' + (slug || 'evento') + (corto ? '_corto' : '') + '.' + ext, url = URL.createObjectURL(blob), file = null;
         try { file = new File([blob], nombre, { type: mime }); } catch (e) {}
         var share = file && navigator.canShare && navigator.canShare({ files: [file] });
         caja.querySelector('.vbox').innerHTML = '<h3>🎉 ' + esc(T('vid_listo')) + '</h3><video src="' + url + '" controls playsinline></video><p class="vs">' + esc(T('vid_fmt', { f: ext.toUpperCase() })) + ' · ' + (blob.size / 1048576).toFixed(1) + ' MB' + (ext === 'webm' ? ' · ' + esc(T('vid_webm')) : '') + '</p>' +

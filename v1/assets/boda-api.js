@@ -85,6 +85,13 @@
     return cache[codigo];
   }
 
+  /* v1.3.6 · vuelve a leer al invitado (sin contar vista): la mesa pudo cambiar desde el panel mientras la página estaba abierta */
+  function refrescar(codigo) {
+    if (!codigo) return Promise.reject(new Error('sin_codigo'));
+    var p = leer({ to: codigo, registrar: false }, { intentos: 1 });
+    p.then(function (r) { if (r && r.encontrado) cache[codigo] = Promise.resolve(r); }, function () {});
+    return p;
+  }
   /* cuerpo: { modo, codigo, nombre, asistencia: 'si'|'no', pasesConfirmados, acompanantes, respuestas, mensaje, pases } */
   function post(cuerpo, ms) {
     var a = String(cuerpo.asistencia || '');
@@ -112,6 +119,6 @@
     api: P.SUPABASE_URL, slug: P.slug, leer: leer, invitado: invitado, post: post, postCiego: post,
     proyecto: obtenerProyecto, alProyecto: alProyecto, rsvp: obtenerProyecto,
     despertar: function () { obtenerProyecto().catch(function () {}); },
-    esperar: esperar, esStaff: P.haySesion, rpc: rpc, ficha: ficha   // v1.3.4: ficha (formato del invitado) para «Elige tu mesa»
+    esperar: esperar, esStaff: P.haySesion, rpc: rpc, ficha: ficha, refrescar: refrescar   // v1.3.4: ficha (formato del invitado) para «Elige tu mesa»
   };
 })();

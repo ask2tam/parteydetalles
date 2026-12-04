@@ -16,19 +16,27 @@
   if (window.PYD_ELEGIR) return;
   var TX = {
     es: { titulo: 'Elige tu mesa', separa1: 'Separa tu sitio', separaN: 'Separa {n} sitios juntos', libres: '{n} libres', llena: 'Llena', tuya: 'Tu mesa',
-          plano: 'Toca una mesa para ver sus sitios', volver: '← Plano', separar: 'Separar aquí', separando: 'Separando…', soltar: 'Soltar mi sitio',
+          plano: 'Toca una mesa para ver sus sitios', volver: '← Plano', separar: 'Separar aquí', separando: 'Separando…', soltar: 'Liberar mi sitio',
+          soltarConf: '¿Liberar tu sitio? Otra persona podría tomarlo.', paso1: 'Toca una mesa con sitios libres (las que laten en verde)',
+          paso2: 'Ahora toca {n} sitio(s) libre(s): los círculos blancos que laten', paso3: '¡Bien! Toca «Separar aquí» para guardarlo',
+          yaTienes: 'Tu sitio está en la mesa {m}. Puedes cerrar o cambiarte.', aquiOk: 'Aquí te sientas: mesa {m}',
+          verPase: 'Listo · ver mi pase', exito: '¡Sitio separado!', exitoSub: 'Mesa {m} · ya es tuyo. ¡Te esperamos!', seguir: 'Ver el plano',
           elige1: 'Toca un sitio libre', eligeN: 'Toca {n} sitios libres ({k}/{n})', listo: '¡Listo! Tu sitio está en la mesa {m}', listoN: '¡Listo! Tus sitios están en la mesa {m}',
           ganado: 'Alguien acaba de separar ese sitio. Elige otro 🙂', cerrado: 'La elección de mesas ya cerró. La organización te ubicará.',
           confirma: 'Primero confirma que vas.', error: 'No se pudo guardar. Revisa tu conexión e inténtalo otra vez.', cargando: 'Cargando el plano…',
-          noPlano: 'La organización todavía está armando el plano. Vuelve a mirar en un rato.', soltado: 'Soltaste tu sitio.',
+          noPlano: 'La organización todavía está armando el plano. Vuelve a mirar en un rato.', soltado: 'Liberaste tu sitio. Elige otro cuando quieras.',
           cierra: 'Cierra el {f}', regla: 'Los sitios se separan por orden de llegada: coordina con tus amigos y sepárenlos juntos.',
           aqui: '✓ Aquí te sientas. Para cambiar, toca otros sitios libres (o vuelve al plano).', libre: 'Libre', ocupado: 'Ocupado', tuyo: 'Tu sitio', elegido: 'Elegido', mesa: 'Mesa', cerrar: 'Cerrar', actualizado: 'Plano actualizado' },
     en: { titulo: 'Pick your table', separa1: 'Save your seat', separaN: 'Save {n} seats together', libres: '{n} free', llena: 'Full', tuya: 'Your table',
           plano: 'Tap a table to see its seats', volver: '← Plan', separar: 'Save here', separando: 'Saving…', soltar: 'Release my seat',
+          soltarConf: 'Release your seat? Someone else could take it.', paso1: 'Tap a table with free seats (the ones pulsing in green)',
+          paso2: 'Now tap {n} free seat(s): the pulsing white circles', paso3: 'Great! Tap “Save here” to keep it',
+          yaTienes: 'Your seat is at table {m}. You can close or move.', aquiOk: 'You sit here: table {m}',
+          verPase: 'Done · see my pass', exito: 'Seat saved!', exitoSub: 'Table {m} · it’s yours. See you there!', seguir: 'See the plan',
           elige1: 'Tap a free seat', eligeN: 'Tap {n} free seats ({k}/{n})', listo: 'Done! Your seat is at table {m}', listoN: 'Done! Your seats are at table {m}',
           ganado: 'Someone just took that seat. Pick another one 🙂', cerrado: 'Table picking is closed. The organizers will seat you.',
           confirma: 'Please confirm you are coming first.', error: 'Couldn’t save. Check your connection and try again.', cargando: 'Loading the plan…',
-          noPlano: 'The organizers are still drawing the plan. Check again later.', soltado: 'You released your seat.',
+          noPlano: 'The organizers are still drawing the plan. Check again later.', soltado: 'You released your seat. Pick another one anytime.',
           cierra: 'Closes {f}', regla: 'Seats are first come, first served: agree with your friends and save them together.',
           aqui: '✓ This is your seat. To change it, tap other free seats (or go back to the plan).', libre: 'Free', ocupado: 'Taken', tuyo: 'Your seat', elegido: 'Selected', mesa: 'Table', cerrar: 'Close', actualizado: 'Plan updated' }
   };
@@ -51,6 +59,17 @@
     '.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:calc(100% - 28px);padding:10px 14px;border-radius:12px;background:#292524;color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:3;animation:ap .25s ease}' +
     '.toast.ok{background:#15803d}.toast.mal{background:#b91c1c}' +
     '.vacio{padding:40px 20px;text-align:center;color:#78716c}' +
+    /* v1.3.6 · guía paso a paso: banner con el paso actual, mesas/sitios que laten y botón que llama a la acción */
+    '.paso{display:flex;align-items:center;gap:10px;margin:10px 14px 0;padding:11px 14px;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;font-size:14.5px;line-height:1.3;box-shadow:0 8px 22px rgba(0,0,0,.14);animation:ap .3s ease}' +
+    '.paso .n{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--ac);font-size:15px}.paso.ok{background:#15803d}.paso.ok .n{color:#15803d}' +
+    '.m.cabe .disco{animation:llama 1.5s ease-in-out infinite}@keyframes llama{50%{stroke-width:10;stroke-opacity:.5}}' +
+    '.zoom.elige g.s-libre circle{animation:sitio 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes sitio{50%{transform:scale(1.28);stroke:#16a34a;stroke-width:3.5}}' +
+    '.b.p.llama{animation:boton 1.1s ease-in-out infinite}@keyframes boton{50%{box-shadow:0 0 0 9px rgba(22,163,74,.28);transform:scale(1.05)}}' +
+    '.exito{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:20px;background:rgba(246,243,238,.94);animation:ap .3s ease}' +
+    '.exito .c{width:min(100%,380px);padding:26px 20px 20px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.18)}' +
+    '.exito .ic{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 10px;border-radius:50%;background:#15803d;color:#fff;font-size:42px;font-weight:800;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}' +
+    '@keyframes pop{from{transform:scale(.2)}}.exito h3{margin:0;font:800 24px/1.15 inherit}.exito p{margin:6px 0 16px;color:#57534e}.exito .fila{display:flex;flex-direction:column;gap:8px}' +
+    '.confeti{position:fixed;inset:0;pointer-events:none;z-index:5}' +
     '@media (min-width:900px){.lienzo{max-width:1100px;margin:0 auto}}';
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -71,7 +90,18 @@
     var $ = function (id) { return raiz.getElementById(id); };
     var st = { plano: null, n: 1, mesa: '', abierto: true, cierre: null, vista: 'plano', zoom: null, sel: [], ocupado: false, timer: 0 };
 
-    function cerrar() { clearInterval(st.timer); document.documentElement.style.overflow = prevOv; host.remove(); document.removeEventListener('keydown', tecla, true); }
+    function cerrar() { clearInterval(st.timer); document.documentElement.style.overflow = prevOv; host.remove(); document.removeEventListener('keydown', tecla, true); if (o.alCerrar) o.alCerrar({ mesa: st.mesa }); }
+    /* confeti (al separar el sitio) */
+    function confeti() {
+      var cv = document.createElement('canvas'); cv.className = 'confeti'; raiz.querySelector('.v').appendChild(cv);
+      var ctx = cv.getContext('2d'), W = cv.width = innerWidth, H = cv.height = innerHeight, Pp = [], col = ['#16a34a', '#f59e0b', '#e11d48', '#0ea5e9', '#a855f7', o.acento || '#0f766e'];
+      for (var i = 0; i < 160; i++) Pp.push({ x: W / 2, y: H * .45, vx: (Math.random() - .5) * 20, vy: -Math.random() * 19 - 5, r: 3 + Math.random() * 4, c: col[i % col.length], a: 0, va: (Math.random() - .5) * .3 });
+      var t0 = performance.now();
+      (function paso(t) { var dt = Math.min(2, (t - t0) / 16.7); t0 = t; ctx.clearRect(0, 0, W, H); var vivos = 0;
+        Pp.forEach(function (p) { p.vy += .5 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va; if (p.y < H + 20) vivos++; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); });
+        if (vivos && cv.isConnected) requestAnimationFrame(paso); else cv.remove(); })(t0);
+    }
+    function banner(txt, n, ok) { return '<div class="paso' + (ok ? ' ok' : '') + '" role="status"><span class="n">' + (ok ? '✓' : n) + '</span><span>' + esc(txt) + '</span></div>'; }
     function tecla(e) { if (e.key === 'Escape') { e.stopPropagation(); if (st.vista === 'zoom') verPlano(); else cerrar(); } }
     document.addEventListener('keydown', tecla, true);
     $('x').onclick = cerrar;
@@ -116,7 +146,7 @@
       pl.mesas.forEach(function (m, i) {
         var md = M.medida(m), lib = libresDe(m), mia = esMia(m), cabe = lib >= st.n || mia, ac = 'var(--ac)';
         var col = mia ? ac : !lib ? '#a8a29e' : cabe ? '#16a34a' : '#d97706';
-        s += '<g class="m" data-m="' + i + '" tabindex="0" role="button" aria-label="' + esc(T('mesa') + ' ' + m.nombre + ' · ' + (lib ? T('libres', { n: lib }) : T('llena'))) + '" transform="translate(' + m.x + ' ' + m.y + ')">';
+        s += '<g class="m' + (st.abierto && st.n && !st.mesa && cabe && !mia ? ' cabe' : '') + '" data-m="' + i + '" tabindex="0" role="button" aria-label="' + esc(T('mesa') + ' ' + m.nombre + ' · ' + (lib ? T('libres', { n: lib }) : T('llena'))) + '" transform="translate(' + m.x + ' ' + m.y + ')">';
         var pos = M.posiciones(m);
         pos.forEach(function (p, k) { var o2 = m.sillas[k]; s += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="13" fill="' + (o2 ? (o2.t ? 'var(--ac)' : '#a8a29e') : '#fff') + '" stroke="' + (o2 && o2.t ? '#292524' : '#d6d3d1') + '" stroke-width="2"/>'; });
         s += m.forma === 'redonda' ? '<circle class="disco" r="' + md.w / 2 + '" fill="#fff" stroke="' + col + '" stroke-width="3"/>' : '<rect class="disco" x="' + (-md.w / 2) + '" y="' + (-md.h / 2) + '" width="' + md.w + '" height="' + md.h + '" rx="10" fill="#fff" stroke="' + col + '" stroke-width="3"/>';
@@ -125,7 +155,8 @@
         s += '</g>';
       });
       s += '</svg>';
-      $('cuerpo').innerHTML = (st.abierto ? '<p class="regla">' + esc(T('regla')) + '</p>' : '') + '<div class="lienzo">' + s + '</div>';
+      var guia = !st.abierto || !st.n ? '' : st.mesa ? banner(T('yaTienes', { m: st.mesa }), 0, true) : banner(T('paso1'), 1);
+      $('cuerpo').innerHTML = guia + (st.abierto && !st.mesa ? '<p class="regla">' + esc(T('regla')) + '</p>' : '') + '<div class="lienzo">' + s + '</div>';
       $('cuerpo').querySelectorAll('.m').forEach(function (g) {
         var ir = function () { verMesa(+g.dataset.m); };
         g.addEventListener('click', ir); g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } });
@@ -149,7 +180,9 @@
         if (x.t) return { clase: 'mio', color: ac, txt: '✓', nombre: x.n };      // suyo pero no elegido ahora (se soltará si confirma otros)
         return { clase: 'ocupado', color: '#78716c', txt: ini(x.n), nombre: x.n, toca: false };
       });
-      $('cuerpo').innerHTML = '<div class="zoom"><h3>' + esc(T('mesa') + ' ' + m.nombre) + '</h3>' +
+      var falta = st.abierto && st.n && !(st.listo && !st.sel.length) && st.sel.length < st.n;
+      var guia = !st.abierto || !st.n ? '' : st.listo && !st.sel.length ? banner(T('aquiOk', { m: m.nombre }), 0, true) : st.sel.length >= st.n ? banner(T('paso3'), 3) : banner(T('paso2', { n: st.n - st.sel.length }), 2);
+      $('cuerpo').innerHTML = guia + '<div class="zoom' + (falta ? ' elige' : '') + '"><h3>' + esc(T('mesa') + ' ' + m.nombre) + '</h3>' +
         '<div class="ley"><span><i></i>' + esc(T('libre')) + '</span><span><i class="o"></i>' + esc(T('ocupado')) + '</span><span><i class="t"></i>' + esc(T('tuyo')) + '</span><span><i class="e"></i>' + esc(T('elegido')) + '</span></div>' +
         M.svgMesa(m, sillas, { titulo: m.nombre, nombres: true, sinNumeros: true, clic: true, ext: 150, alto: 62 }) + '</div>';
       $('cuerpo').querySelectorAll('[data-k]').forEach(function (g) { g.addEventListener('click', function () { tocar(+g.dataset.k); }); });
@@ -175,11 +208,14 @@
       else info = st.n > 1 ? T('eligeN', { n: st.n, k: st.sel.length }) : T('elige1');
       if (st.vista === 'zoom') b += '<button class="b" id="b-volver">' + esc(T('volver')) + '</button>';
       if (st.abierto && st.mesa) b += '<button class="b" id="b-soltar">' + esc(T('soltar')) + '</button>';
-      if (st.vista === 'zoom' && st.abierto && st.n) b += '<button class="b p" id="b-ok"' + (st.sel.length === st.n ? '' : ' disabled') + '>' + esc(T('separar')) + '</button>';
+      var listoAqui = st.vista === 'zoom' && st.listo && !st.sel.length;
+      if (st.vista === 'zoom' && st.abierto && st.n && !listoAqui) b += '<button class="b p' + (st.sel.length === st.n ? ' llama' : '') + '" id="b-ok"' + (st.sel.length === st.n ? '' : ' disabled') + '>' + esc(T('separar')) + '</button>';
+      if (st.mesa && (st.vista === 'plano' || listoAqui)) b += '<button class="b p" id="b-pase">' + esc(T('verPase')) + '</button>';
       $('pie').innerHTML = '<span class="info" id="info">' + esc(info) + '</span>' + b;
-      var v = $('b-volver'), so = $('b-soltar'), ok = $('b-ok');
+      var v = $('b-volver'), so = $('b-soltar'), ok = $('b-ok'), bp = $('b-pase');
+      if (bp) bp.onclick = cerrar;
       if (v) v.onclick = function () { st.sel = []; verPlano(); };
-      if (so) so.onclick = function () { guardar('', []); };
+      if (so) so.onclick = function () { if (confirm(T('soltarConf'))) guardar('', []); };
       if (ok) ok.onclick = function () { guardar(st.plano.mesas[st.zoom].nombre, st.sel.slice()); };
       subtitulo();
     }
@@ -190,9 +226,15 @@
         if (r && r.plano) st.plano = r.plano;
         if (r && r.ok) {
           st.mesa = r.mesa || ''; st.sel = [];
-          aviso(mesa ? T(asientos.length > 1 ? 'listoN' : 'listo', { m: mesa }) : T('soltado'), 'ok');
           if (o.alCambiar) o.alCambiar(r.invitado);
-          if (mesa) { var i = st.plano.mesas.findIndex(function (x) { return x.nombre === mesa; }); verMesa(i, true); } else verPlano();
+          if (mesa) {
+            var i = st.plano.mesas.findIndex(function (x) { return x.nombre === mesa; }); verMesa(i, true); confeti();
+            var ex = document.createElement('div'); ex.className = 'exito'; ex.setAttribute('role', 'alertdialog');
+            ex.innerHTML = '<div class="c"><div class="ic" aria-hidden="true">✓</div><h3>' + esc(T('exito')) + '</h3><p>' + esc(T('exitoSub', { m: mesa })) + '</p>' +
+              '<div class="fila"><button class="b p" id="ex-pase">' + esc(T('verPase')) + '</button><button class="b" id="ex-seguir">' + esc(T('seguir')) + '</button></div></div>';
+            $('cuerpo').parentNode.appendChild(ex); ex.querySelector('#ex-pase').focus();
+            ex.querySelector('#ex-pase').onclick = cerrar; ex.querySelector('#ex-seguir').onclick = function () { ex.remove(); };
+          } else { aviso(T('soltado'), 'ok'); verPlano(); }
           return;
         }
         var e = r && r.error;
@@ -216,5 +258,5 @@
     });
     return { cerrar: cerrar };
   }
-  window.PYD_ELEGIR = { abrir: abrir, VERSION: 'v1.3.4' };
+  window.PYD_ELEGIR = { abrir: abrir, VERSION: 'v1.3.6' };
 })();

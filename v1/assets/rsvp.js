@@ -39,7 +39,7 @@
       soloYo: '1 (solo yo)', yoMas: function (v) { return v.n + ' (yo + ' + v.k + (v.k === 1 ? ' acompañante)' : ' acompañantes)'); },
       pasesRes: function (v) { return v.n + (v.n === 1 ? ' pase reservado' : ' pases reservados'); },
       pasesConf: function (v) { return v.n + (v.n === 1 ? ' pase confirmado' : ' pases confirmados'); },
-      elegirMesa: 'Elige tu mesa', cambiarMesa: 'Cambiar de sitio', tienes: 'Tienes {p}.', mesa: 'Mesa', miMesa: 'Mi mesa', verMesa: 'Ver mi mesa', tuMesa: 'Tu mesa', tusAsientos: 'Tus lugares: {a}', tuAsiento: 'Tu lugar: {a}', asientoN: 'asiento', mesaNota: 'Los lugares resaltados son los tuyos. Si tienes dudas el día del evento, pregunta en la recepción.', mesaPend: 'Los novios aún están organizando las mesas. Vuelve a mirar más cerca de la fecha.', cerrarMesa: 'Cerrar', buscandoAuto: 'Buscando tu nombre…', bienvenida: '¡Nos hará felices contar contigo!',
+      elegirMesa: 'Elige tu mesa', cambiarMesa: 'Cambiar de sitio', sinSitio: 'Aún no separaste tu sitio en el plano.', tienes: 'Tienes {p}.', mesa: 'Mesa', miMesa: 'Mi mesa', verMesa: 'Ver mi mesa', tuMesa: 'Tu mesa', tusAsientos: 'Tus lugares: {a}', tuAsiento: 'Tu lugar: {a}', asientoN: 'asiento', mesaNota: 'Los lugares resaltados son los tuyos. Si tienes dudas el día del evento, pregunta en la recepción.', mesaPend: 'Los novios aún están organizando las mesas. Vuelve a mirar más cerca de la fecha.', cerrarMesa: 'Cerrar', buscandoAuto: 'Buscando tu nombre…', bienvenida: '¡Nos hará felices contar contigo!',
       primera: 'Primera respuesta', ultima: 'Última modificación', ediciones: 'Ediciones',
       plazo: 'Confirma antes del {f} h', cerrado: 'La confirmación cerró el {f} h. Si necesitas cambiar algo, escríbenos directamente.', inactivo: 'Las confirmaciones para este evento ya están cerradas. Si necesitas cambiar algo, escríbenos directamente.',
       acomp1: 'Escribe el nombre de tu acompañante', acompN: 'Escribe el nombre de cada uno de tus {n} acompañantes', deN: '{k} de {n}',
@@ -80,7 +80,7 @@
       soloYo: '1 (just me)', yoMas: function (v) { return v.n + ' (me + ' + v.k + (v.k === 1 ? ' guest)' : ' guests)'); },
       pasesRes: function (v) { return v.n + (v.n === 1 ? ' seat reserved' : ' seats reserved'); },
       pasesConf: function (v) { return v.n + (v.n === 1 ? ' seat confirmed' : ' seats confirmed'); },
-      elegirMesa: 'Pick your table', cambiarMesa: 'Change seat', tienes: 'You have {p}.', mesa: 'Table', miMesa: 'My table', verMesa: 'See my table', tuMesa: 'Your table', tusAsientos: 'Your seats: {a}', tuAsiento: 'Your seat: {a}', asientoN: 'seat', mesaNota: 'Your seats are highlighted. If in doubt on the day, ask at the reception desk.', mesaPend: 'The couple is still arranging the tables. Check again closer to the date.', cerrarMesa: 'Close', buscandoAuto: 'Looking for your name…', bienvenida: 'We’d love to celebrate with you!',
+      elegirMesa: 'Pick your table', cambiarMesa: 'Change seat', sinSitio: 'You haven’t saved your seat on the plan yet.', tienes: 'You have {p}.', mesa: 'Table', miMesa: 'My table', verMesa: 'See my table', tuMesa: 'Your table', tusAsientos: 'Your seats: {a}', tuAsiento: 'Your seat: {a}', asientoN: 'seat', mesaNota: 'Your seats are highlighted. If in doubt on the day, ask at the reception desk.', mesaPend: 'The couple is still arranging the tables. Check again closer to the date.', cerrarMesa: 'Close', buscandoAuto: 'Looking for your name…', bienvenida: 'We’d love to celebrate with you!',
       primera: 'First reply', ultima: 'Last updated', ediciones: 'Edits',
       plazo: 'Please reply by {f}', cerrado: 'RSVP closed on {f}. If you need to change anything, please contact us directly.', inactivo: 'RSVP for this event is now closed. If you need to change anything, please contact us directly.',
       acomp1: 'Write your guest’s name', acompN: 'Write the name of each of your {n} guests', deN: '{k} of {n}',
@@ -277,7 +277,13 @@ details.mensaje[open]>summary::after{transform:rotate(-135deg);margin-top:4px}\
 .ver-tarjeta{display:flex;justify-content:center;margin-top:14px}.ver-tarjeta .enlace{display:inline-flex;align-items:center;gap:6px;text-decoration:none}\
 .trampa{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}\
 button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);outline-offset:3px}\
-.std{flex:1;zoom:var(--rsvp-zoom,1);width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}\
+.std{flex:1;zoom:var(--rsvp-zoom,1);width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative}\
+.sello-mesa{position:absolute;left:50%;top:38%;z-index:5;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 26px;border-radius:20px;background:#15803d;color:#fff;font:800 30px/1.1 Montserrat,system-ui,sans-serif;box-shadow:0 18px 45px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap;animation:sello 3.6s cubic-bezier(.3,1.4,.5,1) forwards}\
+.sello-mesa small{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.85;font-weight:700}\
+@keyframes sello{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.95)}}\
+.icono.llama-mesa{animation:pulso-mesa 1.2s ease-out 5}\
+.aviso-mesa{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:11px 14px;border-radius:14px;background:#fef3c7;color:#78350f;font-size:13.5px;font-weight:600;line-height:1.35}\
+.aviso-mesa button{all:unset;cursor:pointer;flex:none;padding:7px 12px;border-radius:999px;background:var(--boton);color:#fff;font-weight:700;font-size:13px}\
 .std canvas{display:block;width:100%;height:auto;aspect-ratio:5/7;border-radius:8px;box-shadow:var(--sombra);background:#fbf8f3}\
 .iconos{display:flex;justify-content:center;flex-wrap:nowrap;gap:clamp(6px,2.2vw,10px);width:100%}\
 .icono{flex:0 1 48px;min-width:36px;aspect-ratio:1;height:auto;border-radius:50%;border:1.5px solid var(--boton-osc);background:#fff;color:var(--boton-osc);display:grid;place-items:center;cursor:pointer;padding:0}\
@@ -934,7 +940,19 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
      es cómo queda la mesa y quién está al lado. Sin el SQL de v1.3.2 (no llegan los nombres) se ve como antes: solo los lugares propios. */
   /* v1.3.5: con «Elige tu mesa» el sitio propio se marca con ✓ en vez de ♥ */
   function marcaMia() { return cfg.form.elegir_mesa ? '\u2713' : '\u2665'; }
+  /* v1.3.6: antes de mostrar «Tu mesa» se vuelve a leer al invitado (si el panel le cambió o quitó la mesa, se ve lo actual) */
   function abrirMesa() {
+    if (!API.refrescar || !estado.codigo) return mostrarMesa();
+    var hecho = false, seguir = function () { if (!hecho) { hecho = true; mostrarMesa(); } };
+    var t = setTimeout(seguir, 2500);
+    API.refrescar(estado.codigo).then(function (r) {
+      clearTimeout(t); if (hecho) return;
+      if (r && r.encontrado && r.invitado) { estado.g = Object.assign(estado.g || {}, r.invitado); actualizarAcciones(); pintarTarjeta(); }
+      if (!estado.g || !estado.g.mesa) { hecho = true; if (puedeElegir()) abrirElegir(); return; }
+      seguir();
+    }, function () { clearTimeout(t); seguir(); });
+  }
+  function mostrarMesa() {
     var g = estado.g; if (!g || !g.mesa) return;
     var mp = g.mesaPlano || { nombre: g.mesa }, mios = (mp.mios || []).map(Number), ocu = (mp.ocupados || []).map(Number);
     var conNombres = Array.isArray(mp.invitaciones) && Array.isArray(mp.sillas) && mp.invitaciones.length > 0;
@@ -988,8 +1006,30 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     libElegir().then(function (E) {
       if (!E) return abrirMesa();
       E.abrir({ codigo: estado.codigo, lang: lang, acento: cfg.tarjeta.colores.acento, nombre: estado.g && estado.g.nombre, contenedor: RAIZ.querySelector('.rsvp-raiz'),
-        alCambiar: function (inv) { if (inv) { estado.g = Object.assign(estado.g || {}, API.ficha ? API.ficha(inv) : { mesa: inv.mesa, mesaPlano: inv.mesaPlano }); } actualizarAcciones(); } });
+        alCambiar: function (inv) { if (inv) { estado.g = Object.assign(estado.g || {}, API.ficha ? API.ficha(inv) : { mesa: inv.mesa, mesaPlano: inv.mesaPlano }); } else if (estado.g) estado.g.mesa = ''; actualizarAcciones(); pintarTarjeta(); },
+        alCerrar: function (r) { trasElegir(r && r.mesa); } });
     });
+  }
+  /* v1.3.6 · Al cerrar «Elige tu mesa» el invitado ve el resultado: con sitio, la tarjeta gira al QR (que ya dice «Mesa N») con un sello
+     «✓ Mesa N» y el botón de la mesa late; sin sitio, un aviso claro con el botón para elegir. */
+  function trasElegir(mesa) {
+    var av = RAIZ.querySelector('.aviso-mesa'); if (av) av.remove();
+    if (mesa) {
+      var ir = function () {
+        var std = el.reverso.querySelector('.std'), v = std.querySelector('.sello-mesa'); if (v) v.remove();
+        var d = document.createElement('div'); d.className = 'sello-mesa'; d.innerHTML = '<small>' + escH(T('tuMesa')) + '</small>\u2713 ' + escH(T('mesa') + ' ' + mesa);
+        std.appendChild(d); setTimeout(function () { d.remove(); }, 3800);
+        el.btnMesa.classList.remove('llama-mesa'); void el.btnMesa.offsetWidth; el.btnMesa.classList.add('llama-mesa');
+      };
+      pintarTarjeta();
+      if (puedeGirar() && !atras) { girarA('reverso'); setTimeout(ir, GIRO.duracion + 150); } else ir();
+      try { HOST.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+    } else if (puedeElegir()) {
+      var a = document.createElement('div'); a.className = 'aviso-mesa'; a.setAttribute('role', 'status');
+      a.innerHTML = '<span>' + escH(T('sinSitio')) + '</span><button type="button">' + escH(T('elegirMesa')) + '</button>';
+      a.querySelector('button').onclick = abrirElegir;
+      var dest = atras ? el.reverso.querySelector('.std') : el.form; dest.insertBefore(a, dest.firstChild);
+    }
   }
   function botonMesa() { if (puedeElegir()) abrirElegir(); else abrirMesa(); }
   el.btnMesa.addEventListener('click', botonMesa);
