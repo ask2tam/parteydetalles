@@ -123,9 +123,9 @@
        6) Lo que siga faltando: «Acompañante» (uno) o «Acompañante(1)», «Acompañante(2)»… («Luis Humberto Vargas» (3)).
      Una etiqueta se numera solo si se repite. idioma: el de las etiquetas por defecto (Acompañante / Guest, Familiar / Family member). */
   var SOLO_TRATO = /^(sr|sra|srta|sres|srs|señor|señora|señorita|don|doña|dr|dra|ing|lic|mr|mrs|ms|miss)\.?$/i, TRATO_EN = /^(mr|mrs|ms|miss)\.?$/i;
-  var ROL1 = { esposa: 1, esposo: 1, pareja: 1, novia: 1, novio: 1, enamorada: 1, enamorado: 1, prometida: 1, prometido: 1, acompanante: 1, invitado: 1, invitada: 1,
+  var ROL1 = { conjoint: 1, conjointe: 1, epouse: 1, epoux: 1, esposa: 1, esposo: 1, pareja: 1, novia: 1, novio: 1, enamorada: 1, enamorado: 1, prometida: 1, prometido: 1, acompanante: 1, invitado: 1, invitada: 1,
     wife: 1, husband: 1, partner: 1, fiancee: 1, fiance: 1, girlfriend: 1, boyfriend: 1, guest: 1, date: 1, companion: 1, 'plus one': 1, '+1': 1 };
-  var COLECTIVO = { familia: 'Familiar', hijos: 'Hijo', hijas: 'Hija', ninos: 'Niño', chicos: 'Hijo', family: 'Family member', kids: 'Child', children: 'Child', sons: 'Son', daughters: 'Daughter' };
+  var COLECTIVO = { famille: 'Familiar', enfants: 'Niño', familia: 'Familiar', hijos: 'Hijo', hijas: 'Hija', ninos: 'Niño', chicos: 'Hijo', family: 'Family member', kids: 'Child', children: 'Child', sons: 'Son', daughters: 'Daughter' };
   var ETQ = { es: { acomp: 'Acompañante', fam: 'Familiar' }, en: { acomp: 'Guest', fam: 'Family member' } };
   function mayus(t) { t = String(t || '').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
   function personas(i, idioma) {
@@ -137,7 +137,7 @@
     /* «Familia Tam», «Family Smith», «Fam. Pérez»: el titular es la familia y el resto, sus familiares */
     if (/^(familia|family|fam\.?)\s+\S/i.test(nom) || /\s+family$/i.test(nom)) { reales = [nom]; colectivo = /^fam(ilia|\.)?\s/i.test(nom) && !/^family/i.test(nom) ? 'Familiar' : 'Family member'; }
     else {
-      var partes = nom.split(/\s*(?:,|&|\s+y\s+|\s+e\s+|\s+and\s+)\s*/i).map(function (x) { return x.trim(); }).filter(Boolean);
+      var partes = nom.split(/\s*(?:,|&|\s+y\s+|\s+e\s+|\s+et\s+|\s+and\s+)\s*/i).map(function (x) { return x.trim(); }).filter(Boolean);
       var hayNombre = false;
       partes.forEach(function (x, k) {
         var w = norm(x).replace(/[.]/g, '').replace(/^(su|sus|tu|his|her|their|mi)\s+/, '').trim();
@@ -156,6 +156,9 @@
       if (!reales.length) reales = [nom];
     }
     if (colectivo && idioma === 'en' && colectivo === 'Familiar') colectivo = E.fam;
+    /* v1.3.7 · «¿Quiénes asistirán?»: si el titular NO va, el RSVP guarda en acompañantes a TODOS los que van (tantos como pases):
+       entonces esos son los nombres de los asientos. Antes nunca había tantos acompañantes como pases (siempre uno menos). */
+    if (ac.length >= n && g.asistencia === 'si') return { n: n, nombres: ac.slice(0, n) };
     var nombres = ac.length ? [reales[0]] : reales.slice();
     /* acompañantes escritos (prioridad sobre las etiquetas genéricas); sin repetir a alguien que ya está en el nombre */
     ac.forEach(function (a) { if (!nombres.some(function (x) { return norm(x) === norm(a); })) nombres.push(a); });
@@ -169,7 +172,7 @@
     return ((w[0] || '?')[0] + ((w[1] || '')[0] || '')).toUpperCase();
   }
   function corto(nombre) { var w = String(nombre || '').replace(TRATO, '').replace(TRATO, '').trim().split(/\s+/); return w.length > 2 ? w[0] + ' ' + w[1] : w.join(' '); }
-  var IDIOMA_ETQ = { es: 1, esp: 1, espanol: 1, spanish: 1, castellano: 1, en: 1, eng: 1, ingles: 1, english: 1 };
+  var IDIOMA_ETQ = { es: 1, esp: 1, espanol: 1, spanish: 1, castellano: 1, en: 1, eng: 1, ingles: 1, english: 1, fr: 1, fra: 1, frances: 1, francais: 1, french: 1 };   // v1.3.7: + francés
   /* grupo de afinidad = primera etiqueta de la Categoría que no sea de idioma */
   function grupoDe(g) { var e = String(g.categoria || '').split(/[,;]/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !IDIOMA_ETQ[norm(x)]; }); return e[0] || ''; }
   var PALETA = ['#c2410c', '#0f766e', '#7c3aed', '#be185d', '#2563eb', '#65a30d', '#b45309', '#0891b2', '#9333ea', '#dc2626', '#4d7c0f', '#0369a1', '#a21caf', '#15803d', '#ca8a04', '#4338ca'];
@@ -441,7 +444,7 @@ canvas.confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none
     var PL = normalizarPlano((proyecto.tarjeta || {}).mesas, G);
     var mesas = PL.mesas, zonas = PL.zonas; acomodar(mesas);
     var orden = {};                                                             // nombre de mesa → [ 'COD.k' | null, … ]
-    var st = { pend: false, no: false, q: '', zoom: 1, sel: null, cat: '', sucio: false, hist: [], guardando: false, celebrado: false, dibujo: null, grupo: null, lazo: false };
+    var st = { pend: true,   /* v1.3.8: «Incluir pendientes» marcado por defecto */ no: false, q: '', zoom: 1, sel: null, cat: '', sucio: false, hist: [], guardando: false, celebrado: false, dibujo: null, grupo: null, lazo: false };
 
     /* ---------- grupos de afinidad y colores (el más numeroso recibe el primer color) */
     var GRUPOS = {}, colorDe = {};
@@ -635,7 +638,7 @@ canvas.confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none
       (opts.fijo ? '' : '<button class="b" id="b-cerrar" aria-label="' + esc(T('cerrar')) + '">✕</button>') + '</div>' +   // fijo (v1.3.6): pantalla en vivo pública, sin cerrar
       '<p class="ayuda" id="ayuda" hidden><span>• ' + esc(T('ay1')) + '</span><span>• ' + esc(T('ay2')) + '</span><span>• ' + esc(T('ay3')) + '</span><span>• ' + esc(T('ay4')) + '</span></p>' +
       '<div class="cuerpo"><aside class="lado">' + (lectura ? '' : '<button type="button" class="asa" id="asa" aria-expanded="false"><i></i><span id="asa-t"></span></button>') + '<div class="top"><input type="search" id="q" placeholder="' + esc(T('buscar')) + '" autocomplete="off">' +
-      (lectura ? '' : '<label><input type="checkbox" id="c-pend"> ' + esc(T('pendientes')) + '</label><label><input type="checkbox" id="c-no"> ' + esc(T('incluirNo')) + '</label><div class="selinfo" id="selinfo"></div>') +
+      (lectura ? '' : '<label><input type="checkbox" id="c-pend"' + (st.pend ? ' checked' : '') + '> ' + esc(T('pendientes')) + '</label><label><input type="checkbox" id="c-no"> ' + esc(T('incluirNo')) + '</label><div class="selinfo" id="selinfo"></div>') +
       '</div><div class="leyenda" id="leyenda"></div><div id="avisos"></div><div class="ubicar" id="ubicar"></div></aside>' +
       '<div class="lienzo" id="lienzo"><div class="escala" id="escala"></div>' + (lectura ? '' : '<div class="tipsel" id="tipsel" hidden></div>') + (vivo ? '<div class="lyvivo" id="lyvivo"></div>' : '') + '<div class="zoom"><button class="b" id="z-menos" aria-label="−">−</button><button class="b" id="z-fit">' + esc(T('ajustar')) + '</button><button class="b" id="z-mas" aria-label="+">＋</button></div></div>' +
       (vivo ? '<aside class="llegadas"><h3>' + esc(T('vivoUlt')) + '</h3><ol id="llegadas"></ol></aside>' : '') + '</div></div>';

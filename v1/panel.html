@@ -53,9 +53,9 @@
   /* barra de selección: flotante abajo (ya no empuja la lista) */
   #selbar { width: min(calc(100% - 1.5rem), 56rem); animation: subir .22s ease-out; }
   @keyframes subir { from { transform: translateY(16px); opacity: 0; } }
-  body.con-sel main { padding-bottom: 6.5rem; } body.con-sel #rt-estado { display: none; }
+  body.con-sel main { padding-bottom: 6.5rem; } body.con-sel #rt-estado, #rt-estado[hidden] { display: none; }
   /* respuestas del formulario bajo cada invitado (vista lista) */
-  tr.con-det > td { border-bottom: 0; } tr.det td { padding-top: 0; }
+  tr.con-det, tr.con-det > td { border-bottom-width: 0 !important; } tr.det, tr.det > td { border-top-width: 0 !important; } tr.det td { padding-top: 0; }   /* v1.3.8: sin línea entre la invitación y su detalle */
   .rchip { display: inline-flex; align-items: baseline; gap: .3rem; max-width: 22rem; min-width: 0; padding: .1rem .45rem; border-radius: .4rem; background: #fafaf9; box-shadow: inset 0 0 0 1px #e7e5e4; font-size: 11.5px; line-height: 1.35; color: #44403c; }
   .rchip > b { flex: none; font-weight: 600; color: #a8a29e; } .rchip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rchip.msg { background: #fdf8ef; box-shadow: inset 0 0 0 1px #f1e3c6; font-style: italic; color: #57534e; }
@@ -127,8 +127,16 @@ const conTo = (base, cod) => { if (!base) return ''; try { const u = new URL(bas
    columna proyectos.idioma (SQL), sus textos en rsvp.js (TXT.de) y su exportación de Canva en el evento. Ver FUNCIONES.md § 6. */
 const IDIOMAS = {
   es: { nombre: 'Español', etiquetas: ['es', 'esp', 'espanol', 'spanish', 'castellano', 'idioma espanol'], loc: 'es-PE', pase: ['pase', 'pases'], enlaceEtq: 'en español' },
-  en: { nombre: 'English', etiquetas: ['en', 'eng', 'ingles', 'english', 'idioma ingles'], loc: 'en-US', pase: ['seat', 'seats'], enlaceEtq: 'en inglés' }
+  en: { nombre: 'English', etiquetas: ['en', 'eng', 'ingles', 'english', 'idioma ingles'], loc: 'en-US', pase: ['seat', 'seats'], enlaceEtq: 'en inglés' },
+  /* v1.3.7 · francés (primer evento: melisayregis). Etiqueta en Categoría: «Francés», «Français», «French» o «FR». */
+  fr: { nombre: 'Français', etiquetas: ['fr', 'fra', 'frances', 'francais', 'french', 'idioma frances'], loc: 'fr-FR', pase: ['place', 'places'], enlaceEtq: 'en francés' }
 };
+/* v1.3.7 · combinaciones del selector «Idioma del RSVP»: cada idioma solo y el español con cada uno (y con todos). El primero es el principal. */
+const OPCIONES_IDIOMA = (() => { const ks = Object.keys(IDIOMAS), o = ks.map(k => [k, IDIOMAS[k].nombre]);
+  ks.filter(k => k !== 'es').forEach(k => o.push(['es,' + k, `Bilingüe: Español + ${IDIOMAS[k].nombre} (botón ES / ${k.toUpperCase()})`]));
+  if (ks.length > 2) o.push([ks.join(','), 'Multilingüe: ' + ks.map(k => IDIOMAS[k].nombre).join(' + ')]);
+  return o; })();
+const idiomasSec = v => String(v || 'es').split(',').slice(1).filter(l => IDIOMAS[l]);
 const ETQ_IDIOMA = Object.fromEntries(Object.entries(IDIOMAS).map(([k, x]) => [k, x.etiquetas]));
 const NOMBRE_IDIOMA = Object.fromEntries(Object.entries(IDIOMAS).map(([k, x]) => [k, x.nombre]));
 const idiomasEvento = () => String(S.p?.idioma || 'es').split(',').map(x => x.trim()).filter(Boolean);
@@ -179,11 +187,15 @@ function hace(iso) {
 
 /* ------------------------------------------------------------------ valores por defecto (iguales a los de assets/rsvp.js) */
 /* v1.3.4 · textos del RSVP que se pueden cambiar por evento (formulario.textos): [clave de rsvp.js, nombre, texto por defecto] */
-const TEXTOS_FORM = [['asisLbl', 'Pregunta de asistencia', '*¿Asistirás a nuestra boda?'], ['si', 'Opción «sí»', 'Sí, asistiré'], ['no', 'Opción «no»', 'No podré asistir'],
-  ['msgLbl', 'Título del mensaje', 'Déjanos un mensajito'], ['msgAria', 'Destinatario del mensaje', 'Mensaje para los novios'], ['respNovios', 'Título de la respuesta', 'Respuesta de los novios'],
-  ['cabTitulo', 'Título sobre el RSVP (página del evento)', '¿Vas a la mejor fiesta del año?'], ['cabTexto', 'Texto sobre el RSVP (página del evento)', 'Busca tu nombre, confirma y elige tu mesa en el plano.'],
-  ['cabCierre', 'Línea del cierre (página del evento)', 'Cierra el {fecha}']];
-const DEF_FORM = { elegir_mesa: false, textos: {}, preguntar_pases: true, permitir_mensaje: true, pedir_acompanantes: false, mostrar_saludo: true, mostrar_nombre_codigo: true, mostrar_fechas: true, mostrar_voltear: true, permitir_giro: true, sugerir_nombres: true, logo: { mostrar: false, ancho: 140 }, escala_fuente: 100, preguntas: [] };
+/* v1.3.8: + título del formulario, nombre, «¿Quiénes asistirán?» y acompañantes · sin «msgAria» (era solo el nombre que leen los lectores de
+   pantalla, no se veía: se sigue respetando si un evento ya lo tenía) · ejemplos de cabecera para bodas (antes, de la PROM) */
+const TEXTOS_FORM = [['tituloForm', 'Título del formulario', 'Confirmación de asistencia'], ['nombreLbl', 'Pregunta del nombre', '*Nombre completo:'],
+  ['asisLbl', 'Pregunta de asistencia', '*¿Asistirás a nuestra boda?'], ['si', 'Opción «sí»', 'Sí, asistiré'], ['no', 'Opción «no»', 'No podré asistir'],
+  ['quienesLbl', '«¿Quiénes asistirán?»', '*¿Quiénes asistirán?'], ['acompLbl', 'Nombres de acompañantes', '*Nombres de tus acompañantes'],
+  ['msgLbl', 'Título del mensaje', 'Déjanos un mensajito'], ['respNovios', 'Título de la respuesta', 'Respuesta de los novios'],
+  ['cabTitulo', 'Título sobre el RSVP (página del evento)', '¡Confirma tu asistencia!'], ['cabTexto', 'Texto sobre el RSVP (página del evento)', 'Busca tu nombre y cuéntanos si nos acompañarás en nuestro gran día.'],
+  ['cabCierre', 'Línea del cierre (página del evento)', 'Confirma antes del {fecha}']];
+const DEF_FORM = { margen_h: 100, margen_v: 100, elegir_mesa: false, textos: {}, preguntar_pases: true, permitir_mensaje: true, pedir_acompanantes: false, mostrar_saludo: true, mostrar_nombre_codigo: true, mostrar_fechas: true, mostrar_voltear: true, permitir_giro: true, sugerir_nombres: true, logo: { mostrar: false, ancho: 140 }, escala_fuente: 100, preguntas: [] };
 const DEF_TEXTOS = { etiqueta_pendiente: 'Save the date', etiqueta_si: 'Te esperamos', etiqueta_no: 'Gracias',
   mensaje_pendiente: 'Confirma tu asistencia antes del {fecha_limite}',
   mensaje_si: '¡Gracias por confirmar! Nos hace muy felices celebrar este día contigo.',
@@ -212,6 +224,7 @@ const PLANTILLAS_WA = [
   { id: 'simple', nombre: 'Simple y directo', texto: 'Hola {tratamiento} {nombre} 💛\n\nCon mucha alegría te compartimos nuestra invitación. Tienes {pases} reservado(s) para ti.\n\nConfirma tu asistencia aquí antes del {fecha_limite}:\n{link}\n\nCon cariño,\n{novios}' },
   { id: 'nos_casamos', nombre: '¡Nos casamos!', texto: '¡Hola, {nombre}! ✨\n\nQueremos compartir contigo una de las noticias más felices e importantes de nuestras vidas: *¡Nos casamos!* 💍💒\n\nNos encantaría contar con tu presencia para celebrar nuestro amor y este nuevo comienzo. Preparamos una invitación digital con todos los detalles del evento.\n\n📲 Ver invitación: {link}\n\nPor favor, no olvides confirmar tu asistencia desde el enlace antes del {fecha_limite}. ¡Nos hará muy felices verte ahí! ❤️\n\n{novios}' },
   { id: 'nuevo_capitulo', nombre: 'Un nuevo capítulo', texto: 'Un nuevo capítulo comienza… 💛✨\n\nQuerido(a) {nombre}:\n\nDespués de tantos momentos compartidos, risas, sueños y aventuras, llegó el momento de dar un paso muy especial en nuestras vidas. Nos hace mucha ilusión compartir contigo este día tan importante: *nuestro matrimonio*. 💍🥂\n\nQueremos celebrar el amor, la familia, la amistad y a todas esas personas que han sido parte de nuestra historia.\n\nTe invitamos a *confirmar tu asistencia* desde tu invitación hasta el {fecha_limite}, indicando el nombre completo de cada asistente:\n{link}\n\nCon mucho amor, esperamos contar contigo para celebrar este día tan especial. 💛\n\n{novios}' },
+  { id: 'nous_nous_marions_fr', nombre: 'Nous nous marions !', idioma: 'fr', texto: "Bonjour {tratamiento} {nombre} !\n\nNous avons une très belle nouvelle à vous annoncer : *nous nous marions !* \uD83D\uDC8D\n\nCe serait un immense bonheur de vous avoir à nos côtés pour célébrer ce jour si spécial. Vous trouverez tous les détails dans votre invitation ({pases}) :\n{link}\n\nMerci de nous confirmer votre présence avant le {fecha_limite}.\n\nAvec toute notre affection,\n{novios}" },
   { id: 'getting_married_en', nombre: "We're getting married!", idioma: 'en', texto: "Hello, {tratamiento} {nombre}!\n\nWe have some very special news we'd love to share with you: *We're getting married!* \uD83D\uDC8D\n\nIt would mean so much to us to have you there on this very special day, celebrating our love and the beginning of this new chapter in our lives together.\n\nYou can find all the details of our wedding at the following link:\n\n\uD83D\uDC8C View invitation: {link}\n\nWe would really appreciate it if you could confirm your attendance through the invitation. We truly hope to share this special day with you!\n\nWith love,\n{novios}" }
 ];
 const TONOS = ['Romántico', 'Divertido', 'Elegante', 'Breve', 'Familiar', 'Emotivo'];
@@ -501,7 +514,7 @@ async function entrar(session, forzar = false) {
 }
 function pantallaSinProyectos() {
   $('#app').innerHTML = `<main class="grid min-h-dvh place-items-center px-6 text-center"><div class="max-w-sm">${logo('mx-auto h-10')}
-    <h1 class="mt-6 text-2xl font-semibold">Aún no hay eventos</h1><p class="mt-2 text-stone-600">Crea el primer evento para empezar a cargar invitados.</p>
+    <h1 class="mt-6 text-2xl font-semibold">Aún no hay eventos</h1><p class="mt-2 text-stone-600">Crea el primer evento para empezar a cargar invitaciones.</p>
     <div class="mt-6 flex justify-center gap-2"><button id="np" class="${btnP}">${ico('plus')} Nuevo evento</button><button id="salir" class="${btnS}">${ico('out')} Salir</button></div>${piePagina()}</div></main>`;
   $('#np').onclick = nuevoProyecto; $('#salir').onclick = () => sb.auth.signOut();
 }
@@ -512,7 +525,7 @@ function pantallaSinProyectos() {
 async function abrirProyecto(id) {
   if (S.canal) { sb.removeChannel(S.canal); S.canal = null; }
   S.sel.clear(); S.q = ''; S.seg = 'todos'; S.hist = null; S.catsX = 0;
-  $('#app').innerHTML = `<div class="grid min-h-dvh place-items-center text-stone-500">Cargando invitados…</div>`;
+  $('#app').innerHTML = `<div class="grid min-h-dvh place-items-center text-stone-500">Cargando invitaciones…</div>`;
   const [c, l] = await Promise.all([sb.from('proyectos').select('*').eq('id', id).single(), sb.from('invitados').select('*').eq('proyecto_id', id).order('id')]);
   if (c.error || l.error) { $('#app').innerHTML = `<p class="p-6 text-rose-700">${esc(t('No se pudieron cargar los datos:'))} ${esc(errorAmigable(c.error || l.error))}</p>`; return; }
   S.p = c.data; S.lista = l.data;
@@ -571,7 +584,7 @@ async function guardarMesas({ cambios, plano }) {
 function asignarMesa(lista) {
   const mesas = [...new Set(S.lista.map(i => i.mesa).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
   const noConf = lista.filter(i => i.asistencia !== 'si').length, pers = lista.reduce((s, i) => s + (i.asistencia === 'si' ? (i.pases_confirmados || i.pases_asignados) : i.pases_asignados), 0);
-  modal(cabecera(t('Asignar mesa'), `${plural(lista.length, 'invitado', 'invitados')} · ${pers} ${t('personas')}`) + cuerpo(`
+  modal(cabecera(t('Asignar mesa'), `${plural(lista.length, 'invitación', 'invitaciones')} · ${pers} ${t('personas')}`) + cuerpo(`
     <label class="${lbl}" for="am-m">${t('Número de mesa')}</label>
     <input id="am-m" class="${campo}" list="am-l" autocomplete="off" placeholder="5"><datalist id="am-l">${mesas.map(m => `<option value="${esc(m)}">`).join('')}</datalist>
     ${mesas.length ? `<div class="mt-2 flex flex-wrap gap-1">${mesas.slice(0, 40).map(m => `<button type="button" data-am="${esc(m)}" class="rounded-full bg-oro-100 px-2.5 py-1 text-xs text-oro-700 hover:bg-oro-200">${esc(m)} · ${S.lista.filter(i => i.mesa === m && i.asistencia === 'si').reduce((s, i) => s + (i.pases_confirmados || i.pases_asignados), 0)}</button>`).join('')}</div>` : ''}
@@ -584,7 +597,7 @@ function asignarMesa(lista) {
       const { error } = await sb.from('invitados').update({ mesa }).in('id', lista.map(i => i.id)).eq('proyecto_id', S.p.id);
       if (error) return toast(t(errorAmigable(error)), 'error');
       dlg.close(); S.sel.clear(); await recargar();
-      toast(mesa ? `${lista.length} → ${t('Mesa')} ${mesa}` : `${lista.length} ${t('invitados sin mesa')}`);
+      toast(mesa ? `${lista.length} → ${t('Mesa')} ${mesa}` : `${lista.length} ${t('invitaciones sin mesa')}`);
     };
     d.querySelector('#am-ok').onclick = () => { const m = inp.value.trim(); if (!m) { inp.focus(); return; } aplicar(m.slice(0, 30)); };
     d.querySelector('#am-q').onclick = () => aplicar('');
@@ -611,6 +624,7 @@ function estadoRT(e) {
   rtEstado = e; let b = document.getElementById('rt-estado');
   if (!b) { b = document.createElement('div'); b.id = 'rt-estado'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
   const ok = e === 'SUBSCRIBED'; b.className = ok ? '' : 'off'; b.innerHTML = `<i></i>${t(ok ? 'En vivo' : 'Reconectando…')}`;
+  b.hidden = ok;   // v1.3.8: la píldora «● En vivo» queda solo para envivo.html; aquí aparece solo si se perdió la conexión
 }
 async function ponerseAlDia() {
   try {
@@ -744,7 +758,7 @@ function layout() {
     <section class="mt-3 flex flex-wrap items-center gap-2">
       <button id="b-agregar" class="${btnP}">${ico('plus')} Agregar</button>
       <button id="b-importar" class="${btnS}" title="Importar Excel">${ico('up')} <span class="hidden sm:inline">Importar Excel</span><span class="sm:hidden">Importar</span></button>
-      <button id="b-exportar" class="${btnS}" title="${esc(t('Exporta los invitados a Excel con sus respuestas'))}">${ico('down')} <span class="hidden sm:inline">Exportar</span></button>
+      <button id="b-exportar" class="${btnS}" title="${esc(t('Exporta las invitaciones a Excel con sus respuestas'))}">${ico('down')} <span class="hidden sm:inline">Exportar</span></button>
       <button id="b-borrar-todo" class="${btn} text-rose-700 hover:bg-rose-50" title="Borrar todo">${ico('trash')} <span class="hidden sm:inline">Borrar todo</span></button>
       <p id="conteo" class="ml-auto text-sm text-stone-500"></p>
     </section>
@@ -873,7 +887,7 @@ function kpis() {
   const k = (seg, titulo, valor, sub, acento = '') => `<button type="button" data-seg="${seg}" class="rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ${S.seg === seg ? 'ring-2 ring-oro-500' : 'ring-stone-200'} hover:ring-oro-400 focus-visible:outline-2 focus-visible:outline-oro-500">
       <p class="text-xs font-medium text-stone-500">${titulo}</p><p class="mt-1 text-2xl font-semibold tabular-nums ${acento}">${valor}</p><p class="mt-0.5 text-xs text-stone-500">${sub}</p></button>`;
   $('#kpis').innerHTML =
-    k('todos', 'Invitados', L.length, `${sum(L, i => i.pases_asignados)} pases asignados`) +
+    k('todos', 'Invitaciones', L.length, `${sum(L, i => i.pases_asignados)} pases asignados`) +
     k('si', 'Asistirán', pc, `pases · ${plural(si.length, 'registro', 'registros')}`, 'text-emerald-700') +
     k('no', 'No asistirán', no.length, `${sum(no, i => i.pases_asignados)} pases liberados`, 'text-rose-700') +
     k('pendiente', 'Pendientes', pen.length, `${sum(pen, i => i.pases_asignados)} pases por confirmar`, 'text-amber-700') +
@@ -900,7 +914,7 @@ function categorias() {
   const chip = (clave, nombre, L) => {
     const asig = L.reduce((s, i) => s + (i.pases_asignados || 0), 0), conf = L.reduce((s, i) => s + (i.asistencia === 'si' ? i.pases_confirmados || 0 : 0), 0);
     const resp = L.filter(i => i.asistencia).length, act = S.cat === clave;
-    return `<button type="button" data-cat="${esc(clave)}" aria-pressed="${act}" title="${esc(nombre)} · ${L.length} ${t('invitados')} · ${resp}/${L.length} ${t('respondieron')}"
+    return `<button type="button" data-cat="${esc(clave)}" aria-pressed="${act}" title="${esc(nombre)} · ${L.length} ${t('invitaciones')} · ${resp}/${L.length} ${t('respondieron')}"
       class="flex shrink-0 flex-col gap-1 rounded-xl px-3 py-2 text-left ring-1 ${act ? 'bg-violet-50 ring-2 ring-violet-500' : 'bg-white ring-stone-200 hover:ring-violet-300'}">
       <span class="flex items-baseline gap-2 text-xs"><span class="max-w-40 truncate font-medium text-stone-700" data-notr>${esc(nombre)}</span><span class="tabular-nums text-stone-500"><b class="text-emerald-700">${conf}</b>/${asig}</span></span>
       <span class="flex h-1 w-full min-w-20 overflow-hidden rounded-full bg-stone-100"><span class="bg-emerald-500" style="width:${L.length ? L.filter(i => i.asistencia === 'si').length / L.length * 100 : 0}%"></span><span class="bg-rose-400" style="width:${L.length ? L.filter(i => i.asistencia === 'no').length / L.length * 100 : 0}%"></span></span></button>`;
@@ -947,13 +961,13 @@ function refrescar() {
   $('#v-tarjetas').className = `rounded-lg px-2.5 py-1.5 ${S.vista === 'tarjetas' ? 'bg-oro-100 text-oro-700' : 'text-stone-500'}`;
   $('#v-det').hidden = S.vista !== 'tabla'; $('#v-det').setAttribute('aria-pressed', !!S.detalle); $('#v-det').classList.toggle('!bg-oro-100', !!S.detalle); $('#v-det').classList.toggle('text-oro-700', !!S.detalle);
   $('#v-tabla').setAttribute('aria-pressed', S.vista === 'tabla'); $('#v-tarjetas').setAttribute('aria-pressed', S.vista === 'tarjetas');
-  $('#conteo').textContent = (v.length === S.lista.length ? plural(S.lista.length, 'invitado', 'invitados') : `${v.length} de ${S.lista.length}`) + (S.parcial && v.length ? ' · ' + t('coincidencias parciales') : '');
+  $('#conteo').textContent = (v.length === S.lista.length ? plural(S.lista.length, 'invitación', 'invitaciones') : `${v.length} de ${S.lista.length}`) + (S.parcial && v.length ? ' · ' + t('coincidencias parciales') : '');
   if (!S.lista.length) {
     $('#lista').innerHTML = `<div class="rounded-2xl border-2 border-dashed border-stone-300 p-10 text-center">
-      <p class="font-medium">Aún no hay invitados</p><p class="mt-1 text-sm text-stone-500">Agrégalos uno por uno o importa un Excel.</p>
+      <p class="font-medium">Aún no hay invitaciones</p><p class="mt-1 text-sm text-stone-500">Agrégalos uno por uno o importa un Excel.</p>
       <div class="mt-4 flex justify-center gap-2"><button class="${btnP}" data-acc="agregar">${ico('plus')} Agregar</button><button class="${btnS}" data-acc="importar">${ico('up')} Importar Excel</button></div></div>`;
-  } else if (!v.length) $('#lista').innerHTML = `<p class="rounded-2xl bg-white p-8 text-center text-sm text-stone-500 ring-1 ring-stone-200">Ningún invitado coincide con el filtro.</p>`;
-  else if (S.parcial) $('#lista').innerHTML = `<p class="mb-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">${t('Ningún invitado tiene todas las palabras: se muestran los más parecidos.')}</p>` + (S.vista === 'tabla' ? tabla(v) : tarjetas(v));
+  } else if (!v.length) $('#lista').innerHTML = `<p class="rounded-2xl bg-white p-8 text-center text-sm text-stone-500 ring-1 ring-stone-200">Ninguna invitación coincide con el filtro.</p>`;
+  else if (S.parcial) $('#lista').innerHTML = `<p class="mb-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">${t('Ninguna invitación tiene todas las palabras: se muestran las más parecidas.')}</p>` + (S.vista === 'tabla' ? tabla(v) : tarjetas(v));
   else $('#lista').innerHTML = S.vista === 'tabla' ? tabla(v) : tarjetas(v);
   barraSeleccion();
 }
@@ -987,7 +1001,7 @@ function tabla(v) {
   const th = (k, tx, c = '') => `<th scope="col" class="px-3 py-2.5 text-left text-xs font-semibold text-stone-500 ${c}">${k ? `<button data-ordenar="${k}" class="inline-flex items-center gap-1 hover:text-stone-800"><span>${tx}</span>${S.orden === k ? (S.dir === 'asc' ? ' ↑' : ' ↓') : ''}</button>` : tx}</th>`;
   return `<div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-stone-200"><table class="tabla-inv min-w-full divide-y divide-stone-200 text-sm">
     <thead class="bg-stone-50"><tr><th class="w-10 px-3"><input type="checkbox" data-todos="1" ${todos ? 'checked' : ''} aria-label="Seleccionar todos" class="size-4 accent-oro-600"></th>
-      ${th('nombre', 'Invitado')}${th('estado', 'Estado')}${th('pases_asignados', 'Pases', 'text-center')}${th('mesa', 'Mesa')}
+      ${th('nombre', 'Invitación')}${th('estado', 'Estado')}${th('pases_asignados', 'Pases', 'text-center')}${th('mesa', 'Mesa')}
       ${th('', 'WhatsApp', 'hidden md:table-cell')}${th('ultima_vista', 'Vista', 'hidden lg:table-cell')}${th('ultima_modificacion', 'Respuesta', 'hidden lg:table-cell')}${th('fecha_registro', 'Registro', 'hidden xl:table-cell')}${th('', '<span class="sr-only">Acciones</span>')}</tr></thead>
     <tbody class="divide-y divide-stone-100">${v.map(i => { const det = S.detalle ? detalleHtml(i) : '', cl = `${S.recientes.has(i.id) ? 'destello' : ''} ${S.sel.has(i.id) ? 'bg-oro-50' : ''}`; return `<tr class="${cl} ${det ? 'con-det' : ''}"${dz(i)}>
       <td class="px-3"><input type="checkbox" data-id="${i.id}" ${S.sel.has(i.id) ? 'checked' : ''} aria-label="Seleccionar" class="size-4 accent-oro-600"></td>
@@ -1041,18 +1055,18 @@ function barraSeleccion() {
 /* v1.3.6 · Deja en blanco las respuestas de los elegidos (asistencia, pases, acompañantes, preguntas, mensaje y fechas de respuesta).
    Con «Elige tu mesa», también se libera el sitio que habían separado. Las vistas, el WhatsApp enviado y los ingresos no se tocan. */
 async function borrarRespuestas(lista) {
-  const resp = lista.filter(i => i.asistencia || i.primera_respuesta || Object.keys(i.respuestas || {}).length || i.mensaje);
+  const resp = lista.filter(i => i.asistencia || i.primera_respuesta || Object.keys(i.respuestas || {}).length || i.mensaje || i.respuesta_novios);
   if (!resp.length) return toast(t('Ninguno de los seleccionados ha respondido'), 'info');
   const elegir = !!S.p?.formulario?.elegir_mesa;
-  const ok = await confirmar({ titulo: resp.length === 1 ? 'Borrar respuestas' : `Borrar las respuestas de ${resp.length} invitados`, peligro: true, ok: 'Borrar respuestas',
-    texto: `<span>${resp.length === 1 ? 'Las respuestas de' : 'Las respuestas de los'}</span> <b>${resp.length === 1 ? esc(resp[0].nombre) : resp.length + ' ' + t('invitados seleccionados')}</b> <span>${t('quedarán en blanco: asistencia, pases confirmados, acompañantes, preguntas y mensaje.')}</span>${elegir ? ' <span>' + t('También se libera el sitio que separaron en el plano.') + '</span>' : ''} <b>${t('¿Estás seguro? No se puede deshacer.')}</b>` });
+  const ok = await confirmar({ titulo: resp.length === 1 ? 'Borrar respuestas' : `Borrar las respuestas de ${resp.length} invitaciones`, peligro: true, ok: 'Borrar respuestas',
+    texto: `<span>${resp.length === 1 ? 'Las respuestas de' : 'Las respuestas de los'}</span> <b>${resp.length === 1 ? esc(resp[0].nombre) : resp.length + ' ' + t('invitaciones seleccionadas')}</b> <span>${t('quedarán en blanco: asistencia, pases confirmados, acompañantes, preguntas, mensaje y respuesta de los anfitriones.')}</span>${elegir ? ' <span>' + t('También se libera el sitio que separaron en el plano.') + '</span>' : ''} <b>${t('¿Estás seguro? No se puede deshacer.')}</b>` });
   if (!ok) return;
-  const cambio = { asistencia: null, pases_confirmados: null, acompanantes: '', respuestas: {}, mensaje: '', primera_respuesta: null, ultima_modificacion: null, ediciones: 0 };
+  const cambio = { asistencia: null, pases_confirmados: null, acompanantes: '', respuestas: {}, mensaje: '', respuesta_novios: '', primera_respuesta: null, ultima_modificacion: null, ediciones: 0 };   // v1.3.8: + respuesta de los anfitriones
   if (elegir) cambio.mesa = '';
   const ids = resp.map(i => i.id), { data, error } = await sb.from('invitados').update(cambio).in('id', ids).eq('proyecto_id', S.p.id).select();
   if (error) return toast(t(errorAmigable(error)), 'error');
   (data || []).forEach(r => { upsertLocal(r); S.recientes.set(r.id, Date.now()); }); S.sel.clear(); refrescar();
-  toast(resp.length === 1 ? t('Respuestas borradas') : `${resp.length} ${t('invitados sin respuestas')}`);
+  toast(resp.length === 1 ? t('Respuestas borradas') : `${resp.length} ${t('invitaciones sin respuestas')}`);
 }
 async function accionLista(e) {
   const o = e.target.closest('[data-ordenar]');
@@ -1107,7 +1121,7 @@ function telIntl(input, contenedor) {
 function editar(i) {
   const nuevo = !i; i = i || { nombre: '', tratamiento: '', pases_asignados: 1, mesa: '', telefono: '', categoria: '', asistencia: null, pases_confirmados: null, respuesta_novios: '', acompanantes: '', respuestas: {} };
   const max = S.p.pases_max || 10, f = (k, tx, h) => `<div><label class="${lbl}" for="e-${k}">${tx}</label>${h}</div>`, r = respuestasTxt(i, '\n');
-  modal(`<form id="f-ed" novalidate>${cabecera(nuevo ? 'Agregar invitado' : 'Editar invitado', nuevo ? 'El código y los links se generan al guardar.' : `<span>Código</span> <b class="font-mono">${esc(i.codigo)}</b>`)}
+  modal(`<form id="f-ed" novalidate>${cabecera(nuevo ? 'Agregar invitación' : 'Editar invitación', nuevo ? 'El código y los links se generan al guardar.' : `<span>Código</span> <b class="font-mono">${esc(i.codigo)}</b>`)}
     ${cuerpo(`<div class="grid gap-4 sm:grid-cols-6">
       <div class="sm:col-span-4">${f('nombre', 'Nombre del invitado *', `<input id="e-nombre" required maxlength="80" class="${campo}" value="${esc(i.nombre)}" placeholder="Juan Pérez (Padre)">`)}</div>
       <div class="sm:col-span-2">${f('trat', 'Tratamiento', `<input id="e-trat" list="l-trat" class="${campo}" value="${esc(i.tratamiento)}"><datalist id="l-trat">${TRATAMIENTOS.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`)}</div>
@@ -1186,28 +1200,28 @@ function editar(i) {
       d.querySelector('#e-ok').disabled = false;
       if (rr.error) { err.textContent = t(errorAmigable(rr.error)); return; }
       upsertLocal(rr.data); S.recientes.set(rr.data.id, Date.now()); refrescar(); dlg.close();
-      toast(nuevo ? t('Invitado agregado') + ' · ' + rr.data.codigo : t('Cambios guardados'));
+      toast(nuevo ? t('Invitación agregada') + ' · ' + rr.data.codigo : t('Cambios guardados'));
     });
   });
 }
 async function borrar(lista) {
   if (!lista.length) return;
-  const ok = await confirmar({ titulo: lista.length === 1 ? 'Eliminar invitado' : `Eliminar ${lista.length} invitados`, peligro: true, ok: 'Eliminar',
-    texto: lista.length === 1 ? `<span>Se eliminará a</span> <b>${esc(lista[0].nombre)}</b> <span>con sus respuestas. Su link dejará de funcionar.</span>` : 'Se eliminarán los invitados seleccionados con sus respuestas. Sus links dejarán de funcionar.' });
+  const ok = await confirmar({ titulo: lista.length === 1 ? 'Eliminar invitación' : `Eliminar ${lista.length} invitaciones`, peligro: true, ok: 'Eliminar',
+    texto: lista.length === 1 ? `<span>Se eliminará a</span> <b>${esc(lista[0].nombre)}</b> <span>con sus respuestas. Su link dejará de funcionar.</span>` : 'Se eliminarán las invitaciones seleccionadas con sus respuestas. Sus links dejarán de funcionar.' });
   if (!ok) return;
   const ids = lista.map(i => i.id), { error } = await sb.from('invitados').delete().in('id', ids);
   if (error) return toast(t(errorAmigable(error)), 'error');
   S.lista = S.lista.filter(i => !ids.includes(i.id)); ids.forEach(id => S.sel.delete(id)); refrescar();
-  toast(lista.length === 1 ? t('Invitado eliminado') : `${lista.length} ${t('invitados eliminados')}`);
+  toast(lista.length === 1 ? t('Invitación eliminada') : `${lista.length} ${t('invitaciones eliminadas')}`);
 }
 async function borrarTodo() {
-  if (!S.lista.length) return toast(t('No hay invitados para borrar'), 'info');
-  const ok = await confirmar({ titulo: 'Borrar TODOS los invitados', peligro: true, ok: 'Borrar todo', palabra: 'BORRAR',
-    texto: `<span>Se eliminarán</span> <b>${S.lista.length}</b> <span>invitados con todas sus respuestas, mensajes, historial y registros de ingreso. Los links enviados dejarán de funcionar.</span> <b>No se puede deshacer.</b><br><br><button type="button" id="cf-exp" class="font-medium text-oro-700 underline">Exportar a Excel antes</button>` });
+  if (!S.lista.length) return toast(t('No hay invitaciones para borrar'), 'info');
+  const ok = await confirmar({ titulo: 'Borrar TODAS las invitaciones', peligro: true, ok: 'Borrar todo', palabra: 'BORRAR',
+    texto: `<span>Se eliminarán</span> <b>${S.lista.length}</b> <span>invitaciones con todas sus respuestas, mensajes, historial y registros de ingreso. Los links enviados dejarán de funcionar.</span> <b>No se puede deshacer.</b><br><br><button type="button" id="cf-exp" class="font-medium text-oro-700 underline">Exportar a Excel antes</button>` });
   if (!ok) return;
   const { data, error } = await sb.rpc('admin_borrar_todo', { p_proyecto: S.p.id, p_confirmacion: 'BORRAR' });
   if (error) return toast(t(errorAmigable(error)), 'error');
-  S.lista = []; S.sel.clear(); refrescar(); toast(`${data.borrados} ${t('invitados borrados')}`);
+  S.lista = []; S.sel.clear(); refrescar(); toast(`${data.borrados} ${t('invitaciones borradas')}`);
 }
 dlg.addEventListener('click', e => { if (e.target.id === 'cf-exp') exportar(S.lista, 'todos'); });
 
@@ -1346,9 +1360,17 @@ function configurar(pestana = 'general') {
   const inp = (id, label, val, extra = '') => `<div><label class="${lbl}" for="${id}">${label}</label><input id="${id}" class="${campo}" value="${esc(val)}" ${extra}></div>`;
   /* Barra de tamaño: 100 % por defecto, de 50 % a 200 % */
   const esc100 = v => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(50, Math.min(200, n)) : 100; };
-  const barraEscala = (id, v, etiqueta) => `<div class="flex items-center gap-2 text-sm"><input id="${id}" data-escala type="range" min="50" max="200" step="5" value="${esc100(v)}" class="w-32 accent-oro-600 sm:w-40" aria-label="${esc(etiqueta)}"><output id="${id}-v" class="w-12 text-right tabular-nums">${esc100(v)}%</output>
+  const escMin = (v, mn) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(mn, Math.min(200, n)) : 100; };   // v1.3.8: márgenes desde 20 %
+  const barraEscala = (id, v, etiqueta, mn = 50) => `<div class="flex items-center gap-2 text-sm"><input id="${id}" data-escala type="range" min="${mn}" max="200" step="5" value="${escMin(v, mn)}" class="w-32 accent-oro-600 sm:w-40" aria-label="${esc(etiqueta)}"><output id="${id}-v" class="w-12 text-right tabular-nums">${escMin(v, mn)}%</output>
       <button type="button" data-escala-reset="${id}" class="${enlace} text-xs" title="${esc(t('Restablecer 100 %'))}">100%</button></div>`;
   /* v1.3.4: la etiqueta va en UNA línea (texto corto); el detalle, si lo hay, en «?» (title) para no saltar de línea */
+  /* v1.3.7 · Traducciones (eventos multilingües): un campo por idioma secundario. Se dibujan para todos los idiomas del registro y se
+     muestran solo los del evento (data-idioma-sec), igual que los links por idioma: cambiar «Idioma del RSVP» los muestra al instante. */
+  const otrosIdiomas = Object.keys(IDIOMAS).filter(l => l !== String(c.idioma || 'es').split(',')[0]);
+  const visibleSec = l => idiomasSec(c.idioma).includes(l) ? '' : 'hidden';
+  const etqIdioma = l => `<span class="rounded bg-stone-200 px-1 text-[10px] font-semibold uppercase text-stone-600">${l}</span>`;
+  const textoTrad = (k, def) => otrosIdiomas.map(l => { const o = (F.textos || {})[k], val = o && typeof o === 'object' ? (o[l] || '') : '';
+    return `<label class="mt-1 flex items-center gap-2" data-idioma-sec="${l}" ${visibleSec(l)}>${etqIdioma(l)}<input data-tx-l="${l}" data-tx-k="${k}" class="${campo} py-1.5 text-sm" maxlength="90" value="${esc(val)}" placeholder="${esc(IDIOMAS[l].nombre)}"></label>`; }).join('');
   const cajaChk = (id, v, html, ayuda) => `<label class="flex items-start gap-2 text-sm"${ayuda ? ` title="${esc(t(ayuda))}"` : ''}><input id="${id}" type="checkbox" ${v ? 'checked' : ''} class="${chk}"><span class="min-w-0">${html}${ayuda ? ' <span class="cursor-help text-stone-400" aria-hidden="true">ⓘ</span>' : ''}</span></label>`;
 
   const panelGeneral = `<div class="grid gap-4 sm:grid-cols-2">
@@ -1369,9 +1391,9 @@ function configurar(pestana = 'general') {
     ${admin ? '' : `<p class="flex items-center gap-1.5 text-xs text-stone-500 sm:col-span-2">${ico('lock', 'size-3.5')} <span>Solo el administrador puede cambiar el nombre del evento, sus links y el crédito.</span></p>`}
     <div><label class="${lbl}" for="c-lim">Fecha límite del RSVP</label><input id="c-lim" type="datetime-local" class="${campo}" value="${localDT(c.fecha_limite)}">
       <p class="mt-1 text-xs text-stone-500">Vacío = sin cierre. Después, el formulario queda solo de lectura.</p></div>
-    ${inp('c-max', 'Pases máximos por invitado', c.pases_max, 'type="number" min="1" max="50"')}
+    ${inp('c-max', 'Pases máximos por invitación', c.pases_max, 'type="number" min="1" max="50"')}
     <div><label class="${lbl}" for="c-idioma">Idioma del RSVP</label><select id="c-idioma" class="${campo}">
-      ${[['es', 'Español'], ['en', 'English'], ['es,en', 'Bilingüe (botón ES / EN)']].map(([v, n]) => `<option value="${v}" ${(c.idioma || 'es') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      ${(OPCIONES_IDIOMA.some(([v]) => v === (c.idioma || 'es')) ? OPCIONES_IDIOMA : [...OPCIONES_IDIOMA, [c.idioma, c.idioma]]).map(([v, n]) => `<option value="${v}" ${(c.idioma || 'es') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
       <p class="mt-1 text-xs text-stone-500">Los textos que escriban los anfitriones (preguntas, mensajes) se muestran tal cual.</p></div>
     <div class="flex items-end">${cajaChk('c-nuevos', c.permitir_nuevos, 'Permitir que invitados sin código creen su registro (link con ?pase=N)')}</div>
     <div class="grid gap-3 rounded-xl bg-stone-50 p-3 sm:col-span-2 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -1396,13 +1418,16 @@ function configurar(pestana = 'general') {
       ${cajaChk('f-nombre', F.mostrar_nombre_codigo, 'Campo «Nombre» con link personal', 'Muestra el campo “Nombre completo” cuando el invitado entra con su link personal')}
       ${cajaChk('f-pases', F.preguntar_pases, 'Preguntar cuántos asistirán', 'Si se desactiva, se confirman todos los pases asignados')}
       ${cajaChk('f-acomp', F.pedir_acompanantes, 'Pedir nombres de acompañantes', 'Un campo por acompañante; si ya vienen del Excel, se marcan con ✓')}
+      ${cajaChk('f-integ', F.integrantes, 'Preguntar quiénes asistirán (incluido el titular)', 'Con nombres de la invitación (Excel o el propio nombre: «Ana y Luis»), cada persona se marca con ✓, también el titular. Requiere «Pedir nombres de acompañantes».')}
       ${cajaChk('f-msg', F.permitir_mensaje, 'Permitir dejar un mensaje', 'Mensaje para los anfitriones (su título se cambia en «Textos del formulario»)')}
+      <div class="ml-6 grid gap-2">${cajaChk('f-msg-plegado', F.mensaje_plegado !== false, 'Mensaje plegado (se abre al tocarlo)', 'Si lo desactivas, el cuadro del mensaje se ve siempre abierto')}
+        ${cajaChk('f-msg-opc', F.mensaje_opcional !== false, 'Indicar «(opcional)» junto al mensaje', 'Si lo desactivas, el título del mensaje se muestra sin «(opcional)»')}</div>
       ${cajaChk('f-sugerir', F.sugerir_nombres, 'Sugerir nombres parecidos', 'Al buscar por nombre. Si se desactiva, solo se encuentra el nombre exacto: más privado')}
       ${cajaChk('f-fechas', F.mostrar_fechas, 'Mostrar fechas de respuesta', 'Muestra al invitado “Primera respuesta”, “Última modificación” y “Ediciones”')}
       ${cajaChk('f-elegir', F.elegir_mesa, 'Elegir su mesa en el plano', 'Como en el cine: cada invitado que confirmó separa sus sitios libres en el plano del Gestor de Mesas (el primero que llega gana). Cierra con el RSVP. Novios/comité y admin pueden mover a todos.')}</div>
-    <details class="rounded-xl bg-stone-50 p-3"${Object.keys(F.textos || {}).length ? ' open' : ''}><summary class="cursor-pointer text-sm font-medium">${t('Textos del formulario')} <span class="text-xs font-normal text-stone-500">· ${t('para eventos que no son bodas')}</span></summary>
-      <div class="mt-3 grid gap-3 sm:grid-cols-2">${TEXTOS_FORM.map(([k, n, def]) => `<div><label class="${lbl}" for="f-tx-${k}">${t(n)}</label><input id="f-tx-${k}" data-tx="${k}" class="${campo}" maxlength="90" placeholder="${esc(def)}" value="${esc(typeof (F.textos || {})[k] === 'string' ? F.textos[k] : ((F.textos || {})[k] || {}).es || '')}"></div>`).join('')}</div>
-      <p class="mt-2 text-xs text-stone-500">${t('Vacío = el texto de siempre. Valen para el español; en inglés se mantiene el texto original.')}</p></details>
+    <details class="rounded-xl bg-stone-50 p-3"><summary class="cursor-pointer text-sm font-medium">${t('Textos del formulario')} <span class="text-xs font-normal text-stone-500">· ${t('personaliza cada pregunta y título')}${Object.keys(F.textos || {}).length ? ' · ' + Object.keys(F.textos).length + ' ' + t('cambiados') : ''}</span></summary>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2">${TEXTOS_FORM.map(([k, n, def]) => `<div><label class="${lbl}" for="f-tx-${k}">${t(n)}</label><input id="f-tx-${k}" data-tx="${k}" class="${campo}" maxlength="90" placeholder="${esc(def)}" value="${esc(typeof (F.textos || {})[k] === 'string' ? F.textos[k] : ((F.textos || {})[k] || {}).es || '')}">${textoTrad(k)}</div>`).join('')}</div>
+      <p class="mt-2 text-xs text-stone-500">${t('Vacío = el texto de siempre. Valen para el español; en inglés se mantiene el texto original.')} ${idiomasSec(c.idioma).length ? t('Los campos con la etiqueta del idioma (EN, FR…) son su traducción; vacío = el texto de siempre en ese idioma.') : ''}</p></details>
     <div class="grid gap-2 rounded-xl bg-stone-50 p-3">
       <p class="text-sm font-medium">${t('Tarjeta con QR (reverso del formulario)')}</p>
       ${cajaChk('f-giro', F.permitir_giro, 'Permitir voltear la tarjeta', 'Con el dedo, el botón o al enviar la respuesta. Si lo desactivas, la tarjeta y el QR no se muestran nunca')}
@@ -1413,6 +1438,10 @@ function configurar(pestana = 'general') {
     <div class="grid items-center gap-3 rounded-xl bg-stone-50 p-3 sm:grid-cols-[1fr_auto]">
       <div><p class="text-sm font-medium">Tamaño de las letras del formulario</p><p class="text-xs text-stone-500">Mueve todos los textos del formulario a la vez. 100 % = tamaño original.</p></div>
       ${barraEscala('f-escala', F.escala_fuente, 'Tamaño de las letras del formulario')}</div>
+    <div class="grid items-center gap-3 rounded-xl bg-stone-50 p-3 sm:grid-cols-[1fr_auto]">
+      <div><p class="text-sm font-medium">${t('Margen hasta el borde')}</p><p class="text-xs text-stone-500">${t('Distancia entre el contenido del formulario y su borde (o el marco del diseño). Menos de 100 % lo acerca al borde.')}</p></div>
+      <div class="grid gap-1.5"><label class="flex items-center justify-end gap-2 text-xs text-stone-500">${t('Lados')} ${barraEscala('f-margen-h', F.margen_h, 'Margen a los lados', 20)}</label>
+        <label class="flex items-center justify-end gap-2 text-xs text-stone-500">${t('Arriba y abajo')} ${barraEscala('f-margen-v', F.margen_v, 'Margen arriba y abajo', 20)}</label></div></div>
     <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-semibold">Preguntas adicionales</h3>
       <div class="flex min-w-0 flex-wrap gap-2"><select id="f-preset" class="${campoA} py-1.5" aria-label="Agregar pregunta sugerida"><option value="">Sugeridas…</option>${PRESETS_PREG.map((p, k) => `<option value="${k}">${esc(t(p.etiqueta))}</option>`).join('')}</select>
         <button type="button" id="f-add" class="${btnS}">${ico('plus')} Pregunta</button></div></div>
@@ -1491,7 +1520,13 @@ function configurar(pestana = 'general') {
     <div><label class="${lbl}" for="t-ini">Inicio</label><input id="t-ini" type="datetime-local" class="${campo}" value="${localDT(E.inicio)}"></div>
     <div><label class="${lbl}" for="t-fin">Fin</label><input id="t-fin" type="datetime-local" class="${campo}" value="${localDT(E.fin)}"></div>
     ${inp('t-ev-tit', 'Título del evento', E.titulo, `placeholder="Boda de ${esc(T.titulo || c.nombre)}"`)}${inp('t-ev-lug', 'Dirección', E.lugar)}
-    <div class="sm:col-span-2">${inp('t-ev-det', 'Detalle', E.detalle, 'placeholder="Ceremonia 3:30 pm · Recepción 7:30 pm"')}</div>
+    <div class="sm:col-span-2"><label class="${lbl}" for="t-ev-det">${t('Detalle')}</label><textarea id="t-ev-det" rows="3" class="${campo}" placeholder="Ceremonia 3:30 pm · Recepción 7:30 pm">${esc(E.detalle)}</textarea>
+      <p class="mt-1 text-xs text-stone-500">${t('Puede tener varias líneas. Al final se agregan solos el link de la invitación y los pases del invitado.')}</p></div>
+    ${otrosIdiomas.map(l => { const Y = (E.idiomas || {})[l] || {}; return `<div class="grid gap-2 rounded-xl bg-stone-50 p-3 sm:col-span-2 sm:grid-cols-2" data-idioma-sec="${l}" ${visibleSec(l)}>
+      <p class="flex items-center gap-2 text-sm font-medium sm:col-span-2">${etqIdioma(l)} ${esc(IDIOMAS[l].nombre)} <span class="text-xs font-normal text-stone-500">· ${t('vacío = el texto principal')}</span></p>
+      <input data-ev-l="${l}" data-ev-k="titulo" class="${campo}" value="${esc(Y.titulo || '')}" placeholder="${esc(t('Título del evento'))}" aria-label="${esc(t('Título del evento'))}">
+      <input data-ev-l="${l}" data-ev-k="lugar" class="${campo}" value="${esc(Y.lugar || '')}" placeholder="${esc(t('Dirección'))}" aria-label="${esc(t('Dirección'))}">
+      <textarea data-ev-l="${l}" data-ev-k="detalle" rows="3" class="${campo} sm:col-span-2" placeholder="${esc(t('Detalle'))}" aria-label="${esc(t('Detalle'))}">${esc(Y.detalle || '')}</textarea></div>`; }).join('')}
     <p class="text-xs text-stone-500 sm:col-span-2"><span>Sin fecha de inicio, el botón de calendario no aparece.</span> <a class="${enlace}" href="${esc(c.url_rsvp)}" target="_blank" rel="noopener">Ver el RSVP</a></p></div>`;
 
   const idiomaIA = (c.idioma || 'es').startsWith('en') ? 'en' : 'es';
@@ -1533,7 +1568,7 @@ function configurar(pestana = 'general') {
       <div class="mt-2 grid gap-2 sm:grid-cols-[1fr_auto_auto]"><input id="a-email" type="email" class="${campo}" placeholder="correo@ejemplo.com" aria-label="Correo">
         <select id="a-rol" class="${campoA}" aria-label="Rol">${admin ? '<option value="novios">Anfitrión (panel)</option>' : ''}<option value="staff">Staff (recepción)</option></select>
         <button type="button" id="a-add" class="${btnP}">${ico('plus')} Agregar</button></div>
-      <p class="mt-2 text-xs text-stone-500">Anfitriones (novios, comité, organizadores): gestionan invitados y la configuración de este evento. Staff: solo el modo recepción (búsqueda y registro de ingreso).</p>
+      <p class="mt-2 text-xs text-stone-500">Anfitriones (novios, comité, organizadores): gestionan las invitaciones y la configuración de este evento. Staff: solo el modo recepción (búsqueda y registro de ingreso).</p>
       <p id="a-err" class="mt-1 min-h-5 text-sm text-rose-600" role="alert"></p></div>
     <div class="rounded-xl bg-stone-50 p-3"><p class="font-semibold">Enlaces de registro</p>
       <p class="mt-0.5 text-xs text-stone-500">Comparte el enlace y la persona crea su propia cuenta con su correo y contraseña. Recibe el acceso automáticamente.</p>
@@ -1656,6 +1691,9 @@ function configurar(pestana = 'general') {
           <div class="flex gap-0.5"><button type="button" data-mover="-1" class="${icoBtn}" aria-label="Subir" ${k ? '' : 'disabled'}>${ico('arrowup')}</button><button type="button" data-mover="1" class="${icoBtn}" aria-label="Bajar" ${k < preg.length - 1 ? '' : 'disabled'}>${ico('arrowdown')}</button>
             <button type="button" data-quitar class="${icoBtn} hover:text-rose-600" aria-label="Eliminar pregunta">${ico('trash')}</button></div></div>
         ${p.tipo === 'opcion' || p.tipo === 'multiple' ? `<input data-campo="opciones" class="${campo} mt-2" value="${esc(p.opciones.join(', '))}" placeholder="Opciones separadas por comas" aria-label="Opciones">` : ''}
+        ${otrosIdiomas.map(l => { const tr = (p.i18n || {})[l] || {}; return `<div class="mt-2 grid gap-2 rounded-lg bg-stone-50 p-2" data-idioma-sec="${l}" ${visibleSec(l)}>
+          <label class="flex items-center gap-2">${etqIdioma(l)}<input data-campo="i18n:${l}:etiqueta" class="${campo} py-1.5 text-sm" value="${esc(tr.etiqueta || '')}" placeholder="${esc(t('Pregunta') + ' · ' + IDIOMAS[l].nombre)}"></label>
+          ${p.tipo === 'opcion' || p.tipo === 'multiple' ? `<input data-campo="i18n:${l}:opciones" class="${campo} py-1.5 text-sm" value="${esc((tr.opciones || []).join(', '))}" placeholder="${esc(t('Opciones separadas por comas') + ' · ' + IDIOMAS[l].nombre + ' (' + t('mismo orden') + ')')}">` : ''}</div>`; }).join('')}
         <div class="mt-2 flex flex-wrap gap-4 text-sm"><label class="flex items-center gap-2"><input type="checkbox" data-campo="obligatoria" ${p.obligatoria ? 'checked' : ''} class="size-4 accent-oro-600"><span>Obligatoria</span></label>
           <label class="flex items-center gap-2"><input type="checkbox" data-campo="solo_si_asiste" ${p.solo_si_asiste ? 'checked' : ''} class="size-4 accent-oro-600"><span>Solo si asiste</span></label></div></div>`).join('')
         : `<p class="rounded-xl border-2 border-dashed border-stone-200 p-4 text-center text-sm text-stone-500">Sin preguntas adicionales. Agrega una o elige una sugerida.</p>`;
@@ -1667,6 +1705,8 @@ function configurar(pestana = 'general') {
     q('#f-lista').addEventListener('input', e => { const it = e.target.closest('[data-k]'), cp = e.target.dataset.campo; if (!it || !cp) return;
       const p = preg[+it.dataset.k];
       if (cp === 'opciones') p.opciones = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
+      else if (cp.startsWith('i18n:')) { const [, l, k] = cp.split(':'); p.i18n = { ...(p.i18n || {}) }; p.i18n[l] = { ...(p.i18n[l] || {}) };   // v1.3.7: traducción de la pregunta
+        p.i18n[l][k] = k === 'opciones' ? e.target.value.split(',').map(s => s.trim()).filter(Boolean) : e.target.value; }
       else if (e.target.type === 'checkbox') p[cp] = e.target.checked; else p[cp] = e.target.value; });
     q('#f-lista').addEventListener('change', e => { if (e.target.dataset.campo === 'tipo') { preg[+e.target.closest('[data-k]').dataset.k].tipo = e.target.value; pintarPreg(); } });
     q('#f-lista').addEventListener('click', e => { const it = e.target.closest('[data-k]'); if (!it) return; const k = +it.dataset.k;
@@ -1748,9 +1788,22 @@ function configurar(pestana = 'general') {
         let id = p.id || slugify(p.etiqueta).replace(/-/g, '_').slice(0, 30) || 'pregunta';
         if (!p.id) { const b = id; let n = 2; while (usados.has(id) || (c.formulario?.preguntas || []).some(x => x.id === id)) id = `${b}_${n++}`; p.id = id; }
         usados.add(id);
-        return { id, etiqueta: p.etiqueta.trim(), tipo: p.tipo, opciones: ['opcion', 'multiple'].includes(p.tipo) ? p.opciones : [], obligatoria: !!p.obligatoria, solo_si_asiste: !!p.solo_si_asiste };
+        /* v1.3.7: conserva traducciones (i18n) y la ayuda; las traducciones vacías no se guardan */
+        const i18n = Object.fromEntries(Object.entries(p.i18n || {}).map(([l, x]) => [l, { ...(x.etiqueta && String(x.etiqueta).trim() ? { etiqueta: String(x.etiqueta).trim() } : {}),
+          ...(Array.isArray(x.opciones) && x.opciones.length ? { opciones: x.opciones } : {}), ...(x.ayuda ? { ayuda: x.ayuda } : {}) }]).filter(([, x]) => Object.keys(x).length));
+        return { id, etiqueta: p.etiqueta.trim(), tipo: p.tipo, opciones: ['opcion', 'multiple'].includes(p.tipo) ? p.opciones : [], obligatoria: !!p.obligatoria, solo_si_asiste: !!p.solo_si_asiste,
+                 ...(p.ayuda ? { ayuda: p.ayuda } : {}), ...(Object.keys(i18n).length ? { i18n } : {}) };
       });
       const texto = (id, k) => { const x = v(id); return x === DEF_TEXTOS[k] ? '' : x; };
+      /* v1.3.7 · textos del formulario: solo idioma principal → texto simple (como antes); con traducciones → { es, fr… } */
+      const leerTextos = () => {
+        const r = Object.fromEntries(Object.entries((c.formulario || {}).textos || {}).filter(([k, v]) => typeof v === 'object' && !d.querySelector(`[data-tx="${k}"]`)));
+        d.querySelectorAll('[data-tx]').forEach(x => { const k = x.dataset.tx, base = x.value.trim(), prev = ((c.formulario || {}).textos || {})[k];
+          const tr = Object.fromEntries([...d.querySelectorAll(`[data-tx-k="${k}"]`)].map(y => [y.dataset.txL, y.value.trim()]).filter(([, v]) => v));
+          if (prev && typeof prev === 'object') Object.keys(prev).forEach(l => { if (l !== 'es' && !(l in tr) && !d.querySelector(`[data-tx-k="${k}"][data-tx-l="${l}"]`)) tr[l] = prev[l]; });
+          if (Object.keys(tr).length) r[k] = { ...(base ? { es: base } : {}), ...tr }; else if (base) r[k] = base; });
+        return r;
+      };
       const fondo = k => {                      // el color de la tarjeta va en colores.papel (como siempre); el resto de opciones, en cada fondo
         const g = leerFondo(d.querySelector(`[data-fondo="${k}"]`)), ids = (CATALOGO_FONDOS || []).map(x => x.id);
         const o = { tipo: g.tipo, opacidad: Math.round(g.opacidad), origen: g.origen, preset: g.origen === 'preset' && (!ids.length || ids.includes(g.preset)) ? g.preset : '', zoom: Math.round(g.zoom), pos_x: Math.round(g.pos_x), pos_y: Math.round(g.pos_y),
@@ -1763,11 +1816,11 @@ function configurar(pestana = 'general') {
         pases_max: Math.max(1, Math.min(50, parseInt(q('#c-max').value, 10) || 10)), permitir_nuevos: q('#c-nuevos').checked, pais_tel: q('#c-pais').value,
         formulario: { ...(c.formulario || {}),                                     // v1.3.4: conserva opciones que esta pantalla no muestra
                       elegir_mesa: q('#f-elegir').checked,
-                      textos: { ...Object.fromEntries(Object.entries((c.formulario || {}).textos || {}).filter(([k, v]) => typeof v === 'object')),
-                                ...Object.fromEntries([...d.querySelectorAll('[data-tx]')].map(x => [x.dataset.tx, x.value.trim()]).filter(([, v]) => v)) },
+                      textos: leerTextos(),
                       mostrar_saludo: q('#f-saludo').checked, mostrar_nombre_codigo: q('#f-nombre').checked,
-                      logo: { mostrar: q('#f-logo').checked, ancho: parseInt(q('#f-logo-ancho').value, 10) || 140 }, escala_fuente: esc100(q('#f-escala').value), preguntar_pases: q('#f-pases').checked, pedir_acompanantes: q('#f-acomp').checked,
+                      logo: { mostrar: q('#f-logo').checked, ancho: parseInt(q('#f-logo-ancho').value, 10) || 140 }, escala_fuente: esc100(q('#f-escala').value), margen_h: escMin(q('#f-margen-h').value, 20), margen_v: escMin(q('#f-margen-v').value, 20), preguntar_pases: q('#f-pases').checked, pedir_acompanantes: q('#f-acomp').checked,
                       permitir_mensaje: q('#f-msg').checked, sugerir_nombres: q('#f-sugerir').checked,
+                      integrantes: q('#f-integ').checked, mensaje_plegado: q('#f-msg-plegado').checked, mensaje_opcional: q('#f-msg-opc').checked,   // v1.3.7
                       mostrar_fechas: q('#f-fechas').checked, permitir_giro: q('#f-giro').checked, mostrar_voltear: q('#f-voltear').checked, preguntas: preguntasOut },
         tarjeta: { titulo: v('#t-titulo'), logo_qr: v('#t-logo'), fecha: v('#t-fecha'), lugar: v('#t-lugar'),
           colores: { papel: d.querySelector('[data-fondo="tarjeta"] [data-fondo-color]').value, tinta: q('#t-c-tinta').value, acento: q('#t-c-acento').value, suave: q('#t-c-suave').value, campo: q('#t-c-campo').value },
@@ -1775,7 +1828,8 @@ function configurar(pestana = 'general') {
           fondos: { pagina: fondo('pagina'), formulario: fondo('formulario'), tarjeta: fondo('tarjeta') },
           textos: { etiqueta_pendiente: texto('#t-e-pend', 'etiqueta_pendiente'), etiqueta_si: texto('#t-e-si', 'etiqueta_si'), etiqueta_no: texto('#t-e-no', 'etiqueta_no'),
                     mensaje_pendiente: texto('#t-m-pend', 'mensaje_pendiente'), mensaje_si: texto('#t-m-si', 'mensaje_si'), mensaje_no: texto('#t-m-no', 'mensaje_no') },
-          evento: { titulo: v('#t-ev-tit'), inicio: deLocal(q('#t-ini').value), fin: deLocal(q('#t-fin').value), lugar: v('#t-ev-lug'), detalle: v('#t-ev-det') },
+          evento: { titulo: v('#t-ev-tit'), inicio: deLocal(q('#t-ini').value), fin: deLocal(q('#t-fin').value), lugar: v('#t-ev-lug'), detalle: v('#t-ev-det'),
+                    idiomas: (() => { const o = {}; d.querySelectorAll('[data-ev-l]').forEach(x => { const val = x.value.trim(); if (val) (o[x.dataset.evL] = o[x.dataset.evL] || {})[x.dataset.evK] = val; }); return o; })() },   // v1.3.7
           historia: { ...((c.tarjeta || {}).historia || {}), musica: q('#c-musica').value || 'auto' },
           envivo: { ...((c.tarjeta || {}).envivo || {}), publico: q('#c-envivo').checked },
           enlaces: admin ? Object.keys(IDIOMAS).filter(l => l !== 'es').reduce((o, l) => ({ ...o, [l]: { invitacion: v('#c-uinv-' + l), rsvp: v('#c-ursvp-' + l) } }), { ...((c.tarjeta || {}).enlaces || {}) }) : ((c.tarjeta || {}).enlaces || {}) },
@@ -1833,7 +1887,8 @@ function configurar(pestana = 'general') {
     q('#c-envivo-copiar').onclick = async () => { await copiar(P.ruta('envivo.html') + '?p=' + encodeURIComponent(c.slug)); toast(t('Link de la pantalla en vivo copiado')); };
     q('#f-cfg').addEventListener('submit', async e => { e.preventDefault(); if (await guardar()) toast(t('Configuración guardada')); });
     q('#c-idioma').addEventListener('change', e => { const sec = e.target.value.split(',').slice(1);                 // links por idioma: solo los idiomas secundarios del evento
-      d.querySelectorAll('[data-enlaces-idioma]').forEach(b => { b.hidden = !sec.includes(b.dataset.enlacesIdioma); }); });
+      d.querySelectorAll('[data-enlaces-idioma]').forEach(b => { b.hidden = !sec.includes(b.dataset.enlacesIdioma); });
+      d.querySelectorAll('[data-idioma-sec]').forEach(b => { b.hidden = !sec.includes(b.dataset.idiomaSec); }); });   // v1.3.7: traducciones
     q('#c-probar').onclick = async ev => {
       const b = ev.currentTarget, err = q('#c-err');
       if (!correosValidos(dest.value).length) { err.textContent = t(ERRORES_REPORTE.sin_destinatarios); return; }
@@ -1940,7 +1995,7 @@ async function vistaPreviaReporte() {
    NUEVO EVENTO (solo admin)
    ===================================================================================== */
 function nuevoProyecto() {
-  modal(`<form id="f-np" novalidate>${cabecera('Nuevo evento', 'Cada evento tiene sus propios invitados, configuración y accesos')}${cuerpo(`<div class="grid gap-4">
+  modal(`<form id="f-np" novalidate>${cabecera('Nuevo evento', 'Cada evento tiene sus propias invitaciones, configuración y accesos')}${cuerpo(`<div class="grid gap-4">
     <div><label class="${lbl}" for="np-nombre">Nombre</label><input id="np-nombre" class="${campo}" placeholder="Ignacio & Suly" maxlength="80"></div>
     <div><label class="${lbl}" for="np-slug">Identificador (carpeta del sitio)</label><input id="np-slug" class="${campo} font-mono" placeholder="ignacioysuly" maxlength="40">
       <p id="np-urls" class="mt-1 break-all text-xs text-stone-500" data-notr></p></div>
@@ -2005,7 +2060,7 @@ const fecha = iso => iso ? new Date(iso) : null;
 
 function exportar(lista, sufijo) {
   if (!window.XLSX) return toast(t('La librería de Excel aún está cargando, intenta en un segundo'), 'info');
-  if (!lista.length) return toast(t('No hay invitados para exportar'), 'info');
+  if (!lista.length) return toast(t('No hay invitaciones para exportar'), 'info');
   const pq = preguntas();
   const fecha = iso => iso ? new Date(iso) : null;
   const filas = lista.map(i => {
@@ -2027,16 +2082,16 @@ function exportar(lista, sufijo) {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Invitados');
   XLSX.writeFile(wb, `invitados_${S.p.slug}_${sufijo}_${sello()}.xlsx`);
-  toast(`${lista.length} ${t('invitados exportados')}`);
+  toast(`${lista.length} ${t('invitaciones exportadas')}`);
 }
 /* Botón «Exportar» de la barra: sin filtros = TODOS; con filtros se pregunta qué exportar */
 function exportarMenu() {
   const v = visibles();
-  if (!S.lista.length) return toast(t('No hay invitados para exportar'), 'info');
+  if (!S.lista.length) return toast(t('No hay invitaciones para exportar'), 'info');
   if (v.length === S.lista.length) return exportar(S.lista, 'todos');
   modal(`${cabecera('Exportar a Excel')}${cuerpo(`<p class="text-sm text-stone-600">Hay un filtro o una búsqueda activa. ¿Qué quieres exportar?</p>
     <div class="mt-4 grid gap-2">
-      <button type="button" id="x-todos" class="${btnP} justify-center">${ico('down')} <span>Todos los invitados</span> (<b>${S.lista.length}</b>)</button>
+      <button type="button" id="x-todos" class="${btnP} justify-center">${ico('down')} <span>Todas las invitaciones</span> (<b>${S.lista.length}</b>)</button>
       <button type="button" id="x-filtro" class="${btnS} justify-center"><span>Solo los que se ven ahora</span> (<b>${v.length}</b>)</button></div>
 `)}`, d => {
     d.querySelector('#x-todos').onclick = () => { cerrarModal(); exportar(S.lista, 'todos'); };
@@ -2090,7 +2145,7 @@ function avisoIdiomasImportar() {
     </div></details>`;
 }
 function importar() {
-  modal(`${cabecera('Importar invitados desde Excel', 'Agrega nuevos y actualiza existentes sin duplicar')}${cuerpo(`
+  modal(`${cabecera('Importar invitaciones desde Excel', 'Agrega nuevos y actualiza existentes sin duplicar')}${cuerpo(`
     <div class="grid gap-4">
       <div class="rounded-xl bg-oro-50 p-3 text-sm text-stone-700"><p class="font-medium">Cómo funciona</p>
         <ul class="mt-1 list-disc space-y-0.5 pl-5">
@@ -2183,6 +2238,8 @@ function planificar(filas, mapa, vacias, pais = '') {
     const p = { fila, datos: o, errores: [] };
     if ('codigo' in o) o.codigo = o.codigo.toUpperCase().replace(/[^A-Z0-9]/g, '');
     if ('nombre' in o) o.nombre = o.nombre.replace(/\s+/g, ' ');
+    if ('tratamiento' in o) o.tratamiento = o.tratamiento.replace(/\s+/g, ' ');                                     // v1.3.7: espacios dobles
+    if ('acompanantes' in o) o.acompanantes = o.acompanantes.split(/[,;\n]+/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).join(', ');
     if ('categoria' in o) o.categoria = unicasEtiquetas(o.categoria);
     if ('telefono' in o && o.telefono && pais && window.PYD_TEL) {
       const r = PYD_TEL.normalizar(o.telefono, pais);

@@ -6,7 +6,12 @@
  *
  * URL:  ?to=AB12   invitado con código     ·  ?pase=2  invitado nuevo con 2 pases  ·  ?lang=en  idioma
  * Eventos en window: 'rsvp:proyecto' · 'rsvp:invitado' · 'rsvp:idioma'
- * API: window.RSVP_IDIOMA = { actual(), disponibles(), cambiar('es'|'en') } · window.RSVP_TARJETA = { girar, repintar }
+ * API: window.RSVP_IDIOMA = { actual(), disponibles(), cambiar('es'|'en'|'fr') } · window.RSVP_TARJETA = { girar, repintar }
+ * v1.3.7: window.RSVP_CALENDARIO = { evento(), ics(), google() } (el «Agendar» de la invitación usa el mismo evento que la tarjeta QR)
+ *        Estilo propio del evento DENTRO del Shadow DOM (tipografías, marco, colores), v1.3.8 — una de estas fuentes, en este orden:
+ *          1) window.RSVP_CSS = '…'  2) <template id="rsvp-estilo"><style>…</style></template> en la página (rsvp.html del evento)
+ *          3) window.RSVP_CSS_URL = 'rsvp.html' (u otra página / .css): se descarga y, si es HTML, se toma su <template id="rsvp-estilo">.
+ *        Los @font-face van al documento (dentro de un Shadow DOM Chrome los ignora); el resto, dentro del Shadow DOM.
  * Variable CSS en el host: --rsvp-zoom (p. ej. .85 dentro de un diseño de Canva)
  *
  * FONDOS (página, formulario y tarjeta): color o imagen con opacidad (0–100 %), zoom (100–300 % sobre «cover») y posición (% horizontal y vertical).
@@ -21,13 +26,14 @@
   if (!HOST) return;
   if (!API) { console.warn('[RSVP] Falta boda-api.js (debe cargarse antes, en el <head>)'); return; }
   window.__rsvpIniciado = true;
-  window.RSVP_VERSION = 'v1';
+  window.RSVP_VERSION = 'v1';   /* motor v1.3.7 (ver PYD.VERSION) */
   /* Biblioteca de fondos predeterminados: PYD.ruta('fondos') + <id>.jpg (la carpeta se define una sola vez, en pyd-config.js › RUTAS) */
   var FONDOS_URL = PYD.ruta ? PYD.ruta('fondos') : '';
 
-  /* ================================================================ TEXTOS (es / en) */
+  /* ================================================================ TEXTOS (es / en / fr) */
   var TXT = {
     es: {
+      tituloForm: '',   /* v1.3.8: vacío = sin título (como siempre) */
       loc: 'es-PE', frenteAria: 'Confirmación de asistencia', reversoAria: 'Tu tarjeta', accionesAria: 'Acciones de la tarjeta',
       nombreLbl: '*Nombre completo:', buscar: 'Buscar mi registro', cambiar: 'No soy yo / cambiar nombre',
       asisLbl: '*¿Asistirás a nuestra boda?', selOpcion: 'Selecciona una opción', si: 'Sí, asistiré', no: 'No podré asistir',
@@ -66,7 +72,10 @@
       msgPend: 'Confirma tu asistencia antes del {fecha_limite}', msgSi: '¡Gracias por confirmar! Nos hace muy felices celebrar este día contigo.',
       msgNo: 'Gracias por avisarnos. Te tendremos presente en nuestro día.', msgEscanear: 'Confirma tu asistencia escaneando el código',
       ariaSi: 'Tu pase para la boda de {t}', ariaNo: 'Mensaje de agradecimiento', ariaPend: 'Save the Date de {t}',
-      bodaDe: 'Boda de {t}', tuInv: 'Tu invitación: ', confirmaCal: 'Confirma tu asistencia', antesDel: ' antes del {f}'
+      bodaDe: 'Boda de {t}', tuInv: 'Tu invitación: ', confirmaCal: 'Confirma tu asistencia', antesDel: ' antes del {f}',
+      /* v1.3.7 · «¿Quiénes asistirán?» (formulario.integrantes) */
+      quienesLbl: '*¿Quiénes asistirán?', integMarca: 'Marca a cada persona que asistirá. Puedes corregir un nombre o cambiarlo por otra persona.',
+      nPersonas: function (v) { return v.n + (v.n === 1 ? ' persona' : ' personas'); }, minUno: 'Marca al menos a una persona o responde «No podré asistir».'
     },
     en: {
       loc: 'en-US', frenteAria: 'RSVP', reversoAria: 'Your card', accionesAria: 'Card actions',
@@ -107,7 +116,53 @@
       msgPend: 'Please RSVP by {fecha_limite}', msgSi: 'Thank you for confirming! We’re so happy to celebrate this day with you.',
       msgNo: 'Thank you for letting us know. We’ll keep you in our hearts on our day.', msgEscanear: 'Scan the code to RSVP',
       ariaSi: 'Your pass for the wedding of {t}', ariaNo: 'Thank-you note', ariaPend: 'Save the Date for {t}',
-      bodaDe: 'Wedding of {t}', tuInv: 'Your invitation: ', confirmaCal: 'Please RSVP', antesDel: ' by {f}'
+      bodaDe: 'Wedding of {t}', tuInv: 'Your invitation: ', confirmaCal: 'Please RSVP', antesDel: ' by {f}',
+      quienesLbl: '*Who will attend?', integMarca: 'Tick each person who will attend. You can fix a name or replace someone.',
+      nPersonas: function (v) { return v.n + (v.n === 1 ? ' person' : ' people'); }, minUno: 'Tick at least one person or reply “Sorry, I can’t make it”.'
+    },
+    /* v1.3.7 · francés (primer evento: melisayregis) */
+    fr: {
+      loc: 'fr-FR', frenteAria: 'Confirmation de présence', reversoAria: 'Votre carte', accionesAria: 'Actions de la carte',
+      nombreLbl: '*Nom complet :', buscar: 'Retrouver ma réponse', cambiar: 'Ce n’est pas moi / changer de nom',
+      asisLbl: '*Serez-vous présent(e) à notre mariage ?', selOpcion: 'Choisissez une option', si: 'Oui, je serai là', no: 'Je ne pourrai pas venir',
+      pasesLbl: '*Combien serez-vous ?', acompLbl: '*Noms de vos accompagnants', acompPh: 'Prénom Nom, Prénom Nom',
+      msgLbl: 'Laissez-nous un petit mot', opcional: '(facultatif)', msgAria: 'Message pour les mariés', respNovios: 'Un mot des mariés',
+      enviar: 'Envoyer', actualizar: 'Mettre à jour', voltear: 'Retourner la carte', confirmar: 'Confirmer ma présence',
+      volver: 'Revenir au formulaire', cal: 'Ajouter au calendrier', compartir: 'Partager', copiar: 'Enregistrer ou copier l’image', imprimir: 'Imprimer',
+      calIcs: 'Apple / Outlook / autres (.ics)',
+      soloYo: '1 (moi seul·e)', yoMas: function (v) { return v.n + ' (moi + ' + v.k + (v.k === 1 ? ' accompagnant)' : ' accompagnants)'); },
+      pasesRes: function (v) { return v.n + (v.n === 1 ? ' place réservée' : ' places réservées'); },
+      pasesConf: function (v) { return v.n + (v.n === 1 ? ' place confirmée' : ' places confirmées'); },
+      elegirMesa: 'Choisissez votre table', cambiarMesa: 'Changer de place', sinSitio: 'Vous n’avez pas encore choisi votre place sur le plan.', tienes: 'Vous avez {p}.', mesa: 'Table', miMesa: 'Ma table', verMesa: 'Voir ma table', tuMesa: 'Votre table', tusAsientos: 'Vos places : {a}', tuAsiento: 'Votre place : {a}', asientoN: 'place', mesaNota: 'Vos places sont mises en évidence. En cas de doute le jour J, demandez à l’accueil.', mesaPend: 'Les mariés organisent encore les tables. Revenez voir plus près de la date.', cerrarMesa: 'Fermer', buscandoAuto: 'Recherche de votre nom…', bienvenida: 'Nous serons ravis de vous compter parmi nous !',
+      primera: 'Première réponse', ultima: 'Dernière modification', ediciones: 'Modifications',
+      plazo: 'Merci de répondre avant le {f}', cerrado: 'Les confirmations ont été clôturées le {f}. Pour toute modification, écrivez-nous directement.', inactivo: 'Les confirmations pour cet événement sont clôturées. Pour toute modification, écrivez-nous directement.',
+      acomp1: 'Indiquez le nom de votre accompagnant', acompN: 'Indiquez le nom de chacun de vos {n} accompagnants', deN: '{k} sur {n}',
+      acompMarca: 'Cochez les personnes qui vous accompagneront. Vous pouvez corriger un nom ou le remplacer.', acompPhK: 'Prénom et nom · accompagnant {k}', acompPh1: 'Prénom et nom',
+      enTuMesa: 'Qui est assis à votre table', tu: 'vous', mesaNota2: '{m} sont vos places. Les places ne sont pas numérotées : voici la table et les personnes autour de vous.',
+      min3: 'Écrivez au moins 3 lettres de votre nom.', buscando: 'Recherche…', encontrado: 'Nous avons retrouvé votre réponse. Vous pouvez la vérifier et la modifier.',
+      candidatos: 'Aucune correspondance exacte. Êtes-vous l’une de ces personnes ?',
+      noNombreNuevo: 'Nous n’avons pas trouvé ce nom. Si c’est votre première réponse, remplissez le formulaire et nous créerons votre inscription. ',
+      noNombre: 'Ce nom ne figure pas sur la liste. Vérifiez l’orthographe ou écrivez-nous.',
+      errBuscar: 'La recherche est momentanément impossible. Réessayez dans quelques secondes.',
+      hintDup: 'Si une autre personne porte le même nom, ajoutez votre nom de famille ou votre lien de parenté entre parenthèses, par exemple : Martin (Père).',
+      obligatorios: 'Merci de remplir les champs obligatoires (*).', guardando: 'Enregistrement…', yaGuardada: 'Votre réponse était déjà enregistrée.',
+      actualizada: 'Votre réponse a été mise à jour.', recibida: 'Merci. Nous avons bien reçu votre réponse.', dupNombre: 'Ce nom est déjà enregistré. ',
+      noRegistro: 'Nous n’avons pas trouvé votre inscription. Recherchez-la à nouveau par votre nom.',
+      sinRegistro: 'Votre nom ne figure pas sur la liste des invités. Vérifiez l’orthographe ou écrivez-nous.',
+      errGuardar: 'L’enregistrement a échoué. Vérifiez votre connexion et réessayez.', cargando: 'Chargement de votre invitation…', reintento: '(essai {i} sur {n})',
+      intro: 'Écrivez votre nom complet. Si vous avez déjà répondu, touchez « Retrouver ma réponse » pour la consulter ou la modifier.',
+      noCodigo: 'Nous n’avons pas trouvé votre code. Écrivez votre nom pour retrouver votre réponse ou en créer une. ',
+      errDatos: 'Impossible de charger vos informations. Écrivez votre nom pour continuer.',
+      noProyecto: 'Invitation introuvable. Vérifiez le lien que vous avez reçu.', errForm: 'Impossible de charger le formulaire. Vérifiez votre connexion.',
+      siCorto: 'Oui', noCorto: 'Non', copiada: 'Image copiée.', descargada: 'Image téléchargée.', errImagen: 'Impossible de créer l’image.',
+      errCompartir: 'Le partage a échoué.', errImprimir: 'Impossible de préparer l’impression.',
+      etqPend: 'Save the date', etqSi: 'À très bientôt', etqNo: 'Merci',
+      msgPend: 'Merci de confirmer votre présence avant le {fecha_limite}', msgSi: 'Merci d’avoir confirmé ! Nous sommes si heureux de célébrer ce jour avec vous.',
+      msgNo: 'Merci de nous avoir prévenus. Nous penserons à vous en ce grand jour.', msgEscanear: 'Confirmez votre présence en scannant le code',
+      ariaSi: 'Votre carte pour le mariage de {t}', ariaNo: 'Message de remerciement', ariaPend: 'Save the Date de {t}',
+      bodaDe: 'Mariage de {t}', tuInv: 'Votre invitation : ', confirmaCal: 'Confirmez votre présence', antesDel: ' avant le {f}',
+      quienesLbl: '*Qui sera présent ?', integMarca: 'Cochez chaque personne qui sera présente. Vous pouvez corriger un nom ou le remplacer.',
+      nPersonas: function (v) { return v.n + (v.n === 1 ? ' personne' : ' personnes'); }, minUno: 'Cochez au moins une personne ou répondez « Je ne pourrai pas venir ».'
     }
   };
   var lang = 'es';
@@ -115,6 +170,7 @@
      del año?', si: '…', no: '…', msgLbl: '…', … }. Un texto simple vale para el español; { es: '…', en: '…' } para cada idioma. Vacío = el de siempre. */
   function textoPropio(k) {
     var o = typeof cfg !== 'undefined' && cfg.form && cfg.form.textos && cfg.form.textos[k];
+    if (!o && window.RSVP_TEXTOS) o = window.RSVP_TEXTOS[k];   /* v1.3.8: valores por defecto de la página anfitriona (el panel manda) */
     if (!o) return null;
     if (typeof o === 'object') return o[lang] || null;
     return lang === 'es' ? String(o) : null;
@@ -124,12 +180,21 @@
     if (typeof s === 'function') return s(v || {});
     return v ? s.replace(/\{(\w+)\}/g, function (m, x) { return v[x] != null ? v[x] : m; }) : s;
   }
+  /* v1.3.7 · Valor en el idioma actual: texto simple (idioma principal) u objeto { es, en, fr }. Si falta el idioma, el principal. */
+  function loc(v) {
+    if (v == null) return '';
+    if (typeof v === 'object' && !Array.isArray(v)) return v[lang] != null && v[lang] !== '' ? v[lang] : (v[(cfg.idiomas || [])[0]] || v.es || '');
+    return v;
+  }
   /* Textos de la tarjeta: si el valor guardado es el predeterminado en español (o vacío), se usa el del idioma actual */
   var DEF_ES = { etiqueta_pendiente: 'etqPend', etiqueta_si: 'etqSi', etiqueta_no: 'etqNo', mensaje_pendiente: 'msgPend', mensaje_si: 'msgSi', mensaje_no: 'msgNo' };
   function textoTarjeta(k) { var v = (cfg.tarjeta.textos || {})[k]; return !v || v === TXT.es[DEF_ES[k]] ? T(DEF_ES[k]) : v; }
 
   /* ================================================================ valores por defecto */
+  /* v1.3.7 (valores por defecto = comportamiento anterior): integrantes = «¿Quiénes asistirán?» con el titular también marcable ·
+     mensaje_plegado = el mensaje a los anfitriones empieza plegado (false: siempre abierto) · mensaje_opcional = muestra «(opcional)» */
   var DEF_FORM = { preguntar_pases: true, permitir_mensaje: true, pedir_acompanantes: false, mostrar_saludo: true, mostrar_nombre_codigo: true,
+                   integrantes: false, mensaje_plegado: true, mensaje_opcional: true, margen_h: 100, margen_v: 100,
                    mostrar_fechas: true, mostrar_voltear: true, permitir_giro: true,
                    sugerir_nombres: true, logo: { mostrar: false, ancho: 140 }, escala_fuente: 100, preguntas: [] };
   var DEF_TARJETA = {
@@ -231,7 +296,7 @@
 .cara{grid-area:1/1;position:relative;min-width:0;display:flex;flex-direction:column;--shade:0;transform-origin:50% 50%;will-change:transform}\
 .reverso{visibility:hidden}\
 .cara::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:8px;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 65%);opacity:var(--shade)}\
-.caja{position:relative;isolation:isolate;flex:1;zoom:var(--rsvp-zoom,1);width:100%;max-width:420px;margin:0 auto;background:#fff;border-radius:8px;padding:26px 24px;display:flex;flex-direction:column;justify-content:center;background-size:cover;background-position:50% 50%;background-repeat:no-repeat;box-shadow:var(--sombra);-webkit-user-select:text;user-select:text}\
+.caja{position:relative;isolation:isolate;flex:1;zoom:var(--rsvp-zoom,1);width:100%;max-width:420px;margin:0 auto;background:#fff;border-radius:8px;padding:calc(26px*var(--mv,1)) calc(24px*var(--mh,1));display:flex;flex-direction:column;justify-content:center;background-size:cover;background-position:50% 50%;background-repeat:no-repeat;box-shadow:var(--sombra);-webkit-user-select:text;user-select:text}\
 .fondo-caja{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none}.fondo-caja .fc-c{position:absolute;inset:0}.fondo-caja .fc-i{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block}\
 .saludo{margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid rgba(0,0,0,.08);text-align:center}\
 .saludo .nombres{font:400 calc(30px*var(--fz,1))/1.1 "Titulo Boda","Snell Roundhand","Brush Script MT",cursive;margin:0}\
@@ -245,6 +310,7 @@ select{padding-right:38px;cursor:pointer;background-image:url("data:image/svg+xm
 textarea{height:calc(96px*var(--fz,1));padding:12px 14px;resize:vertical}textarea.corto{height:calc(70px*var(--fz,1))}\
 input:focus,select:focus,textarea:focus{border-color:var(--boton);box-shadow:0 0 0 3px color-mix(in srgb,var(--boton) 25%,transparent)}\
 input[readonly]{color:color-mix(in srgb,var(--texto) 72%,transparent);cursor:not-allowed;filter:brightness(.97)}\
+.titulo-form{margin:0 0 18px;text-align:center;font:400 calc(30px*var(--fz,1))/1.2 "Titulo Boda","Snell Roundhand",Georgia,serif;color:var(--texto)}\
 .logo-rsvp{display:block;margin:0 auto 18px;max-width:100%;height:auto}:disabled{opacity:.7;cursor:not-allowed}\
 .invalido{border-color:var(--error)!important}.grupo.invalido{border:1px solid var(--error);border-radius:14px;padding:6px}\
 .opciones{display:flex;flex-wrap:wrap;gap:8px}\
@@ -257,6 +323,8 @@ details.mensaje>summary::-webkit-details-marker{display:none}details.mensaje>sum
 details.mensaje>summary .opc{font-weight:500;font-size:calc(12px*var(--fz,1));color:var(--suave)}\
 details.mensaje>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--suave);border-bottom:2px solid var(--suave);transform:rotate(45deg);transition:transform .2s;margin:-4px 4px 0 auto;flex:none}\
 details.mensaje[open]>summary::after{transform:rotate(-135deg);margin-top:4px}\
+details.mensaje.fijo>summary{cursor:default}details.mensaje.fijo>summary::after{display:none}\
+.campo.oculto{display:none!important}.acomp-fila.titular input[type=text]{font-weight:600}\
 .contador{margin-top:5px;text-align:right;font-size:calc(11px*var(--fz,1));color:var(--suave)}\
 .ayuda{margin:8px 2px 0;font-size:calc(12.5px*var(--fz,1));line-height:1.45;color:var(--suave)}.ayuda.error{color:var(--error)}\
 .acomp-lista{display:grid;gap:8px}.acomp-fila{display:flex;align-items:center;gap:10px;margin:0;font-weight:500}\
@@ -329,6 +397,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
   var HTML = '<style>' + ESTILOS + '</style><div class="rsvp-raiz"><div class="escena" id="escena"><div class="giro" id="giro">' +
     '<section class="cara frente" id="frente" data-ta="frenteAria"><div class="caja" id="caja"><div class="fondo-caja" id="fondo-caja" aria-hidden="true"><i class="fc-c"></i><img class="fc-i" alt="" hidden></div>' +
       '<img class="logo-rsvp" id="logo-rsvp" alt="" hidden>' +
+      '<h2 class="titulo-form" id="titulo-form" data-t="tituloForm" hidden></h2>' +   /* v1.3.8: título propio (formulario.textos.tituloForm) */
       '<header class="saludo" id="saludo" hidden><p class="nombres" id="saludo-nombre"></p><p class="linea" id="saludo-linea"></p></header>' +
       '<p class="plazo" id="plazo" hidden></p><p class="aviso-cierre" id="aviso-cierre" hidden></p>' +
       '<form id="form" novalidate autocomplete="off">' +
@@ -363,6 +432,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
 
   var RAIZ = HOST.shadowRoot || (HOST.attachShadow ? HOST.attachShadow({ mode: 'open' }) : HOST);
   RAIZ.innerHTML = HTML;
+  /* v1.3.7 · Estilo propio de la página anfitriona DENTRO del Shadow DOM (tipografías y colores del diseño, marco de la tarjeta…).
+     Se define antes de cargar este archivo: window.RSVP_CSS = '…'. Sin él, todo se ve como siempre. */
+  /* (v1.3.8: el estilo propio se aplica en estiloInicial() / cargarEstilo(), más abajo) */
   if (!document.getElementById('rsvp-fuentes')) {
     var lf = document.createElement('link'); lf.id = 'rsvp-fuentes'; lf.rel = 'stylesheet';
     lf.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap';
@@ -409,13 +481,16 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     RAIZ.querySelectorAll('[data-tph]').forEach(function (n) { n.placeholder = T(n.dataset.tph); });
     RAIZ.querySelectorAll('[data-ta]').forEach(function (n) { n.setAttribute('aria-label', T(n.dataset.ta)); if (n.tagName === 'BUTTON') n.title = T(n.dataset.ta); });
     el.btnEnviar.textContent = estado.g && estado.g.primera ? T('actualizar') : T('enviar');
+    var tf = RAIZ.getElementById ? RAIZ.getElementById('titulo-form') : null; if (tf) tf.hidden = !T('tituloForm');
   }
   function elegirIdioma() {
     var disp = cfg.idiomas, guardado = '';
     try { guardado = sessionStorage.getItem('pyd.lang.' + PYD.slug) || ''; } catch (e) {}
     if (disp.indexOf(LANG_URL) >= 0) return LANG_URL;
     if (disp.indexOf(guardado) >= 0) return guardado;
-    if (disp.length > 1) return /^en/i.test(navigator.language || '') ? 'en' : disp[0];
+    /* v1.3.7: el idioma del navegador si el evento lo tiene (antes solo se reconocía el inglés; para es/en el resultado es el mismo) */
+    var nav = String(navigator.language || '').slice(0, 2).toLowerCase();
+    if (disp.length > 1) return disp.indexOf(nav) >= 0 ? nav : disp[0];
     return disp[0] || 'es';
   }
   function cambiarIdioma(l, recordar) {
@@ -447,8 +522,33 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     var l = document.getElementById('rsvp-fuentes'), p = l && !l.sheet ? new Promise(function (ok) { l.addEventListener('load', ok, { once: true }); l.addEventListener('error', ok, { once: true }); }) : Promise.resolve();
     return p.then(function () { return document.fonts && document.fonts.load ? Promise.all([document.fonts.load('500 16px Montserrat'), document.fonts.load('700 16px Montserrat')]).catch(function () {}) : null; });
   }
+  /* v1.3.8 · Estilo propio del evento (ver cabecera). Lo que está en la página (RSVP_CSS o <template id="rsvp-estilo">) se aplica al
+     instante, sin parpadeo; RSVP_CSS_URL se descarga antes de quitar la pantalla de carga (esperarRecursos). Sin ninguno: como siempre. */
+  var estiloProm = null, estiloPuesto = false;
+  function cssEnRaiz(css) {
+    if (!css || estiloPuesto) return; estiloPuesto = true;
+    var fuentes = (css.match(/@font-face\s*\{[^}]*\}/g) || []).join('\n'), resto = css.replace(/@font-face\s*\{[^}]*\}/g, '');
+    if (fuentes && !document.getElementById('rsvp-fuentes-evento')) { var f = document.createElement('style'); f.id = 'rsvp-fuentes-evento'; f.textContent = fuentes; document.head.appendChild(f); }
+    var st = document.createElement('style'); st.id = 'rsvp-css-evento'; st.textContent = resto; RAIZ.appendChild(st);
+  }
+  function cssDePlantilla(doc) {
+    var t = doc.getElementById('rsvp-estilo'); if (!t) return '';
+    var c = t.content || t; return Array.prototype.map.call(c.querySelectorAll('style'), function (x) { return x.textContent; }).join('\n') || t.textContent || '';
+  }
+  (function estiloInicial() { cssEnRaiz(window.RSVP_CSS ? String(window.RSVP_CSS) : cssDePlantilla(document)); })();
+  function cargarEstilo() {
+    if (estiloProm) return estiloProm;
+    if (estiloPuesto || !window.RSVP_CSS_URL) return (estiloProm = Promise.resolve());
+    estiloProm = fetch(new URL(window.RSVP_CSS_URL, location.href).href, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (txt) {
+        if (/<template[^>]+rsvp-estilo/i.test(txt)) txt = cssDePlantilla(new DOMParser().parseFromString(txt, 'text/html'));
+        else if (/<html|<body/i.test(txt)) txt = '';
+        cssEnRaiz(txt); return document.fonts && document.fonts.ready;
+      }).catch(function () {});
+    return estiloProm;
+  }
   function esperarRecursos() {
-    var ps = [fuentesListas()], fo = (cfg.tarjeta.fondos || {}).formulario || {};
+    var ps = [fuentesListas(), cargarEstilo()], fo = (cfg.tarjeta.fondos || {}).formulario || {};
     if (fo.tipo === 'imagen') ps.push(resolverFondo('formulario').then(function (u) { return new Promise(function (ok) { var im = new Image(); im.onload = im.onerror = ok; im.src = u; }); }));
     if (cfg.form.logo && cfg.form.logo.mostrar) ps.push(imgLista(el.logoRsvp));
     if (window.RSVP_PAGINA_LISTA) ps.push(window.RSVP_PAGINA_LISTA);
@@ -471,7 +571,11 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     el.tarjeta.style.background = 'transparent';                                           /* la tarjeta dibuja su propio fondo en el lienzo */
     el.tarjeta.style.boxShadow = ft.tipo === 'transparente' ? 'none' : '';
     RAIZ.querySelector('.rsvp-raiz').style.setProperty('--campo', rgba(cfg.tarjeta.colores.campo || '#F9F5F2', cfg.tarjeta.campo_alfa));
-    RAIZ.querySelector('.rsvp-raiz').style.setProperty('--fz', escala(cfg.form.escala_fuente));   /* tamaño de todas las letras del formulario (50–200 %) */
+    RAIZ.querySelector('.rsvp-raiz').style.setProperty('--fz', escala(cfg.form.escala_fuente));
+    /* v1.3.8 · margen hasta el borde (20–200 %): --mh lados, --mv arriba y abajo. El CSS propio de un evento también puede usarlos. */
+    var mg = function (v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? Math.max(.2, Math.min(2, n / 100)) : 1; };
+    RAIZ.querySelector('.rsvp-raiz').style.setProperty('--mh', mg(cfg.form.margen_h));
+    RAIZ.querySelector('.rsvp-raiz').style.setProperty('--mv', mg(cfg.form.margen_v));   /* tamaño de todas las letras del formulario (50–200 %) */
     var L = cfg.form.logo || {};
     el.logoRsvp.hidden = !L.mostrar;
     if (L.mostrar) {
@@ -499,6 +603,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     if (/^#[0-9a-f]{6}$/i.test(C0.suave || '')) raiz.style.setProperty('--suave', C0.suave);
     raiz.style.setProperty('--boton', ac); raiz.style.setProperty('--boton-osc', oscurecer(ac, .14)); raiz.style.setProperty('--ok', oscurecer(ac, .3));   /* avisos «ok»: el acento del evento, más oscuro para que se lea */
     el.detMensaje.hidden = !cfg.form.permitir_mensaje;
+    pintarMensajeCfg();
     aplicarGiro();
     aplicarFondos(); aplicarFondoPagina();
     lang = elegirIdioma(); HOST.setAttribute('lang', lang); aplicarTextos();
@@ -513,6 +618,15 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     esperarRecursos().then(revelarForm);
   }
 
+  /* v1.3.7 · Mensaje a los anfitriones: plegado (como siempre) o fijo y abierto; «(opcional)» visible u oculto */
+  function pintarMensajeCfg() {
+    var fijo = cfg.form.mensaje_plegado === false;
+    el.detMensaje.classList.toggle('fijo', fijo);
+    if (fijo) el.detMensaje.open = true;
+    var o = el.detMensaje.querySelector('.opc'); if (o) o.hidden = cfg.form.mensaje_opcional === false;
+  }
+  el.detMensaje.querySelector('summary').addEventListener('click', function (e) { if (el.detMensaje.classList.contains('fijo')) e.preventDefault(); });
+
   /* ================================================================ preguntas configurables */
   function renderPreguntas() {
     el.extras.innerHTML = '';
@@ -520,11 +634,14 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
       if (!pq || !pq.id) return;
       var id = 'pq-' + i, d = document.createElement('div'), tipo = pq.tipo || 'texto', ops = Array.isArray(pq.opciones) ? pq.opciones : [];
       d.className = 'campo'; d.dataset.pregunta = pq.id; d.dataset.tipo = tipo; if (pq.solo_si_asiste) d.dataset.siAsiste = '1';
-      var lab = (pq.obligatoria ? '*' : '') + (pq.etiqueta || pq.id);
+      /* v1.3.7 · traducciones de la pregunta: pq.i18n = { fr: { etiqueta, opciones: [...], ayuda } }. El VALOR guardado es siempre la opción del
+         idioma principal (así el panel, el Excel y los filtros no cambian); solo cambia el texto que se ve. */
+      var tr = (pq.i18n && pq.i18n[lang]) || {}, opsTxt = Array.isArray(tr.opciones) && tr.opciones.length === ops.length ? tr.opciones : ops;
+      var lab = (pq.obligatoria ? '*' : '') + (tr.etiqueta || pq.etiqueta || pq.id);
       if (tipo === 'multiple') {
         var g = document.createElement('div'); g.className = 'lbl'; g.textContent = lab; g.id = id + '-l';
         var box = document.createElement('div'); box.className = 'opciones grupo'; box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', id + '-l');
-        ops.forEach(function (o) { var l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.value = o; l.appendChild(c); l.appendChild(document.createTextNode(o)); box.appendChild(l); });
+        ops.forEach(function (o, k) { var l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.value = o; l.appendChild(c); l.appendChild(document.createTextNode(opsTxt[k] || o)); box.appendChild(l); });
         d.appendChild(g); d.appendChild(box);
       } else {
         var l2 = document.createElement('label'); l2.htmlFor = id; l2.textContent = lab; d.appendChild(l2);
@@ -532,14 +649,14 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
         if (tipo === 'parrafo') { inp = document.createElement('textarea'); inp.className = 'corto'; inp.maxLength = 500; }
         else if (tipo === 'opcion' || tipo === 'sino') {
           inp = document.createElement('select');
-          var lista = tipo === 'sino' ? [['si', T('siCorto')], ['no', T('noCorto')]] : ops.map(function (o) { return [o, o]; });
+          var lista = tipo === 'sino' ? [['si', T('siCorto')], ['no', T('noCorto')]] : ops.map(function (o, k) { return [o, opsTxt[k] || o]; });
           var o0 = document.createElement('option'); o0.value = ''; o0.textContent = T('selOpcion'); inp.appendChild(o0);
           lista.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; inp.appendChild(op); });
         } else { inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 300; }
         inp.id = id; d.appendChild(inp);
         inp.addEventListener('input', function () { inp.classList.remove('invalido'); });
       }
-      if (pq.ayuda) { var a = document.createElement('p'); a.className = 'ayuda'; a.textContent = pq.ayuda; d.appendChild(a); }
+      if (tr.ayuda || pq.ayuda) { var a = document.createElement('p'); a.className = 'ayuda'; a.textContent = tr.ayuda || pq.ayuda; d.appendChild(a); }
       el.extras.appendChild(d);
     });
     if (!estado.abierto) el.extras.querySelectorAll('input,select,textarea').forEach(function (x) { x.disabled = true; });
@@ -573,17 +690,30 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
          asistirán?» (y al revés). Lo que se envía es el mismo texto de siempre («Nombre, Nombre») en el textarea oculto: el SQL, el panel,
          la recepción y el Excel no cambian. */
   var acomp = [], acompBase = 0;
+  /* v1.3.7 · «¿Quiénes asistirán?» (formulario.integrantes): en la lista ✓ también aparece el TITULAR, que se puede desmarcar
+     (p. ej. en «Roberto, Dinorah y Mikaela» van solo Dinorah y Mikaela). Se guarda igual que siempre: «acompanantes» = los que van
+     además del titular. Si el titular NO va, «acompanantes» lleva a todos los que van (tantos nombres como pases confirmados):
+     así el Gestor de Mesas y recepción nombran bien cada asiento (mesas.js › personas). */
+  var titular = { nombre: '', va: true };
+  var GENERICOS = /^(su |sus |tu |mi |his |her |their |sa |son |ses )?(familia|family|famille|pareja|partner|conjoint|conjointe|esposa|esposo|wife|husband|epouse|epoux|hijos|hijas|children|enfants|acompanante|acompanantes|invitado|invitada|guest|plus one|\+1|sra?\.?|mrs?\.?|mme\.?|m\.)$/i;
+  function partesNombre(nom) {
+    return String(nom || '').split(/\s*(?:,|&|\s+y\s+|\s+e\s+|\s+et\s+|\s+and\s+)\s*/i).map(function (x) { return x.trim(); })
+      .filter(function (x) { return x && !GENERICOS.test(normTxt(x)); });
+  }
   function iniciarAcomp(texto) { var b = nombres(texto); acompBase = b.length; acomp = b.map(function (x) { return { nombre: x, va: true }; }); }
   function modoLista() { return acompBase > 0 && !el.campoPases.hidden; }
-  function acompElegidos() { var n = pasesElegidos() - 1; return modoLista() ? acomp.filter(function (a) { return a.va; }) : acomp.slice(0, Math.max(0, n)); }
+  function integ() { return !!cfg.form.integrantes && modoLista(); }
+  function sinTitular() { return integ() && !titular.va; }
+  function acompElegidos() { var n = pasesElegidos() - (sinTitular() ? 0 : 1); return modoLista() ? acomp.filter(function (a) { return a.va; }) : acomp.slice(0, Math.max(0, n)); }
   function syncAcomp() {
     var ok = acompElegidos().map(function (a) { return a.nombre.trim(); }).filter(Boolean);
     el.acompanantes.value = ok.join(', ');
-    var n = pasesElegidos() - 1;
+    var n = pasesElegidos() - (sinTitular() ? 0 : 1);
+    if (integ()) { var tot = (titular.va ? 1 : 0) + ok.length; el.ayudaAcomp.textContent = T('integMarca') + ' \u00b7 ' + T('nPersonas', { n: tot }) + ' / ' + T('pasesRes', { n: estado.pases }); return; }
     el.ayudaAcomp.textContent = (modoLista() ? T('acompMarca') : n === 1 ? T('acomp1') : T('acompN', { n: n })) + (n > 0 ? ' \u00b7 ' + T('deN', { k: Math.min(ok.length, n), n: n }) : '');
   }
   function pintarAcomp() {
-    var n = Math.max(0, pasesElegidos() - 1), lista = modoLista(), filas = lista ? Math.max(acompBase, estado.pases - 1) : n;
+    var n = Math.max(0, pasesElegidos() - (sinTitular() ? 0 : 1)), lista = modoLista(), filas = lista ? Math.max(acompBase, estado.pases - 1) : n;
     while (acomp.length < filas) acomp.push({ nombre: '', va: false });
     if (lista) {                                                             // las casillas marcadas siguen a «¿Cuántos asistirán?»
       var marc = acomp.slice(0, filas).filter(function (a) { return a.va; });
@@ -594,7 +724,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
       acomp.slice(filas).forEach(function (a) { a.va = false; });
     }
     var dis = !estado.abierto ? ' disabled' : '';
-    el.acompLista.innerHTML = acomp.slice(0, filas).map(function (a, i) {
+    var filaTit = integ() ? '<div class="acomp-fila titular' + (titular.va ? '' : ' fuera') + '"><input type="checkbox" data-tit="1"' + (titular.va ? ' checked' : '') + dis + ' aria-label="' + escH(titular.nombre) + '">' +
+      '<input type="text" value="' + escH(titular.nombre) + '" readonly tabindex="-1" aria-label="' + escH(titular.nombre) + '"></div>' : '';
+    el.acompLista.innerHTML = filaTit + acomp.slice(0, filas).map(function (a, i) {
       var ph = escH(filas === 1 ? T('acompPh1') : T('acompPhK', { k: i + 1 }));
       return '<div class="acomp-fila' + (lista && !a.va ? ' fuera' : '') + '">' + (lista ? '<input type="checkbox" data-ac="' + i + '"' + (a.va ? ' checked' : '') + dis + ' aria-label="' + ph + '">' : '') +
         '<input type="text" data-an="' + i + '" maxlength="80" autocomplete="off" placeholder="' + ph + '" value="' + escH(a.nombre) + '"' + dis + '></div>';
@@ -608,12 +740,19 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     syncAcomp();
   });
   el.acompLista.addEventListener('change', function (e) {
+    if (e.target.dataset.tit) {                                             // v1.3.7: el titular también se marca o desmarca
+      titular.va = e.target.checked;
+      if (!titular.va && !acomp.some(function (a) { return a.va; })) { titular.va = true; e.target.checked = true; mensajeEstado(T('minUno'), 'error'); return; }
+      return ajustarPasesAcomp();
+    }
     var i = e.target.dataset.ac; if (i == null) return;
-    acomp[+i].va = e.target.checked; ajustarPasesAcomp();
+    acomp[+i].va = e.target.checked;
+    if (sinTitular() && !acomp.some(function (a) { return a.va; })) titular.va = true;   // nunca «nadie»: vuelve el titular
+    ajustarPasesAcomp();
   });
   /* marcar/desmarcar → «¿Cuántos asistirán?» = yo + marcados (dentro de los pases asignados) */
   function ajustarPasesAcomp() {
-    var m = acomp.filter(function (a) { return a.va; }).length, v = Math.max(1, Math.min(estado.pases, 1 + m));
+    var m = acomp.filter(function (a) { return a.va; }).length, v = Math.max(1, Math.min(estado.pases, (sinTitular() ? 0 : 1) + m));
     var foco = RAIZ.activeElement && RAIZ.activeElement.dataset ? RAIZ.activeElement.dataset.an : null;
     el.pases.value = String(v); actualizarCondicionales();
     if (foco != null) { var f = el.acompLista.querySelector('[data-an="' + foco + '"]'); if (f) { f.focus(); var L = f.value.length; try { f.setSelectionRange(L, L); } catch (x) {} } }
@@ -636,6 +775,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     el.campoPases.hidden = !(si && cfg.form.preguntar_pases && estado.pases > 1);
     var n = pasesElegidos() - 1;
     el.campoAcomp.hidden = !(si && cfg.form.pedir_acompanantes && (n > 0 || modoLista()));   // con lista ✓ se ve aunque desmarquen a todos
+    /* v1.3.7: con «¿Quiénes asistirán?» la lista ✓ decide cuántos van: «¿Cuántos asistirán?» queda oculto (sigue sincronizado) */
+    el.campoPases.classList.toggle('oculto', integ() && !el.campoAcomp.hidden);
+    var lblA = el.campoAcomp.querySelector('.lbl'); if (lblA) lblA.textContent = T(integ() ? 'quienesLbl' : 'acompLbl');
     if (!el.campoAcomp.hidden) pintarAcomp();
     el.extras.querySelectorAll('[data-pregunta]').forEach(function (d) { d.hidden = d.dataset.siAsiste === '1' && !si; });
   }
@@ -685,7 +827,15 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     el.nombre.value = g.nombre; el.nombre.classList.remove('invalido');
     el.asistencia.value = g.asistenciaCodigo || '';
     llenarPases(estado.pases, g.pasesConfirmados || estado.pases);
-    el.mensaje.value = g.mensaje || ''; actualizarContador(); el.detMensaje.open = !!g.mensaje;
+    el.mensaje.value = g.mensaje || ''; actualizarContador(); el.detMensaje.open = !!g.mensaje || cfg.form.mensaje_plegado === false;
+    /* v1.3.7 · integrantes: el titular es el primer nombre de la invitación; si nunca respondió y no hay acompañantes cargados, se deducen
+       del nombre («Gabriela Huarachi y Luis Descalzo» → Luis Descalzo). Si en su respuesta van tantos acompañantes como pases, el titular no va. */
+    var partes = partesNombre(g.nombre);
+    titular.nombre = partes[0] || g.nombre; titular.va = true;
+    if (cfg.form.integrantes) {
+      if (!g.acompanantes && !g.primera && partes.length > 1) g = Object.assign({}, g, { acompanantes: partes.slice(1, Math.max(2, estado.pases)).join(', ') });
+      if (g.asistenciaCodigo === 'si' && g.pasesConfirmados && nombres(g.acompanantes).length >= g.pasesConfirmados) titular.va = false;
+    }
     cargarRespuestas(g);
     el.respNovios.hidden = !g.respuestaNovios; el.respNoviosTxt.textContent = g.respuestaNovios || '';
     el.btnEnviar.textContent = g.primera ? T('actualizar') : T('enviar');
@@ -698,7 +848,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     estado.pases = Math.max(1, Math.min(cfg.pasesMax, parseInt(PASE_URL, 10) || 1));
     if (limpiarNombre) el.nombre.value = '';
     el.asistencia.value = ''; llenarPases(estado.pases, estado.pases);
-    el.mensaje.value = ''; actualizarContador(); el.detMensaje.open = false;
+    el.mensaje.value = ''; actualizarContador(); el.detMensaje.open = cfg.form.mensaje_plegado === false;
     cargarRespuestas({});
     el.respNovios.hidden = true; el.meta.hidden = true; el.btnEnviar.textContent = T('enviar');
     el.candidatos.hidden = true; el.candidatos.innerHTML = '';
@@ -739,6 +889,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
     RAIZ.querySelectorAll('.invalido').forEach(function (n) { n.classList.remove('invalido'); });
     if (el.nombre.value.trim().length < 3) m(el.nombre);
     if (!el.asistencia.value) m(el.asistencia);
+    if (!el.campoAcomp.hidden && integ() && !titular.va && !acomp.some(function (a) { return a.va; })) m(el.acompLista);
     if (!el.campoAcomp.hidden) {                                             // cada acompañante que va, con nombre
       acompElegidos().forEach(function (a) { if (!a.nombre.trim()) { var i = acomp.indexOf(a), f = el.acompLista.querySelector('[data-an="' + i + '"]'); if (f) m(f); } });
     }
@@ -806,7 +957,15 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
 
   /* ================================================================ tarjeta (canvas 1200×1680 = 5×7 in) */
   function situacion() { var a = estado.g && estado.g.asistenciaCodigo; return a === 'si' || a === 'no' ? a : 'pendiente'; }
-  function urlQR() { return conTo(cfg.urlRsvp || '', estado.codigo); }
+  /* v1.3.7 · Links en el idioma del invitado (QR y calendario): si no es el idioma principal, el link propio de ese idioma
+     (tarjeta.enlaces[lang], el mismo de Configuración › General) o, si no hay, el principal con ?lang=. Idioma principal: como siempre. */
+  function enlaceIdioma(base, tipo) {
+    var prin = (cfg.idiomas || [])[0] || 'es'; if (!base || lang === prin) return base;
+    var propio = (((cfg.tarjeta || {}).enlaces || {})[lang] || {})[tipo];
+    if (propio) return propio;
+    try { var u = new URL(base, location.href); u.searchParams.set('lang', lang); return u.toString(); } catch (e) { return base; }
+  }
+  function urlQR() { return conTo(enlaceIdioma(cfg.urlRsvp || '', 'rsvp'), estado.codigo); }
   function envolver(ctx, texto, cx, y, maxW, lh, maxLineas) {
     var palabras = String(texto).split(/\s+/), linea = '', n = 0;
     for (var i = 0; i < palabras.length; i++) {
@@ -1077,16 +1236,18 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
 
   function utc(iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
   function escIcs(t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
-  function evento() { var E = cfg.tarjeta.evento, fin = E.fin || new Date(new Date(E.inicio).getTime() + 6 * 3600e3).toISOString();
-    return { titulo: E.titulo || T('bodaDe', { t: cfg.tarjeta.titulo || cfg.nombre }), inicio: E.inicio, fin: fin, lugar: E.lugar || cfg.tarjeta.lugar || '', detalle: E.detalle || '' }; }
+  /* v1.3.7 · El evento del calendario puede llevar textos por idioma: tarjeta.evento.idiomas = { fr: { titulo, lugar, detalle } }
+     (lo vacío usa el texto principal). */
+  function evento() { var E = cfg.tarjeta.evento, X = (E.idiomas && E.idiomas[lang]) || {}, fin = E.fin || new Date(new Date(E.inicio).getTime() + 6 * 3600e3).toISOString();
+    return { titulo: X.titulo || E.titulo || T('bodaDe', { t: cfg.tarjeta.titulo || cfg.nombre }), inicio: E.inicio, fin: fin, lugar: X.lugar || E.lugar || cfg.tarjeta.lugar || '', detalle: X.detalle || E.detalle || '' }; }
   function detalleEvento() {
-    var g = estado.g || {}, s = situacion(), url = conTo(cfg.urlInvitacion || cfg.urlRsvp, estado.codigo), d = [evento().detalle];
+    var g = estado.g || {}, s = situacion(), url = conTo(cfg.urlInvitacion ? enlaceIdioma(cfg.urlInvitacion, 'invitacion') : enlaceIdioma(cfg.urlRsvp, 'rsvp'), estado.codigo), d = [evento().detalle];
     if (s === 'si') { d.push(T('pasesConf', { n: g.pasesConfirmados || g.pases }) + (g.mesa ? ' \u00b7 ' + T('mesa') + ' ' + g.mesa : '')); d.push(T('tuInv') + url); }
     else d.push(T('confirmaCal') + (estado.fechaLimite ? T('antesDel', { f: fechaCorta(estado.fechaLimite) }) : '') + ': ' + urlQR());
     return d.filter(Boolean).join('\n');
   }
   el.btnCal.addEventListener('click', function () { el.menuCal.hidden = !el.menuCal.hidden; el.btnCal.setAttribute('aria-expanded', String(!el.menuCal.hidden)); });
-  el.calIcs.addEventListener('click', function () {
+  function calIcs() {
     var E = evento(), uid = (estado.codigo || 'general') + '-' + utc(E.inicio) + '@parteydetalles.com';
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//parteydetalles//boda//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
       'UID:' + uid, 'DTSTAMP:' + utc(new Date().toISOString()), 'DTSTART:' + utc(E.inicio), 'DTEND:' + utc(E.fin),
@@ -1096,12 +1257,18 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--boton-osc);ou
       'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     descargar(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'boda.ics');
     el.menuCal.hidden = true;
-  });
-  el.calGoogle.addEventListener('click', function () {
+  }
+  function calGoogle() {
     var E = evento(), p = new URLSearchParams({ action: 'TEMPLATE', text: E.titulo, dates: utc(E.inicio) + '/' + utc(E.fin), details: detalleEvento(), location: E.lugar });
     window.open('https://calendar.google.com/calendar/render?' + p.toString(), '_blank', 'noopener');
     el.menuCal.hidden = true;
-  });
+  }
+  el.calIcs.addEventListener('click', calIcs);
+  el.calGoogle.addEventListener('click', calGoogle);
+  /* v1.3.7 · El mismo «Agregar al calendario» de la tarjeta QR, para la página que aloja el RSVP (p. ej. «Agendar recordatorio» de Canva):
+     mismo título, horario, lugar y detalle (en el idioma del invitado, con su link y sus pases). disponible() = hay fecha configurada. */
+  window.RSVP_CALENDARIO = { evento: evento, detalle: detalleEvento, ics: calIcs, google: calGoogle,
+    disponible: function () { return !!(cfg.tarjeta && cfg.tarjeta.evento && cfg.tarjeta.evento.inicio); }, textos: function () { return { titulo: T('cal'), ics: T('calIcs') }; } };
 
   /* Alto mínimo del formulario = alto de la tarjeta (5×7): al girar ambas caras se ven del mismo tamaño.
      Si hay muchas preguntas, el formulario crece normalmente. */

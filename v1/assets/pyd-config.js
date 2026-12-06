@@ -15,7 +15,7 @@ window.PYD = Object.assign({
   INSTAGRAM: 'https://www.instagram.com/parteydetalles/',
   TIKTOK: 'https://www.tiktok.com/@parteydetalles',
   WHATSAPP: '51907954996',                            // sin "+" ni espacios
-  VERSION: 'v1.3.6',                                  // se muestra en el pie del panel y en los respaldos de Excel
+  VERSION: 'v1.3.8',                                  // se muestra en el pie del panel y en los respaldos de Excel
   /* Librerías OPCIONALES que se cargan a pedido desde una CDN (si no cargan, el motor sigue con lo propio):
        intlTelInput: selector de país con bandera en el campo WhatsApp de la ficha del invitado (panel) */
   CDN: { intlTelInput: 'https://cdn.jsdelivr.net/npm/intl-tel-input@25.10.10/build/js/intlTelInputWithUtils.min.js',
@@ -158,9 +158,9 @@ window.PYD = Object.assign({
     if (!document.getElementById('pyd-credito-css')) {
       var st = document.createElement('style'); st.id = 'pyd-credito-css'; st.textContent = CSS; document.head.appendChild(st);
     }
-    var en = opc.lang === 'en';
-    var red = [['web', P.WEB, en ? 'Website' : 'Sitio web'], ['ig', P.INSTAGRAM, 'Instagram'], ['tt', P.TIKTOK, 'TikTok'], ['wa', 'https://wa.me/' + P.WHATSAPP, 'WhatsApp']];
-    var linea = '<span class="pc-linea"><span class="pc-txt">' + (en ? 'Made with love' : 'Hecho con amor') + ' ' + COR + ' ' + (en ? 'by' : 'por') + ' <b>Parte y Detalles</b></span>' +
+    var en = opc.lang === 'en', fr = opc.lang === 'fr';   /* v1.3.7: francés */
+    var red = [['web', P.WEB, en ? 'Website' : fr ? 'Site web' : 'Sitio web'], ['ig', P.INSTAGRAM, 'Instagram'], ['tt', P.TIKTOK, 'TikTok'], ['wa', 'https://wa.me/' + P.WHATSAPP, 'WhatsApp']];
+    var linea = '<span class="pc-linea"><span class="pc-txt">' + (en ? 'Made with love' : fr ? 'Fait avec amour' : 'Hecho con amor') + ' ' + COR + ' ' + (en ? 'by' : fr ? 'par' : 'por') + ' <b>Parte y Detalles</b></span>' +
       '<span class="pc-redes">' + red.map(function (r) {
         return '<a href="' + r[1] + '" target="_blank" rel="noopener" aria-label="' + r[2] + '" title="' + r[2] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[r[0]] + '</svg></a>';
       }).join('') + '</span></span>';
@@ -198,7 +198,7 @@ window.PYD = Object.assign({
      va directo a staff.html sin descargar videos, música ni imágenes. Saltar con ?invitado=1 */
   try {
     var q = new URLSearchParams(location.search);
-    if (q.get('invitado') !== '1' && P.slug && !/staff\.html$|panel\.html$/.test(location.pathname)) {
+    if (q.get('invitado') !== '1' && P.slug && !/staff\.html$|panel\.html$|simulador\.html$|envivo\.html$/.test(location.pathname)) {
       var s = JSON.parse(localStorage.getItem('pyd.staff') || 'null');
       if (s && s.proyectos && s.proyectos.indexOf(P.slug) >= 0 && P.haySesion()) {
         var to = (q.get('to') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
