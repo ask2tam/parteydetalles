@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<title>RSVP</title>
+<!-- Icono del RSVP (sobre con confirmación y lacre de corazón, colores de la marca). Vive en el motor: igual para todos los eventos. -->
+<link rel="icon" href="../v1/assets/rsvp_favicon.ico" sizes="any">
+<link rel="icon" href="../v1/assets/rsvp_icono.png" type="image/png">
+<link rel="apple-touch-icon" href="../v1/assets/rsvp_icono_180.png">
+<!-- Página directa del RSVP (destino del QR). PLANTILLA ÚNICA: se copia igual en la carpeta de cada evento.
+     El evento se toma del nombre de la carpeta (/evento/rsvp.html o /evento/rsvp). Para forzarlo: ?p=slug o descomenta la línea de abajo.
+     El motor (../v1/…) se carga con 4 etiquetas script fijas: si renombras la carpeta del motor, cambia esas 4 rutas.
+     Fondos (Panel › Configuración › Tarjeta): de la biblioteca de fondos del motor o propios del evento:
+     assets/rsvp_fondo_background, rsvp_fondo_formulario y rsvp_fondo_tarjeta en .jpg (recomendado) o .png. -->
+<!-- <script>window.BODA_PROYECTO = 'miliyneville';</script> -->
+<script>window.RSVP_PAGINA = true;   /* el motor dibuja el fondo de la página (opacidad, zoom, posición, imágenes predeterminadas) */</script>
+<script src="../v1/assets/pyd-config.js"></script>   <!-- incluye la redirección del rol staff -->
+<!-- Abierta DENTRO de la invitación (ventana del RSVP: mismo sitio y mismo evento): reutiliza la conexión de la página que la abrió.
+     Así la vista del invitado se cuenta una sola vez y sus datos ya están leídos. Sola (destino del QR) no hace nada. -->
+<script>try { if (window.parent !== window && parent.BODA && parent.PYD && window.PYD && parent.PYD.slug === PYD.slug) window.BODA = parent.BODA; } catch (e) {}</script>
+<script src="../v1/assets/boda-api.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+  :root { --papel: #FBF8F3; --tinta: #2B2622; --acento: #B08D57; --suave: #8A7F75; --fondo: #FFFFFF; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100dvh; background: var(--fondo); color: var(--tinta); font-family: Georgia, "Times New Roman", serif;
+         display: flex; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 0 max(8px, env(safe-area-inset-bottom)); }
+  .pagina { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; }
+  /* Sin título ni fecha arriba: la tarjeta y el formulario ya llevan los nombres. Solo queda el selector de idioma (si el evento es bilingüe). */
+  .cab { width: 100%; display: flex; justify-content: flex-end; padding: 0 16px 10px; }
+  .cab[hidden] { display: none; }
+  .idiomas { display: flex; border: 1px solid color-mix(in srgb, var(--acento) 50%, transparent); border-radius: 999px; overflow: hidden; }
+  .idiomas button { border: 0; background: transparent; color: var(--acento); font: 600 11px/1 system-ui, sans-serif; letter-spacing: .08em; padding: 7px 10px; cursor: pointer; }
+  .idiomas button[aria-pressed="true"] { background: var(--acento); color: #fff; }
+  #rsvp { width: 100%; --rsvp-relleno: 0 16px 8px; }
+  .ver { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; padding: 12px 22px; border-radius: 999px;
+         border: 1.5px solid var(--acento); color: var(--acento); background: #fff; text-decoration: none;
+         font: 600 13px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .ver:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .ver svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pagina { padding-bottom: 64px; }   /* espacio para el crédito flotante */
+  /* Pantalla de carga: tapa la página hasta que el evento tiene su configuración (colores, fondo, logo, idioma y preguntas). Se funde y desaparece. */
+  #carga { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--fondo, #F1ECE4); transition: opacity .5s ease; }
+  #carga.fuera { opacity: 0; pointer-events: none; }
+  #carga i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--acento) 28%, transparent); border-top-color: var(--acento); animation: carga-gira .9s linear infinite; }
+  @keyframes carga-gira { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="carga" role="status" aria-label="Cargando"><i></i></div>
+<main class="pagina">
+  <header class="cab" id="cab" hidden>
+    <div class="idiomas" id="idiomas" role="group" aria-label="Idioma / Language">
+      <!-- v1.3.8: los botones se arman con los idiomas del evento (es, en, fr…) -->
+    </div>
+  </header>
+
+  <div id="rsvp"></div>
+  <!-- ESTILO DEL RSVP DE ESTE EVENTO (v1.3.8) — único lugar donde se edita. <template> no afecta a esta página: rsvp.js lo copia DENTRO de su
+       Shadow DOM (los @font-face, al documento). La invitación (index.html) lo lee de aquí mismo con window.RSVP_CSS_URL = 'rsvp.html'.
+       Marco de Canva ampliable en 4 piezas (generar_portada_melisayregis.py: 372 px de ancho · arriba 120 · abajo 110 · adornos 79),
+       tipografías y colores de la invitación. --mh / --mv = Panel › Configuración › Formulario › «Margen hasta el borde». -->
+  <template id="rsvp-estilo"><style>
+@font-face{font-family:"YACkoGIT9qo_0";font-weight:400;font-style:normal;font-display:swap;src:url(assets/b95aa1fdcb09e09615227815961b914b.woff2) format("woff2")}
+@font-face{font-family:"YACkoGIT9qo_0";font-weight:700;font-style:normal;font-display:swap;src:url(assets/bac2f69bd0acaf2caed1aded4a3ae8b8.woff2) format("woff2")}
+@font-face{font-family:"YAHaFN2b6n0_0";font-weight:400;font-style:normal;font-display:swap;src:url(assets/498ae6088d1f47f35d850224465ca4bc.woff2) format("woff2")}
+
+.rsvp-raiz{--campo:rgba(112,120,98,.34);--boton:#34493A;--boton-osc:#26372b;--texto:#34493A;--suave:#707861;--ok:#34493A;--error:#9b3b2c;padding:0!important;
+  font-family:"YACkoGIT9qo_0","Cormorant Garamond",Georgia,serif!important;color:#34493A}
+.caja{width:min(365.53px,100%)!important;max-width:none!important;margin:0 auto!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;
+  padding:calc(74px*var(--mv,1)) calc(50px*var(--mh,1)) calc(64px*var(--mv,1)) calc(58px*var(--mh,1))!important;justify-content:flex-start!important}
+.titulo-form{margin:0 calc(-30px*var(--mh,1)) 18px calc(-38px*var(--mh,1));font:400 30.5px/40.6px "YAHaFN2b6n0_0",cursive!important;color:#34493A;text-wrap:balance}
+/* el marco en 4 piezas: arriba · tramo que se repite · adornos laterales (al centro) · abajo */
+.rsvp-raiz .fondo-caja{display:block!important;opacity:1!important;z-index:-1!important;border-radius:0!important;overflow:visible!important;container-type:inline-size;
+  background:url(assets/rsvp_marco_sup.webp) 0 0/100% auto no-repeat,url(assets/rsvp_marco_inf.webp) 0 100%/100% auto no-repeat!important}
+.fondo-caja .fc-c{inset:auto 0!important;top:calc(100cqw*120/372 - 1px)!important;bottom:calc(100cqw*110/372 - 1px)!important;opacity:1!important;
+  display:grid!important;grid-template-rows:1fr calc(100cqw*79/372) 1fr;background:url(assets/rsvp_marco_orn.webp) 0 50%/100% auto no-repeat!important}
+.fondo-caja .fc-c::before,.fondo-caja .fc-c::after{content:"";background:url(assets/rsvp_marco_med.webp) 0 0/100% auto repeat-y}
+.fondo-caja .fc-c::after{grid-row:3;background-position:0 100%}
+.fondo-caja .fc-i,.fondo-caja .fc-f{display:none!important}
+/* tipografías y medidas de la maqueta: etiquetas 18 px en negrita oliva · campos 39.6 px redondeados · botón verde 186 × 30 */
+label,.lbl,details.mensaje>summary{font:700 calc(18px*var(--fz,1))/1.36 "YACkoGIT9qo_0",Georgia,serif!important;color:#707861!important;margin-bottom:8px}
+.campo,details.mensaje{margin-bottom:18px}
+input[type=text],select,textarea{border-radius:12.5px;font:500 calc(16.5px*var(--fz,1))/1.3 "YACkoGIT9qo_0",Georgia,serif!important;color:#34493A;height:calc(39.6px*var(--fz,1))}
+textarea{height:calc(88px*var(--fz,1))}
+input:focus,select:focus,textarea:focus{border-color:#34493A;box-shadow:0 0 0 3px rgba(52,73,58,.15)}
+.opciones label{font:600 calc(15.5px*var(--fz,1))/1.2 "YACkoGIT9qo_0",Georgia,serif!important;color:#34493A!important;margin:0!important}
+.opciones label:has(input:checked){background:rgba(52,73,58,.16);border-color:#34493A}
+.acomp-fila input[type=checkbox],.opciones input{accent-color:#34493A}
+.ayuda,.meta,.contador,.estado,.plazo,.aviso-cierre,.enlace,.candidatos button{font-family:"YACkoGIT9qo_0",Georgia,serif!important}
+.ayuda{font-size:calc(14px*var(--fz,1));color:#707861}.estado{font-size:calc(15px*var(--fz,1))}.enlace{font-size:calc(14.5px*var(--fz,1));font-weight:700;color:#34493A}
+.btn-enviar{width:186px;height:30px;margin-top:4px;background:#34493A;font:400 calc(17px*var(--fz,1))/1 "YACkoGIT9qo_0",Georgia,serif!important;letter-spacing:.06em}
+.btn-enviar:hover{background:#26372b}
+.resp-novios{background:rgba(255,255,255,.55);border-color:rgba(112,120,98,.35)}.resp-novios .t{color:#34493A;font-family:"YACkoGIT9qo_0",Georgia,serif}
+.resp-novios .c{font:500 calc(15.5px*var(--fz,1))/1.5 "YACkoGIT9qo_0",Georgia,serif}
+  </style></template>
+
+  <a class="ver" id="ver" href="#" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H5.2L4 17.2z"/><path d="M8 8h8M8 12h5"/></svg>
+    <span id="ver-txt">Ver invitación completa</span>
+  </a>
+  <div data-credito style="width:100%"></div>
+</main>
+<script>
+  (function () {
+    var TX = { es: ['Confirmación de asistencia', 'Ver invitación completa', 'Confirma tu asistencia'],
+               en: ['RSVP', 'View full invitation', 'RSVP'],
+               fr: ['Confirmation de présence', 'Voir l’invitation complète', 'Confirmez votre présence'] };   /* v1.3.8: francés */
+    var urlInv = '', enlaces = {}, nombre = '', $ = function (id) { return document.getElementById(id); };
+    function enlace() {
+      var cod = new URLSearchParams(location.search).get('to'), u, l = window.RSVP_IDIOMA ? RSVP_IDIOMA.actual() : 'es';
+      try { u = new URL((enlaces[l] && enlaces[l].invitacion) || urlInv, location.href); } catch (e) { return; }   /* v1.3.8: link propio del idioma */
+      if (cod) u.searchParams.set('to', cod);
+      if (window.RSVP_IDIOMA && RSVP_IDIOMA.actual() !== 'es') u.searchParams.set('lang', RSVP_IDIOMA.actual());
+      $('ver').href = u.toString();
+    }
+    function idioma(l) {
+      var t = TX[l] || TX.es;
+      document.documentElement.lang = l; $('ver-txt').textContent = t[1];
+      document.title = t[2] + (nombre ? ' · ' + nombre : '');
+      document.querySelectorAll('#idiomas button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === l)); });
+      enlace();
+    }
+    idioma('es');
+    $('idiomas').addEventListener('click', function (e) { var b = e.target.closest('[data-l]'); if (b && window.RSVP_IDIOMA) RSVP_IDIOMA.cambiar(b.dataset.l); });
+    window.addEventListener('rsvp:idioma', function (e) { idioma(e.detail); });
+    window.addEventListener('rsvp:proyecto', function (e) {
+      var p = e.detail || {}, t = p.tarjeta || {}, c = t.colores || {}, r = document.documentElement.style;
+      ['papel', 'tinta', 'acento', 'suave'].forEach(function (k) { if (c[k]) r.setProperty('--' + k, c[k]); });
+      nombre = t.titulo || p.nombre || '';
+      urlInv = p.urlInvitacion || ''; enlaces = t.enlaces || {}; $('ver').hidden = !urlInv;
+      var idi = String(p.idioma || 'es').split(',').filter(function (x) { return TX[x]; });
+      $('idiomas').innerHTML = idi.map(function (l) { return '<button type="button" data-l="' + l + '" aria-pressed="false">' + l.toUpperCase() + '</button>'; }).join('');
+      $('cab').hidden = idi.length < 2;
+      if (window.RSVP_IDIOMA) idioma(RSVP_IDIOMA.actual());
+      enlace();
+    });
+    window.addEventListener('rsvp:invitado', enlace);
+    /* Se quita la pantalla de carga cuando el formulario y el fondo de la página están listos (evento 'rsvp:listo' de rsvp.js); tope de 7 s */
+    var quitada = false;
+    function quitarCarga() {
+      if (quitada) return; quitada = true;
+      var c = $('carga'); c.classList.add('fuera'); setTimeout(function () { c.remove(); }, 600);
+    }
+    window.addEventListener('rsvp:listo', quitarCarga);
+    setTimeout(quitarCarga, 7500);
+  })();
+</script>
+<script src="../v1/assets/qr.js" defer></script>
+<script src="../v1/assets/rsvp.js" defer></script>
+</body>
+</html>

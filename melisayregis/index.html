@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="es" data-lang-def="es" class="bloqueado">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Vista previa al compartir (español). La francesa está en fr/index.html (página mínima que redirige a ?lang=fr, como moaniyjavier/en/). -->
+<title>Melisa &amp; Régis · ¡Nos casamos!</title>
+<meta name="description" content="Te invitamos a nuestra boda · 17 de abril de 2027 · Lima, Perú.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:title" content="Melisa &amp; Régis · ¡Nos casamos!">
+<meta property="og:description" content="Te invitamos a nuestra boda · 17 de abril de 2027 · Lima, Perú.">
+<meta property="og:url" content="https://bodas.parteydetalles.com/melisayregis/">
+<meta property="og:image" content="https://bodas.parteydetalles.com/melisayregis/miniatura_es.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sobre vino con lacre dorado M&amp;R · ¡Nos casamos!">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="format-detection" content="telephone=no">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#F4ECDE">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<!-- IDIOMA: ?lang=fr|es → ese; sin parámetro → español (fr/index.html redirige aquí con ?lang=fr). Decide portada, invitación
+     (invitacion_es / invitacion_fr), RSVP, calendario y guía. Se fija antes de todo y se escribe en la URL para que rsvp.js use el mismo. -->
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search), def = document.documentElement.getAttribute('data-lang-def') || 'es';
+    var l = (q.get('lang') || '').toLowerCase().slice(0, 2);
+    window.MR_LANG = l === 'es' || l === 'fr' ? l : def;
+    document.documentElement.lang = window.MR_LANG;
+    if (l !== window.MR_LANG && history.replaceState) { q.set('lang', window.MR_LANG); history.replaceState(null, '', location.pathname + '?' + q.toString() + location.hash); }
+  })();
+  window.BODA_PROYECTO = 'melisayregis';
+  /* Antes de pyd-config.js: el crédito se muestra solo al final de la invitación y las animaciones corren aunque el sistema pida «reducir movimiento». */
+  window.PYD_SIN_CREDITO = true; window.PYD_SIEMPRE_ANIMAR = true;
+</script>
+<script src="../v1/assets/pyd-config.js"></script>   <!-- llaves de Supabase, rutas del motor y redirección del rol staff -->
+<script src="../v1/assets/boda-api.js"></script>     <!-- una sola lectura del invitado y de la configuración, compartida por la tarjeta del sobre y el RSVP -->
+<link rel="preconnect" href="https://oydjnnbdwtbyufsqrqyh.supabase.co">   <!-- cambia por tu Project URL -->
+<!-- Precarga de lo indispensable para mostrar el sobre (empieza a bajar desde el <head>, sin esperar al script) -->
+<link rel="preload" as="image" href="assets/portada_fondo.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/sobre_frente.webp"><link rel="preload" as="image" href="assets/solapa_frontal.webp">
+<link rel="preload" as="image" href="assets/sello.webp"><link rel="preload" as="image" href="assets/sobre_fondo.webp">
+<link rel="preload" as="image" href="assets/solapa_reverso.webp"><link rel="preload" as="image" href="assets/tarjeta.webp">
+<!-- @@FUENTES-PORTADA@@ (lo escribe optimizar_assets.py) -->
+<link rel="preload" as="font" type="font/woff2" href="assets/b95aa1fdcb09e09615227815961b914b.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/bac2f69bd0acaf2caed1aded4a3ae8b8.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/498ae6088d1f47f35d850224465ca4bc.woff2" crossorigin>
+<style id="fuentes-portada">
+@font-face{font-family:"YACkoGIT9qo_0";font-weight:400;font-style:normal;font-display:block;src:url(assets/b95aa1fdcb09e09615227815961b914b.woff2) format("woff2")}
+@font-face{font-family:"YACkoGIT9qo_0";font-weight:700;font-style:normal;font-display:block;src:url(assets/bac2f69bd0acaf2caed1aded4a3ae8b8.woff2) format("woff2")}
+@font-face{font-family:"YAHaFN2b6n0_0";font-weight:400;font-style:normal;font-display:block;src:url(assets/498ae6088d1f47f35d850224465ca4bc.woff2) format("woff2")}
+</style>
+<!-- @@/FUENTES-PORTADA@@ -->
+<style id="fuentes-canva"></style><!-- @font-face de la invitación (Canva): dentro de un Shadow DOM Chrome los ignora, por eso viven aquí -->
+<style id="fuentes-guia"></style><!-- @font-face de la guía (descubre / alojamiento / cultura / restaurantes) -->
+<style>
+  :root { --papel: #F4ECDE; --verde: #34493A; --oliva: #707861; --vino: #5a1a1e; --ancho-canva: min(100vw, 600px); --esc: 1;
+          --serif: "YACkoGIT9qo_0", "Cormorant Garamond", Georgia, serif; --script: "YAHaFN2b6n0_0", "Snell Roundhand", cursive; }
+  * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--papel); }
+  html { scrollbar-gutter: stable; }
+  html.bloqueado { scrollbar-gutter: auto; }
+  html.bloqueado, html.bloqueado body, html.modal body { overflow: hidden !important; }
+  html.bloqueado body { touch-action: none; }
+
+  /* ---------- Invitación: Canva (parte A) · RSVP nativo · Canva (parte B) ---------- */
+  #invitacion { position: relative; visibility: hidden; }
+  #invitacion.visible { visibility: visible; }
+  .canva-host { display: block; position: relative; }
+
+  /* La sección del RSVP: el mismo papel de Canva (continúa la textura de la sección de «Solo adultos») y una tarjeta que crece con el formulario */
+  #rsvp-seccion { position: relative; width: var(--ancho-canva); margin: -1px auto; overflow: hidden; background: rgb(244, 236, 222);
+                  padding: calc(4px * var(--esc)) 0 calc(48px * var(--esc)); }
+  #rsvp-seccion .textura { position: absolute; z-index: 0; pointer-events: none; background: 0 0 / 100% auto repeat-y; opacity: .47;
+                           left: calc(var(--tx-x, 0) * var(--esc) * 1px); top: calc(var(--tx-y, 0) * var(--esc) * 1px); width: calc(var(--tx-w, 485) * var(--esc) * 1px); bottom: 0; }
+  #rsvp { position: relative; z-index: 1; width: 100%; --rsvp-relleno: 0; --rsvp-zoom: var(--esc); }
+  #rsvp-seccion .rsvp-anim { opacity: 0; transform: translateY(40px); transition: opacity 1.4s cubic-bezier(.16, 1, .3, 1), transform 1.4s cubic-bezier(.16, 1, .3, 1); }
+  #rsvp-seccion .rsvp-anim.visible { opacity: 1; transform: none; }
+
+  /* ---------- Gesto «desliza» (una vez, al abrir la invitación) ---------- */
+  #pista-scroll { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 4px;
+                  padding: 11px 20px 7px; border-radius: 22px; transform: translateX(-50%); pointer-events: none; opacity: 0; transition: opacity .9s ease; color: #fff;
+                  background: rgba(36, 50, 40, .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 6px 22px rgba(0,0,0,.18); }
+  #pista-scroll[hidden] { display: none; }
+  #pista-scroll.ver { opacity: 1; }
+  #pista-scroll .ps-txt { font: 400 12px/1 var(--serif); letter-spacing: .34em; text-indent: .34em; text-transform: uppercase; }
+  #pista-scroll .ps-fl { position: relative; display: block; width: 22px; height: 26px; }
+  #pista-scroll .ps-fl i { position: absolute; left: 50%; top: 0; width: 11px; height: 11px; margin-left: -5.5px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+                           transform: rotate(45deg); opacity: 0; animation: ps-baja 1.9s ease-in-out infinite; }
+  #pista-scroll .ps-fl i:nth-child(2) { animation-delay: .28s; }
+  @keyframes ps-baja { 0% { opacity: 0; transform: translateY(-5px) rotate(45deg); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateY(13px) rotate(45deg); } }
+
+  /* ---------- Música (assets/musica.mp3): botón flotante abajo a la derecha (el crédito va a la izquierda) ---------- */
+  #musica { position: fixed; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 70; width: 46px; height: 46px; padding: 0;
+            display: grid; place-items: center; border: 1px solid rgba(52, 73, 58, .25); border-radius: 50%; cursor: pointer; color: var(--verde);
+            background: rgba(251, 248, 242, .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 6px 18px rgba(40, 50, 40, .18);
+            opacity: 0; transform: scale(.6); pointer-events: none; transition: opacity .6s ease, transform .6s cubic-bezier(.3, 1.5, .5, 1); -webkit-appearance: none; appearance: none; }
+  #musica.ver { opacity: 1; transform: none; pointer-events: auto; }
+  #musica:focus-visible { outline: 2px solid var(--verde); outline-offset: 3px; }
+  #musica .barras { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+  #musica .barras i { display: block; width: 3px; height: 4px; border-radius: 2px; background: currentColor; }
+  #musica.sonando .barras i { animation: barra 1s ease-in-out infinite; }
+  #musica.sonando .barras i:nth-child(2) { animation-delay: .25s; } #musica.sonando .barras i:nth-child(3) { animation-delay: .5s; } #musica.sonando .barras i:nth-child(4) { animation-delay: .12s; }
+  @keyframes barra { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+  #musica:not(.sonando)::after { content: ""; position: absolute; width: 26px; height: 1.6px; background: currentColor; transform: rotate(-45deg); border-radius: 2px; }
+
+  /* ---------- Ventanas (guía de la ciudad · agendar) ---------- */
+  .ventana { position: fixed; inset: 0; z-index: 200; display: flex; align-items: stretch; justify-content: center; }
+  .ventana[hidden] { display: none; }
+  .v-velo { position: absolute; inset: 0; background: rgba(28, 36, 30, .55); opacity: 0; transition: opacity .5s ease; }
+  .ventana.abierta .v-velo { opacity: 1; }
+  .v-caja { position: relative; display: flex; flex-direction: column; width: min(100%, 600px); background: var(--papel); overflow: hidden;
+            transform: translateY(100%); transition: transform .6s cubic-bezier(.65, 0, .25, 1); box-shadow: 0 -10px 40px rgba(0,0,0,.2); outline: none; }
+  .ventana.abierta .v-caja { transform: none; }
+  .v-cerrar { position: absolute; z-index: 6; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+              background: transparent; color: #fafafa; -webkit-appearance: none; appearance: none; }
+  .v-cerrar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .v-cerrar:focus-visible { outline: 2px solid #fafafa; outline-offset: -3px; }
+  .v-carga { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: var(--papel); transition: opacity .5s ease, visibility 0s linear .5s; }
+  .v-carga.fuera { opacity: 0; visibility: hidden; }
+  .v-carga i { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(52, 73, 58, .18); border-top-color: var(--verde); animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  /* Guía: barra de menú propia (el mismo verde y la misma letra del menú de Canva) + 4 páginas que se deslizan entre sí */
+  .g-barra { position: relative; z-index: 4; flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px;
+             padding: calc(10px + env(safe-area-inset-top)) 46px 10px; background: rgb(52, 73, 58); box-shadow: 0 6px 16px rgba(20, 30, 22, .18); }
+  .g-barra button { position: relative; padding: 7px 2px 8px; border: 0; background: transparent; cursor: pointer; color: rgba(250, 250, 250, .78); -webkit-appearance: none; appearance: none;
+                    font: 400 clamp(11px, 3.1vw, 13.3px)/1.2 "YAFdtQi73Xs_0", var(--serif); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; transition: color .3s; }
+  .g-barra button::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 4px; height: 1px; background: currentColor; opacity: .55; transform-origin: 50% 50%; transition: transform .45s cubic-bezier(.16, 1, .3, 1), opacity .3s; }
+  .g-barra button[aria-current="page"] { color: #fff; }
+  .g-barra button[aria-current="page"]::after { opacity: 1; height: 1.5px; }
+  .g-barra button:focus-visible { outline: 1.5px solid #fff; outline-offset: 2px; border-radius: 4px; }
+  #v-guia .v-cerrar { top: calc(6px + env(safe-area-inset-top)); right: 4px; }
+  .g-paginas { position: relative; flex: 1; overflow: hidden; }
+  .g-pag { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--papel);
+           transform: translateX(100%); visibility: hidden; transition: transform .6s cubic-bezier(.65, 0, .25, 1), opacity .6s ease, visibility 0s linear .6s; }
+  .g-pag.actual { transform: none; visibility: visible; transition: transform .6s cubic-bezier(.65, 0, .25, 1), opacity .6s ease, visibility 0s; }
+  .g-pag.izq { transform: translateX(-28%); opacity: .4; }
+  .g-pag.der { transform: translateX(100%); }
+  .g-pag .canva-host { min-height: 100%; }
+  /* Agendar: hoja pequeña con las dos opciones (el mismo evento que la tarjeta QR) */
+  #v-cal { align-items: flex-end; }
+  #v-cal .v-caja { width: min(100%, 420px); border-radius: 22px 22px 0 0; padding: 26px 22px calc(20px + env(safe-area-inset-bottom)); text-align: center; color: var(--verde); }
+  #v-cal h2 { margin: 0 0 4px; font: 400 30px/1.25 var(--script); }
+  #v-cal p { margin: 0 0 18px; font: 400 15px/1.45 var(--serif); color: var(--oliva); }
+  #v-cal .c-op { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0 0 10px; padding: 13px 16px; border-radius: 999px; cursor: pointer;
+                 border: 1px solid rgba(52, 73, 58, .35); background: #fbf9f4; color: var(--verde); font: 700 15px/1.2 var(--serif); letter-spacing: .03em; -webkit-appearance: none; appearance: none; }
+  #v-cal .c-op.prin { background: var(--verde); border-color: var(--verde); color: #fff; }
+  #v-cal .c-op svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #v-cal .c-no { margin-top: 2px; padding: 8px 18px; border: 0; background: transparent; cursor: pointer; color: var(--oliva); font: 400 14px/1 var(--serif); letter-spacing: .14em; text-transform: uppercase; }
+
+  /* ---------- Portada ---------- */
+  #portada-host { position: fixed; inset: 0; z-index: 100; display: block; background: var(--papel); }
+
+  /* ---------- Pantalla de carga ---------- */
+  #cargador { position: fixed; inset: 0; z-index: 1000; background: var(--papel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+              transition: opacity .9s ease, visibility 0s linear .9s; }
+  #cargador.fuera { opacity: 0; visibility: hidden; pointer-events: none; }
+  .anillo { position: relative; width: 104px; height: 104px; }
+  .anillo svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
+  .anillo circle { fill: none; stroke-width: 3; }
+  .anillo .riel { stroke: rgba(52, 73, 58, .14); }
+  .anillo .avance { stroke: var(--verde); stroke-linecap: round; }
+  .anillo .pct { position: absolute; inset: 0; display: grid; place-items: center; color: var(--verde); font: 500 18px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .04em; }
+  .cargador-txt { color: rgba(52, 73, 58, .7); font: 400 11px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .3em; text-transform: uppercase; text-align: center; padding: 0 24px; }
+</style>
+</head>
+<body>
+
+<div id="invitacion" aria-hidden="true">
+  <div id="inv-a" class="canva-host"></div>
+  <section id="rsvp-seccion" aria-label="RSVP">
+    <div class="textura" id="rsvp-textura" aria-hidden="true"></div>
+    <div id="rsvp" class="rsvp-anim"></div>
+  </section>
+  <div id="inv-b" class="canva-host"></div>
+  <div data-credito></div>
+</div>
+
+<div id="pista-scroll" aria-hidden="true" hidden><span class="ps-txt" id="ps-txt">Desliza</span><span class="ps-fl"><i></i><i></i></span></div>
+
+<button id="musica" type="button" aria-pressed="false" aria-label="Música"><span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+
+<!-- Ventana «Por si pensabas quedarte unos días más»: guía de la ciudad (4 páginas de Canva) -->
+<div class="ventana" id="v-guia" role="dialog" aria-modal="true" aria-label="Guía" hidden>
+  <div class="v-velo" data-cerrar></div>
+  <div class="v-caja">
+    <nav class="g-barra" id="g-barra" aria-label="Guía"></nav>
+    <button class="v-cerrar" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="g-paginas" id="g-paginas"></div>
+  </div>
+</div>
+
+<!-- Ventana «Agendar recordatorio»: Google Calendar o archivo .ics (Apple / Outlook), con el mismo evento que la tarjeta QR -->
+<div class="ventana" id="v-cal" role="dialog" aria-modal="true" aria-labelledby="cal-t" hidden>
+  <div class="v-velo" data-cerrar></div>
+  <div class="v-caja">
+    <h2 id="cal-t"></h2>
+    <p id="cal-s"></p>
+    <button type="button" class="c-op prin" id="cal-google"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>Google Calendar</span></button>
+    <button type="button" class="c-op" id="cal-ics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span id="cal-ics-t"></span></button>
+    <button type="button" class="c-no" data-cerrar id="cal-no"></button>
+  </div>
+</div>
+
+<div id="portada-host"></div>
+
+<div id="cargador" role="status" aria-live="polite">
+  <div class="anillo">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="riel" cx="50" cy="50" r="46"/><circle class="avance" id="anillo-avance" cx="50" cy="50" r="46"/></svg>
+    <div class="pct" id="anillo-pct">0%</div>
+  </div>
+  <div class="cargador-txt" id="cargador-txt">Preparando tu invitaci&oacute;n</div>
+</div>
+
+<!-- =====================================================================================
+     PORTADA EN SHADOW DOM (ningún estilo de Canva la alcanza). Reconstruida a partir de portada.html de Canva, a pantalla completa:
+     papel con lirios (la imagen de Canva: su tono ya viene en el PNG exportado) · «¡NOS CASAMOS!» · sobre vino con lacre dorado.
+     El escenario (#stage) mide 485 × 1072 (el lienzo de Canva): todo se ubica en % de él, así queda alineado en cualquier pantalla.
+     Sobre (piezas de _herramientas/generar_portada_melisayregis.py): fondo · tarjeta · bolsillo · solapa (exterior → interior) · sello.
+     Apertura: el lacre se despega y se desliza → la solapa gira → la tarjeta sube con los novios, el invitado y sus pases → «Ver invitación».
+     ===================================================================================== -->
+<template id="portada-plantilla">
+<style>
+  :host { all: initial; display: block; position: fixed; inset: 0; }
+  .gate { position: absolute; inset: 0; overflow: hidden; background: #F4ECDE url('assets/portada_fondo.jpg') center / cover no-repeat; font-synthesis: none;
+          -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-user-select: none; user-select: none;
+          --t-sello: 1s; --d-solapa: .55s; --t-solapa: .8s; --t-reverso: .8s; --d-tarjeta: 2s; --t-tarjeta: 1.3s; --d-cam: 1.55s; --t-cam: 1.9s; --d-cab: .4s; --t-cab: 1.5s; }
+  .gate *, .gate *::before, .gate *::after { box-sizing: border-box; }
+  #stage { position: absolute; left: 0; top: 0; container-type: inline-size; }
+
+  /* ---------- «¡NOS CASAMOS!» (la tipografía de Canva) ---------- */
+  .cab { position: absolute; left: 0; right: 0; top: 24.2%; text-align: center; pointer-events: none; color: #34493A;
+         transition: transform var(--t-cab) cubic-bezier(.45,.05,.25,1) var(--d-cab), opacity 1s ease var(--d-cab); }
+  .gate.abierto .cab { transform: translateY(-34cqw); opacity: 0; }
+  .cab-h { display: inline-block; margin: 0; font: 400 6.6cqw/1.15 "YACkoGIT9qo_0", Georgia, serif; letter-spacing: .14em; text-indent: .14em; text-transform: uppercase; white-space: nowrap; }
+  .cab-h .l { display: inline-block; opacity: 0; transform: translateY(-.35em); transition: opacity 1.1s cubic-bezier(.16,1,.3,1), transform 1.1s cubic-bezier(.16,1,.3,1); }
+  .gate.lista .cab-h .l { opacity: 1; transform: none; }
+  .cab-adorno { display: flex; align-items: center; justify-content: center; gap: 2.2cqw; margin-top: 3.4cqw; opacity: 0; transition: opacity 1.4s ease 1.2s; }
+  .gate.lista .cab-adorno { opacity: .8; }
+  .cab-adorno i { display: block; width: 13cqw; height: 1px; background: currentColor; transform: scaleX(0); transition: transform 1.4s cubic-bezier(.16,1,.3,1) 1.2s; }
+  .cab-adorno i:first-child { transform-origin: 100% 50%; } .cab-adorno i:last-child { transform-origin: 0 50%; }
+  .gate.lista .cab-adorno i { transform: none; }
+  .cab-adorno b { display: block; width: 1.5cqw; height: 1.5cqw; border: 1px solid currentColor; transform: rotate(45deg); }
+
+  /* ---------- El sobre (posición de Canva: 364.3 × 241.2 en x 60.5 · y 416.2 del lienzo) ---------- */
+  .cam-pos { position: absolute; left: 6%; width: 88%; top: 37.6%; }   /* v1.3.7 · sobre más grande: 88 % del ancho (antes 75 %) */
+  .cam { transform-origin: 50% 19%; opacity: 0; transition: opacity 1.2s ease, transform var(--t-cam) cubic-bezier(.45,.05,.25,1) var(--d-cam); }
+  .gate.lista .cam { opacity: 1; }
+  .gate.abierto .cam { transform: translateY(40%) scale(1.06); }   /* abierto: baja para dejar sitio a la tarjeta; casi sin zoom (el sobre ya es grande) */
+  .env { position: relative; width: 100%; aspect-ratio: 625 / 402; }   /* cuerpo del sobre ABIERTO de Canva (piezas v2) */
+  .capa { position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
+  .fondo  { background-image: url('assets/sobre_fondo.webp'); z-index: 1; }
+  .frente { background-image: url('assets/sobre_frente.webp'); z-index: 4; filter: drop-shadow(0 8px 10px rgba(60, 22, 26, .22)); }
+  /* Solapa: exterior (cerrada) → de canto a los 90° → interior (abierta, hacia arriba). Alto: cerrada 74.13 % · abierta 67.41 % del cuerpo (generar_portada_melisayregis.py v2). */
+  .solapa, .solapa-rev { position: absolute; left: 0; width: 100%; height: 74.13%; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
+  .solapa { top: 0; background-image: url('assets/solapa_frontal.webp'); z-index: 5; transform-origin: 50% 0; filter: drop-shadow(0 3px 3px rgba(40, 10, 14, .4));
+            transform: perspective(1400px) rotateX(0deg); transition: transform var(--t-solapa) cubic-bezier(.4,0,.2,1) var(--d-solapa), opacity .08s linear calc(var(--d-solapa) + var(--t-solapa) - .04s); }
+  .gate.abierto .solapa { transform: perspective(1400px) rotateX(90deg); opacity: 0; }
+  .solapa-rev { height: 67.41%; bottom: 99.254%; background-image: url('assets/solapa_reverso.webp'); z-index: 2; transform-origin: 50% 98.89%;   /* la foto ya trae su sombra; 3 px bajo la bisagra = sin costura */
+                transform: perspective(1400px) rotateX(-90deg); opacity: 0;
+                transition: transform var(--t-reverso) cubic-bezier(.2,0,.2,1) calc(var(--d-solapa) + var(--t-solapa)), opacity .08s linear calc(var(--d-solapa) + var(--t-solapa)); }
+  .gate.abierto .solapa-rev { transform: perspective(1400px) rotateX(0deg); opacity: 1; }
+
+  /* Lacre: se despega (se levanta y gira un poco) y se desliza a la esquina inferior derecha del sobre, donde queda */
+  .sello-caja { position: absolute; left: 48.27%; top: 66.06%; width: 22.84%; z-index: 6; transform: translate(-50%, -50%); pointer-events: none; }
+  .sello-lat { width: 100%; transform-origin: 50% 50%; }
+  .sello-img { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 4px rgba(50, 30, 10, .35)); }
+  .gate.lat-sello:not(.abierto) .sello-lat { animation: sello-latido 1.7s infinite ease-in-out; }
+  @keyframes sello-latido { 0% { transform: scale(1); } 12% { transform: scale(1.1); } 24% { transform: scale(1); } 36% { transform: scale(1.07); } 52% { transform: scale(1); } 100% { transform: scale(1); } }
+  .gate.abierto .sello-caja { animation: lacre-caja var(--t-sello) cubic-bezier(.25,1,.5,1) forwards; }
+  .gate.abierto .sello-img { animation: lacre-img var(--t-sello) cubic-bezier(.25,1,.5,1) forwards; }
+  @keyframes lacre-caja { 0% { transform: translate(-50%, -50%); } 30% { transform: translate(-50%, -66%); } 100% { transform: translate(calc(-50% + 150%), calc(-50% + 58%)); } }
+  @keyframes lacre-img { 0% { transform: scale(1) rotate(0); } 30% { transform: scale(1.18) rotate(-8deg); filter: drop-shadow(0 14px 12px rgba(50, 30, 10, .42)); }
+                         100% { transform: scale(.82) rotate(24deg); filter: drop-shadow(0 3px 4px rgba(50, 30, 10, .35)); } }
+
+  #sello { position: absolute; z-index: 8; transform: translate(-50%, -50%); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  #sello:focus-visible { outline: 2px solid #34493A; outline-offset: 4px; }
+  .pista { position: absolute; z-index: 8; left: 50%; transform: translate(-50%, -50%); margin: 0; padding: .8em 1.2em; cursor: pointer; white-space: nowrap;
+           font: 400 3.3cqw/1 "YACkoGIT9qo_0", Georgia, serif; letter-spacing: .32em; text-indent: .32em;
+           background: linear-gradient(105deg, transparent 36%, rgba(196,170,110,.9) 45%, #d8c38c 50%, rgba(196,170,110,.9) 55%, transparent 64%), linear-gradient(#34493A, #34493A);
+           background-size: 200% 100%, 100% 100%; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+           animation: reluce 2.8s linear infinite; }
+  @keyframes reluce { from { background-position: 125% 0, 0 0; } to { background-position: -25% 0, 0 0; } }
+  #sello, .pista { opacity: 0; transition: opacity .9s ease .6s; }
+  .gate.lista #sello, .gate.lista .pista { opacity: 1; }
+  .gate.abriendo #sello, .gate.abriendo .pista { opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .gate.abriendo .pista { animation: none; }
+
+  /* ---------- La tarjeta: sube del sobre con los novios, el invitado y sus pases ---------- */
+  .tarjeta { position: absolute; z-index: 3; left: 4%; width: 92%; top: 2%; height: 96%;   /* tan alta como el cuerpo del sobre, sin pasarlo */ container-type: inline-size;
+             background: url('assets/tarjeta.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(50, 40, 30, .2));
+             display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6% 10% 9%;   /* v1.3.8: contenido centrado en vertical (con o sin código) */ text-align: center; color: #34493A; cursor: pointer;
+             transition: transform var(--t-tarjeta) cubic-bezier(.25,1,.5,1) var(--d-tarjeta); }
+  .gate.abierto .tarjeta { transform: translateY(-60%); }   /* el contenido queda sobre el bolsillo y el pie de la tarjeta, dentro */
+  .tarjeta > * { opacity: 0; transform: translateY(6px); transition: opacity 1s ease, transform 1.1s cubic-bezier(.16,1,.3,1); }
+  .gate.abierto .tarjeta > * { opacity: 1; transform: none; }
+  .gate.abierto .tarjeta > :nth-child(1) { transition-delay: calc(var(--d-tarjeta) + .35s); } .gate.abierto .tarjeta > :nth-child(2) { transition-delay: calc(var(--d-tarjeta) + .5s); }
+  .gate.abierto .tarjeta > :nth-child(3) { transition-delay: calc(var(--d-tarjeta) + .65s); } .gate.abierto .tarjeta > :nth-child(4) { transition-delay: calc(var(--d-tarjeta) + .8s); }
+  .gate.abierto .tarjeta > :nth-child(5) { transition-delay: calc(var(--d-tarjeta) + 1s); }
+  .t-novios { margin: 0; font: 400 7.6cqw/1.2 "YAHaFN2b6n0_0", cursive; white-space: nowrap; }
+  .t-linea { display: flex; align-items: center; gap: 1.6cqw; margin: 2.2cqw 0 3.6cqw; color: #707861; }
+  .t-linea i { display: block; width: 9cqw; height: 1px; background: currentColor; opacity: .6; } .t-linea b { width: 1.2cqw; height: 1.2cqw; border: 1px solid currentColor; transform: rotate(45deg); opacity: .7; }
+  .t-nombre { max-width: 100%; margin: 0; white-space: nowrap; font: 700 4.6cqw/1.35 "YACkoGIT9qo_0", Georgia, serif; letter-spacing: .06em; text-transform: uppercase; text-wrap: balance; }
+  .t-nombre.multilinea { white-space: normal; }
+  .t-pases { margin: 3.6cqw 0 0; font: 400 3.7cqw/1.45 "YACkoGIT9qo_0", Georgia, serif; color: #707861; }
+  .t-pases b { display: block; margin-top: .4cqw; font-weight: 700; font-size: 4.3cqw; color: #34493A; }
+  .t-pases[hidden] { display: none; }
+  .t-ver { margin-top: 5.2cqw; padding: .9em 2.4em; border: 0; border-radius: 999px; cursor: pointer; -webkit-appearance: none; appearance: none; pointer-events: none;
+           background: #34493A; color: #fff; font: 400 3.4cqw/1 "YACkoGIT9qo_0", Georgia, serif; letter-spacing: .16em; text-indent: .16em; text-transform: uppercase;
+           box-shadow: 0 3px 10px rgba(30, 45, 34, .25); transition: opacity 1s ease, transform .2s ease, background .2s ease; }
+  .gate.boton .t-ver { pointer-events: auto; }
+  .t-ver:hover { background: #2a3b2f; transform: scale(1.03); }
+  .t-ver:focus-visible { outline: 2px solid #34493A; outline-offset: 3px; }
+  .t-ver.espera { pointer-events: none; animation: ver-espera 1.1s ease-in-out infinite; }
+  @keyframes ver-espera { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+</style>
+<div class="gate" id="gate">
+  <div id="stage">
+    <div class="cab"><h1 class="cab-h" id="cab-h">¡Nos casamos!</h1><div class="cab-adorno" aria-hidden="true"><i></i><b></b><i></i></div></div>
+    <div class="cam-pos"><div class="cam" id="cam">
+      <div class="env" id="env">
+        <div class="capa fondo"></div>
+        <div class="solapa-rev"></div>
+        <div class="tarjeta" id="tarjeta" role="group">
+          <p class="t-novios">Melisa &amp; Régis</p>
+          <span class="t-linea" aria-hidden="true"><i></i><b></b><i></i></span>
+          <p class="t-nombre" id="t-nombre"></p>
+          <p class="t-pases" id="t-pases" hidden></p>
+          <button class="t-ver" id="t-ver" type="button" tabindex="-1"></button>
+        </div>
+        <div class="capa frente"></div>
+        <div class="solapa"></div>
+        <div class="sello-caja"><div class="sello-lat" id="sello-lat"><img class="sello-img" src="assets/sello.webp" alt="" draggable="false"></div></div>
+      </div>
+    </div></div>
+    <button id="sello" type="button"></button>
+    <p class="pista" id="pista"></p>
+  </div>
+</div>
+</template>
+
+<script src="../v1/assets/responsive.js"></script>
+<script src="../v1/assets/animacion.js"></script>
+<!-- qr.js y rsvp.js se cargan DESPUÉS del sobre (iniciarInvitacion). Su estilo propio está dentro de rsvp.html (window.RSVP_CSS_URL). -->
+<script>
+(function () {
+  'use strict';
+  history.scrollRestoration = 'manual';
+  var LANG = window.MR_LANG || 'es';
+
+  /* =================================== CONFIGURACIÓN =================================== */
+  var CONFIG = {
+    /* Exportaciones de Canva por idioma (mismo diseño, mismos ids) */
+    invitacion: { es: 'invitacion_es.html', fr: 'invitacion_fr.html' },
+    anchoCanva: 485, anchoMaximo: 600,
+    /* Tipografías de Canva que usa la portada (optimizar_assets.py las aligera y escribe su @font-face en el <head>) */
+    fuentesPortada: 'YACkoGIT9qo_0:400,700;YAHaFN2b6n0_0:400',
+    /* Clases CSS de ESTE export de Canva (cambian en cada exportación: revísalas si re-exportas) */
+    canva: { selectorPagina: 'div.ZRRuDw', selectorTexto: '.U7wOwg' },
+    /* RSVP: la maqueta de Canva (sección «Solo adultos» + «Confirmación de asistencia») cobra vida. La sección se corta en «alto»
+       (queda «Solo adultos»), se retiran la tarjeta y los campos dibujados, y debajo va el RSVP real dentro del mismo marco (ampliable). */
+    rsvp: {
+      seccion: 'PBZxrGXj3C7JdxRk', alto: 380,
+      quitar: ['LBWzRTlRp9D3y7PC', 'LBfkRvJ0g7pvDSnJ', 'LBkDlwNRCDY13kSQ', 'LBBlPlDxxgNXHR48', 'LBPdRKy6czF0Y4HT', 'LB13H1PWsCQcxVjP', 'LBRf5TmPG6K38Pj9',
+               'LBPvbWTZmsGRf4j8', 'LBlYwyycvn2qPJwz', 'LB0tQdvYg4Y9pdQ0', 'LBHp9cD2xCSl5G68', 'LB24L3ht7yjmn5R0', 'LB49yGKVBB3v3rCn'],
+      titulo: { es: 'Confirmación de asistencia', fr: 'Confirmation de présence' }
+    },
+    /* Cuenta regresiva propia (reemplaza el iframe de tickcounter). Hora de Lima (-05:00): ceremonia 11:30 a. m. */
+    contador: { id: 'LBrLlk63bw3g2Gm7', fecha: '2027-04-17T11:30:00-05:00',
+                etiquetas: { es: ['DÍAS', 'HORAS', 'MINUTOS', 'SEGUNDOS'], fr: ['JOURS', 'HEURES', 'MINUTES', 'SECONDES'] } },
+    /* Botones de Canva → acción (texto, píldora de fondo e ícono: así responde todo el botón) */
+    enlaces: [
+      { id: 'LBSDxBGjd6wX7hX1', accion: 'calendario' }, { id: 'LBvK46jx5f7ss9lb', accion: 'calendario' },
+      { id: 'LB0173m8Rc850sL3', accion: 'calendario' }, { id: 'LB6XFJ2bqpCnQnNP', accion: 'calendario' },   // Agendar recordatorio
+      { id: 'LBJvVyw4d3THfCFR', accion: 'guia' }, { id: 'LBtFR7lg8tY13kQX', accion: 'guia' }                // VER AQUÍ → guía
+    ],
+    /* Guía de la ciudad: 4 exportaciones de Canva por idioma. Su 1.ª sección (el menú de Canva) se retira: la barra es propia. */
+    guia: [
+      { k: 'inicio',       es: 'descubre_es.html',     fr: 'descubre_fr.html',     t: { es: 'Inicio', fr: 'Accueil' } },
+      { k: 'alojamiento',  es: 'alojamiento_es.html',  fr: 'alojamiento_fr.html',  t: { es: 'Alojamiento', fr: 'Hébergements' } },
+      { k: 'cultura',      es: 'cultura_es.html',      fr: 'cultura_fr.html',      t: { es: 'Ciudad y cultura', fr: 'Ville et culture' } },
+      { k: 'restaurantes', es: 'restaurantes_es.html', fr: 'restaurantes_fr.html', t: { es: 'Restaurantes', fr: 'Restaurants' } }
+    ],
+    musica: 'assets/musica.mp3',
+    /* Crédito «Hecho con amor»: discreto (corazón) a la IZQUIERDA, solo al final (desaparece al volver a subir). Si en el panel está «oculto», no se muestra. */
+    credito: 'discreto',
+    sobre: {
+      ancho: 485, alto: 1072,                // el lienzo de Canva
+      zonaSegura: [170, 930],                // franja que nunca se recorta: título, sobre, tarjeta abierta (con la cámara cerca) y pista
+      maxAnchoPx: 520,
+      fondo: { alto: 1.1067, aspecto: 1609 / 977 },   // el papel de Canva: 110.7 % del alto del lienzo, centrado
+      sello: { x: 235, y: 584, d: 128 },     // área táctil sobre el lacre (centro y diámetro, px del lienzo)
+      pistaY: 730,                           // «TOCA PARA ABRIR»
+      boton: 3.4,                            // s desde el toque hasta que «Ver invitación» responde
+      fuentes: ['400 16px "YACkoGIT9qo_0"', '700 16px "YACkoGIT9qo_0"', '400 16px "YAHaFN2b6n0_0"'],
+      maxMs: 9000
+    },
+    salida: { ms: 1900, revelarEn: 0.35 },
+    /* ANIMACIONES (animacion.js). Criterio (no al azar):
+         · títulos manuscritos → letra por letra · párrafos → palabra por palabra · fechas y horas → letra por letra, rápido;
+         · tarjetas y recuadros → suben (abajoArriba) y después su contenido; los botones suben al final;
+         · íconos y sellos → se acercan (zoom) · flores → entran desde su lado (la izquierda desde la izquierda…);
+         · itinerario: íconos desde la izquierda, horarios desde la derecha (convergen en la línea, que aparece con fundido);
+         · el bus de «Transporte» entra desde la izquierda, como llegando;
+         · lo que va encima de otra imagen (cuentas sobre el sobre, foto sobre el sobre) → fundido, para que nunca se desalineen;
+         · foto inicial y foto final → «cámara que se aleja» (efecto de siempre). */
+    anim: {
+      a: { duracion: 9.5, umbral: 0.5,
+           alejar: ['PBCFdkHqLNxMw8fP'], alejarZoom: 1.22, alejarDuracion: 14,   // foto inicial (la sección: su imagen de fondo; el velo verde queda fijo)
+           textos: [
+             { id: 'LBZJz3pRsjkLp7m2', tipo: 'letras', velocidad: 95 },     // Melisa Régis
+             { id: 'LBpStmKHzd4hPRwR', tipo: 'palabras', velocidad: 140 },  // Nos hace mucha ilusión…
+             { id: 'LB5T5DWdXSvcFH4C', tipo: 'letras', velocidad: 45 },     // 17 de abril del 2027
+             { id: 'LB5PhzvzwWSYJXsl', tipo: 'palabras', velocidad: 55 },   // Aunque ya caminamos juntos… (carta)
+             { id: 'LBlMsbvMc2Dscx2h', tipo: 'letras', velocidad: 90 },     // firma Melisa & Régis
+             { id: 'LBRXDVPdB6lYWcWX', tipo: 'letras', velocidad: 60 },     // La cuenta regresiva comienza
+             { id: 'LBL8vYqmqqJtPW81', tipo: 'letras', velocidad: 110 },    // Ceremonia
+             { id: 'LBqRqsk8w2S3N85d', tipo: 'letras', velocidad: 60 },     // 11:30
+             { id: 'LBrj4jk7DzlCqj5Z', tipo: 'palabras', velocidad: 140 },  // Parroquia…
+             { id: 'LBB9vYwwzB7Y9L8C', tipo: 'palabras', velocidad: 140 },  // Av. Armendáriz…
+             { id: 'LB4TD3QxHS5J1vz1', tipo: 'letras', velocidad: 110 },    // Recepción
+             { id: 'LBFxv5NFRvB2LQjB', tipo: 'letras', velocidad: 60 },     // 2:30 PM
+             { id: 'LBpVNzBNm9bd5BsK', tipo: 'palabras', velocidad: 140 },  // Condominio…
+             { id: 'LBjgNvt8kfrNYnkZ', tipo: 'letras', velocidad: 110 },    // Itinerario
+             { id: 'LBrGZmxgY9q4Z027', tipo: 'letras', velocidad: 110 },    // Dress code
+             { id: 'LBxZDNyN8vHD6h6t', tipo: 'palabras', velocidad: 160 },  // Ellos: traje · Ellas: vestido largo
+             { id: 'LBcVzvXkCmz197hG', tipo: 'letras', velocidad: 70 },     // Paleta de colores
+             { id: 'LByd1w3FQ0Pl3hPG', tipo: 'letras', velocidad: 110 },    // Regalos
+             { id: 'LB0M4lr98njHFyll', tipo: 'palabras', velocidad: 110 },  // Tu presencia…
+             { id: 'LBkPCQxbSvzqfpL8', tipo: 'letras', velocidad: 110 },    // Transporte
+             { id: 'LB8fLXhb9LcTlylR', tipo: 'palabras', velocidad: 70 },   // Al terminar la ceremonia…
+             { id: 'LBk35wtwYSpxLZk4', tipo: 'letras', velocidad: 110 },    // Solo adultos
+             { id: 'LBDSlv4vdWtRBjP9', tipo: 'palabras', velocidad: 110 }   // Amamos a los más pequeños…
+           ],
+           fundido: ['LBfz03Kt7JfCG3JD',                                    // «&» entre los nombres
+                     'LBQ8XvcJXHDGVgB5', 'LBzkVq1Tfq7HWf8Z',                // sobre vino (detrás y delante de la foto)
+                     'LBrLlk63bw3g2Gm7',                                    // cuenta regresiva
+                     'LBpTk8qmq5D87WwD',                                    // línea del itinerario
+                     'LBQ30GYVw05j16LJ', 'LBtrTqDzqNZKjSHl'],               // sobre de regalos y sus cuentas (juntos)
+           zoom: ['LBYr12Stp375Dhh4',                                       // marco de encaje con los nombres
+                  'LBswpfS1DQJdPsPS',                                       // lacre de la carta
+                  'LBQnmq02Fc645yX0', 'LBMBvZhKYVNy06Ch', 'LBD45sfT46s079xB',   // iglesia · separador · casa de la recepción
+                  'LB1Rnkx0J3nBbQmr',                                       // novios del dress code
+                  'LBK4rqXnXJkXMS9P', 'LB9ppLyF6gWdK0kz',                   // regalos · separador
+                  'LBplWPGmQLqsrMDK'],                                      // ícono «solo adultos»
+           abajoArriba: ['LBq2T3Dvcr5nWXJC', 'LB2JdbmW5736qZhy',            // la foto y la carta salen del sobre
+                         'LB6XFJ2bqpCnQnNP', 'LBvK46jx5f7ss9lb', 'LB0173m8Rc850sL3', 'LBSDxBGjd6wX7hX1',   // Agendar recordatorio
+                         'LBXfcFhZtpJGs7Y6', 'LB7QjCXqPl1VQQmL', 'LBlWcKQlBSr7TcJH', 'LB4v0MHzB72TRgBk',   // Ver ubicación (×2)
+                         'LB9Q4DVDjtmPyq71',                                // tarjeta del itinerario
+                         'LB7g9FD9299Lx4RY'],                               // tarjeta del dress code
+           izquierdaADerecha: ['LBKfDY6gh0SswcPT', 'LBvRk2pKGT4WWQZ0', 'LB9WFndDzML4BpqM', 'LByFSLjsPMfxHpsF', 'LBcF2ksdWYNFM7qq', 'LBv6j686sZJzfVlG',   // íconos del itinerario
+                               'LBQ9X3Jy9W4TbxST',                          // flores del dress code (a la izquierda)
+                               'LBYckTKcyY1d3JmR',                          // paleta de colores
+                               'LB8Crq7NRHzvtWBJ'],                         // bus
+           derechaAIzquierda: ['LBLhVKVDNHFPcGp7',                          // flores de la carta (a la derecha)
+                               'LBsR16qyzwDlQsnp', 'LBySgFRjWjxMnbTz', 'LBnbqHqSbF54YcST', 'LBjtwQj1mYFmGFl4', 'LBL9rSNFxWX2Vp2P', 'LBGvrpZ18wCqJYr1'] },   // horarios
+      b: { duracion: 9.5, umbral: 0.5,
+           alejar: ['PBccwTDpX8K96KzF'], alejarZoom: 1.22, alejarDuracion: 14,   // foto final (sección completa)
+           textos: [
+             { id: 'LBZZW4cKYddycqrl', tipo: 'letras', velocidad: 100 },    // ¡Nos vemos pronto!
+             { id: 'LBmZMqgb6lfHkNjd', tipo: 'palabras', velocidad: 120 },  // POR SI PENSABAS…
+             { id: 'LB30BvSz29pRPt4D', tipo: 'palabras', velocidad: 90 },   // Hemos preparado…
+             { id: 'LB6qKlpxPYztqHFC', tipo: 'palabras', velocidad: 220 }   // Con mucho amor, Melisa & Régis
+           ],
+           zoom: ['LBLkD5jlfvhTWG0v'],                                      // maletas
+           fundido: ['LBr24vyyPpQbqM8m'],                                   // tarjeta (su texto va encima)
+           abajoArriba: ['LBtFR7lg8tY13kQX', 'LBJvVyw4d3THfCFR'],          // VER AQUÍ (píldora + texto)
+           derechaAIzquierda: ['LB5vjV1Y0SgTk6ld'] }                        // flores de la tarjeta
+    }
+  };
+  /* CARGA EN DOS TIEMPOS (carga rápida real).
+     1) INDISPENSABLE (bloquea el anillo, todo en paralelo con Promise.all): piezas del sobre y fondo, tipografías de la portada,
+        el invitado + la configuración del RSVP (una sola lectura de Supabase, con tope) y la música lista para sonar (canplay, con tope).
+     2) EN SEGUNDO PLANO (ya con el sobre a la vista): la invitación de Canva del idioma, qr.js y rsvp.js. La guía solo al pedirla. */
+  var PESO = { sobre: 62, fuentes: 12, datos: 14, musica: 12 };
+  var MIN_MS = 700, LIMITE_MS = 15000, DATOS_MAX_MS = 2500, MUSICA_MAX_MS = 4000;
+  /* ===================================================================================== */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var E = CONFIG.sobre, P = window.PYD || {}, raices = {}, ajustes = {};
+
+  var TXT = {
+    es: { titulo: '¡Nos casamos!', anon: 'Invitado especial', ver: 'Ver invitación', abrir: 'TOCA PARA ABRIR', reintentar: 'Reintentar',
+          pases: function (n, c) { return c ? ['Confirmaste tu asistencia para', n + (n === 1 ? ' persona' : ' personas')] : ['Usted tiene reservado pase para', n + (n === 1 ? ' persona' : ' personas')]; },
+          desliza: 'Desliza', cargando: 'Preparando tu invitación', cerrar: 'Cerrar', guia: 'Por si pensabas quedarte unos días más', tarjeta: 'Tu invitación',
+          abrirSobre: 'Abrir la invitación', musica: 'Música', calT: 'Agendar recordatorio', calS: 'Sábado 17 de abril de 2027 · 11:30 a. m.', calIcs: 'Apple / Outlook (.ics)', calNo: 'Cancelar' },
+    fr: { titulo: 'Nous nous marions\u202f!', anon: 'Invité spécial', ver: 'Voir l’invitation', abrir: 'TOUCHEZ POUR OUVRIR', reintentar: 'Réessayer',
+          pases: function (n, c) { return c ? ['Vous avez confirmé votre présence pour', n + (n === 1 ? ' personne' : ' personnes')] : ['Votre invitation est valable pour', n + (n === 1 ? ' personne' : ' personnes')]; },
+          desliza: 'Faites défiler', cargando: 'Préparation de votre invitation', cerrar: 'Fermer', guia: 'Si vous envisagez de prolonger votre séjour', tarjeta: 'Votre invitation',
+          abrirSobre: 'Ouvrir l’invitation', musica: 'Musique', calT: 'Ajouter un rappel', calS: 'Samedi 17 avril 2027 · 11 h 30', calIcs: 'Apple / Outlook (.ics)', calNo: 'Annuler' }
+  };
+  var tx = function (k) { return (TXT[LANG] || TXT.es)[k]; };
+  $('cargador-txt').textContent = tx('cargando');
+
+  /* ---------------------------------------------------------------- progreso */
+  var T = {}; Object.keys(PESO).forEach(function (k) { T[k] = { w: PESO[k], p: 0 }; });
+  function avance(k, p) { if (T[k]) T[k].p = Math.max(T[k].p, Math.min(1, p)); }
+  function total() { var s = 0; for (var k in T) s += T[k].w * T[k].p; return s / 100; }
+
+  /* ---------------------------------------------------------------- PORTADA (Shadow DOM) */
+  var hostP = $('portada-host'), raizP = hostP.attachShadow({ mode: 'open' });
+  raizP.appendChild($('portada-plantilla').content.cloneNode(true));
+  var p$ = function (id) { return raizP.getElementById(id); };
+  var gate = p$('gate'), stage = p$('stage'), env = p$('env');
+  var sello = p$('sello'), selloLat = p$('sello-lat'), pista = p$('pista'), tarjeta = p$('tarjeta'), btnVer = p$('t-ver');
+  var pct = function (v, base) { return (v / base * 100) + '%'; };
+  gate.setAttribute('lang', LANG);
+  /* Título: una letra por <span> (aparecen una tras otra); el texto completo queda para lectores de pantalla */
+  (function () {
+    var h = p$('cab-h'), t = tx('titulo'); h.textContent = ''; h.setAttribute('aria-label', t);
+    Array.prototype.forEach.call(t, function (c, i) { var s = document.createElement('span'); s.className = 'l'; s.setAttribute('aria-hidden', 'true'); s.textContent = c === ' ' ? '\u00a0' : c; s.style.transitionDelay = (.35 + i * .06) + 's'; h.appendChild(s); });
+  })();
+  /* El título entra siempre en una línea (en francés es más largo): baja de tamaño hasta caber en el 90 % del escenario */
+  function ajustarTitulo() {
+    var h = p$('cab-h'); if (!stage.clientWidth) return;
+    h.style.fontSize = ''; var fs = parseFloat(getComputedStyle(h).fontSize), max = stage.clientWidth * .9;
+    while (h.scrollWidth > max && fs > 8) { fs -= .5; h.style.fontSize = fs + 'px'; }
+  }
+  pista.textContent = tx('abrir');
+  sello.setAttribute('aria-label', tx('abrirSobre'));
+  tarjeta.setAttribute('aria-label', tx('tarjeta'));
+  sello.style.left = pct(E.sello.x, E.ancho); sello.style.top = pct(E.sello.y, E.alto); sello.style.width = pct(E.sello.d, E.ancho);
+  pista.style.top = pct(E.pistaY, E.alto);
+
+  /* Encuadre: el escenario conserva su proporción y nunca recorta la zona segura; el papel cubre toda la pantalla con la misma escala que en Canva */
+  function encuadre() {
+    var gw = gate.clientWidth, gh = gate.clientHeight; if (!gw || !gh) return;
+    var vw = Math.min(gw, E.maxAnchoPx), seg = E.zonaSegura, hSeg = seg[1] - seg[0];
+    var k = Math.min(Math.max(vw / E.ancho, gh / E.alto), gh / hSeg, gw / E.ancho);
+    var w = E.ancho * k, h = E.alto * k;
+    var top = gh / 2 - (seg[0] + hSeg / 2) * k;
+    top = h >= gh ? Math.min(0, Math.max(gh - h, top)) : (gh - h) / 2;
+    stage.style.width = w + 'px'; stage.style.height = h + 'px';
+    stage.style.left = (gw - w) / 2 + 'px'; stage.style.top = top + 'px';
+    var F = E.fondo, bh = h * F.alto, bw = bh * F.aspecto;
+    var s = Math.max(1, gw / bw, gh / bh); bw *= s; bh *= s;
+    var bx = (gw - bw) / 2, by = Math.min(0, Math.max(gh - bh, top));
+    gate.style.backgroundSize = bw + 'px ' + bh + 'px'; gate.style.backgroundPosition = bx + 'px ' + by + 'px';
+    ajustarTitulo();
+  }
+  new ResizeObserver(encuadre).observe(gate);
+  if (window.visualViewport) visualViewport.addEventListener('resize', encuadre);
+
+  /* ---------------------------------------------------------------- datos del invitado + configuración del RSVP (una sola lectura) */
+  var q0 = new URLSearchParams(location.search);
+  var CODIGO = (q0.get('to') || q0.get('codigo') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  var PASE_URL = parseInt(q0.get('pase') || q0.get('pases'), 10);
+  var datos = { encontrado: false, nombre: '', tratamiento: '', pases: 1, asistencia: '', pasesConfirmados: null }, proyecto = null;
+  function cargarDatos() {
+    if (!window.BODA) return Promise.resolve();
+    var lect = CODIGO ? window.BODA.invitado(CODIGO) : window.BODA.proyecto().then(function (pr) { return { proyecto: pr }; });
+    return lect.then(function (j) {
+      if (j && j.ok && j.encontrado && j.invitado) {
+        var g = j.invitado;
+        datos = { encontrado: true, nombre: g.nombre, tratamiento: g.tratamiento || '', pases: g.pases || 1, asistencia: g.asistenciaCodigo || '', pasesConfirmados: g.pasesConfirmados };
+      }
+      proyecto = (j && (j.proyecto || j.rsvp)) || proyecto;
+      if (proyecto && proyecto.credito === 'oculto') CONFIG.credito = 'oculto';
+    }).catch(function (e) { console.warn('[tarjeta] No se pudo leer el invitado / la configuración:', e && e.message); });
+  }
+  function pintarTarjeta() {
+    p$('t-nombre').textContent = datos.encontrado && datos.nombre ? datos.nombre : tx('anon');
+    var conf = datos.asistencia === 'si', n = parseInt(conf ? (datos.pasesConfirmados || datos.pases) : datos.pases, 10) || 1;
+    if (!datos.encontrado && PASE_URL > 0) n = Math.min(PASE_URL, 50);
+    var conPases = (datos.encontrado || PASE_URL > 0) && datos.asistencia !== 'no';
+    var tp = p$('t-pases'); tp.hidden = !conPases; tp.textContent = '';
+    if (conPases) { var l = tx('pases')(n, conf), b = document.createElement('b'); tp.appendChild(document.createTextNode(l[0])); b.textContent = l[1]; tp.appendChild(b); }
+    btnVer.textContent = invFallo ? tx('reintentar') : tx('ver');
+    ajustarNombre();
+  }
+  // El nombre baja un poco de tamaño (hasta 85 %) para caber en una línea; si no, pasa a dos líneas equilibradas al tamaño normal
+  // (nombres de grupo largos: «Roberto Seminario y Dinorah Vargas y Mikaela Seminario»). Con más de dos líneas, se achica hasta caber en dos.
+  function ajustarNombre() {
+    var el = p$('t-nombre'); if (!el.clientWidth) return;
+    el.classList.remove('multilinea'); el.style.fontSize = '';
+    var base = parseFloat(getComputedStyle(el).fontSize), fs = base;
+    while (el.scrollWidth > el.clientWidth + 1 && fs > base * .85) { fs -= .5; el.style.fontSize = fs + 'px'; }
+    if (el.scrollWidth <= el.clientWidth + 1) return;
+    el.classList.add('multilinea'); el.style.fontSize = ''; fs = base;
+    var lh = function () { return parseFloat(getComputedStyle(el).lineHeight) || fs * 1.35; };
+    while (el.scrollHeight > lh() * 2 + 2 && fs > base * .7) { fs -= .5; el.style.fontSize = fs + 'px'; }
+  }
+  new ResizeObserver(function () { ajustarNombre(); }).observe(tarjeta);
+
+  /* ---------------------------------------------------------------- piezas del sobre (progreso real) */
+  var PIEZAS = ['assets/portada_fondo.jpg', 'assets/sobre_fondo.webp', 'assets/sobre_frente.webp', 'assets/solapa_frontal.webp', 'assets/solapa_reverso.webp',
+                'assets/tarjeta.webp', 'assets/sello.webp'];
+  var tareaSobre = (function () {
+    var n = 0;
+    return Promise.all(PIEZAS.map(function (u) {
+      return new Promise(function (res) {
+        var im = new Image(), ok = function () { avance('sobre', ++n / PIEZAS.length * .95); (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(res); };
+        im.onload = ok; im.onerror = function () { console.warn('[sobre] No se pudo cargar', u); avance('sobre', ++n / PIEZAS.length * .95); res(); }; im.src = u;
+      });
+    })).then(function () { avance('sobre', 1); });
+  })();
+  var tareaFuentes = (function () {
+    var lista = E.fuentes || [], n = 0;
+    if (!lista.length || !document.fonts || !document.fonts.load) { avance('fuentes', 1); return Promise.resolve(); }
+    return Promise.all(lista.map(function (f) {
+      return document.fonts.load(f, '¡AaÁÉÑé0').catch(function () {}).then(function () { avance('fuentes', ++n / lista.length * .95); });
+    })).then(function () { avance('fuentes', 1); });
+  })();
+
+  /* ---------------------------------------------------------------- música: lista para sonar (canplay) antes de abrir */
+  var audio = new Audio(); audio.loop = true; audio.preload = 'auto'; audio.src = CONFIG.musica;
+  var musicaPausadaPorUsuario = false, musicaFallo = false;
+  var tareaMusica = new Promise(function (res) {
+    var fin = function () { avance('musica', 1); res(); };
+    audio.addEventListener('canplay', fin, { once: true }); audio.addEventListener('canplaythrough', fin, { once: true });
+    audio.addEventListener('error', function () { musicaFallo = true; console.warn('[música] No se pudo cargar', CONFIG.musica); fin(); }, { once: true });
+    setTimeout(fin, MUSICA_MAX_MS);                                    // red lenta: no se espera más (sigue bajando y suena cuando pueda)
+    try { audio.load(); } catch (e) { fin(); }
+  });
+  var btnMusica = $('musica');
+  btnMusica.setAttribute('aria-label', tx('musica'));
+  function pintarMusica() { var on = !audio.paused; btnMusica.classList.toggle('sonando', on); btnMusica.setAttribute('aria-pressed', String(on)); }
+  audio.addEventListener('play', pintarMusica); audio.addEventListener('pause', pintarMusica);
+  function sonar() { if (musicaFallo) return; var p = audio.play(); if (p && p.catch) p.catch(function () { pintarMusica(); }); }
+  btnMusica.addEventListener('click', function () { if (audio.paused) { musicaPausadaPorUsuario = false; sonar(); } else { musicaPausadaPorUsuario = true; audio.pause(); } });
+  document.addEventListener('visibilitychange', function () {                // al salir de la pestaña se pausa; al volver sigue (si el invitado no la pausó)
+    if (!window.__invitacionVisible) return;
+    if (document.hidden) { if (!audio.paused) { audio.pause(); audio.__auto = true; } }
+    else if (audio.__auto && !musicaPausadaPorUsuario) { audio.__auto = false; sonar(); }
+  });
+
+  /* ---------------------------------------------------------------- CANVA en Shadow DOM (invitación y guía) */
+  function adaptarCss(css) {
+    return css
+      .replace(/:root/g, ':host')
+      .replace(/(^|[}{,;])\s*html(?=[\s,{.:\[])/g, '$1:host')
+      .replace(/(^|[}{,;])\s*body(?=[\s,{.:\[])/g, '$1.__body')
+      .replace(/\(prefers-reduced-motion:\s*reduce\)/g, '(min-width:99999px)');   // nunca «reducir movimiento»: siempre animado
+  }
+  /* El export de Canva declara un @font-face por cada peso y estilo, casi todos apuntando al MISMO archivo: se unen en una sola regla con rango de pesos */
+  function unirFuentes(reglas) {
+    var grupos = {}, orden = [];
+    reglas.forEach(function (r) {
+      var fam = (/font-family:\s*([^;]+);/.exec(r) || [])[1], est = (/font-style:\s*([^;]+);/.exec(r) || [])[1] || 'normal', pes = parseInt((/font-weight:\s*(\d+)/.exec(r) || [])[1], 10);
+      var src = (/src:\s*([^;]+);/.exec(r) || [])[1];
+      if (!fam || !src || !pes) { orden.push({ crudo: r }); return; }
+      var k = fam + '|' + est + '|' + src; if (!grupos[k]) { grupos[k] = { est: est, pesos: [], plantilla: r }; orden.push(grupos[k]); }
+      if (grupos[k].pesos.indexOf(pes) < 0) grupos[k].pesos.push(pes);
+    });
+    var salida = [];
+    orden.forEach(function (g) {
+      if (g.crudo) { salida.push(g.crudo); return; }
+      var p = g.pesos.sort(function (a, b) { return a - b; }), i = 0;
+      while (i < p.length) { var j = i; while (j + 1 < p.length && p[j + 1] === p[j] + 100) j++;
+        salida.push(g.plantilla.replace(/font-weight:\s*\d+\s*;/, 'font-weight: ' + p[i] + (j > i ? ' ' + p[j] : '') + ';')); i = j + 1; }
+    });
+    return salida;
+  }
+  function leerCanva(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script').forEach(function (s) { s.remove(); });
+    doc.querySelectorAll('img[crossorigin]').forEach(function (i) { i.removeAttribute('crossorigin'); });   // misma descarga que el fondo CSS
+    var css = Array.prototype.map.call(doc.querySelectorAll('style'), function (s) { return s.textContent; }).join('\n');
+    var fuentes = css.match(/@font-face\s*\{[^}]*\}/g) || [], familias = new Set();
+    css = css.replace(/@font-face\s*\{[^}]*\}/g, '');
+    (css + doc.body.innerHTML).replace(/font-family:\s*([A-Za-z0-9_-]+)/g, function (m, f) { familias.add(f); return m; });
+    return { doc: doc, css: css, fuentes: fuentes, familias: familias };
+  }
+  function montarCanva(host, cuerpo, css, cssExtra, primeras) {
+    var raiz = host.attachShadow({ mode: 'open' });
+    var st = document.createElement('style');
+    st.textContent = adaptarCss(css) + '\n:host{display:block}\n*{-webkit-tap-highlight-color:transparent}\nimg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}\n' + (cssExtra || '');
+    raiz.appendChild(st);
+    /* Imágenes: lo que se ve al abrir (las primeras secciones) con prioridad; el resto con loading=lazy (bajan al acercarse) */
+    var arriba = Array.prototype.slice.call(cuerpo.querySelectorAll('section'), 0, primeras || 0);
+    Array.prototype.forEach.call(cuerpo.querySelectorAll('img'), function (i) {
+      var urg = arriba.some(function (s) { return s.contains(i); });
+      i.loading = urg ? 'eager' : 'lazy'; i.decoding = 'async'; if (urg) i.setAttribute('fetchpriority', 'high');
+    });
+    while (cuerpo.firstChild) raiz.appendChild(document.adoptNode(cuerpo.firstChild));
+    /* Dentro de un Shadow DOM no se heredan lang/translate del <html>: se marcan aquí para que ningún traductor toque la invitación */
+    Array.prototype.forEach.call(raiz.children, function (el) { if (el.tagName !== 'STYLE') { el.setAttribute('lang', LANG); el.setAttribute('translate', 'no'); el.classList.add('notranslate'); } });
+    return raiz;
+  }
+  function esperarImg(img) {
+    return new Promise(function (res) {
+      var ok = function () { (img.decode ? img.decode().catch(function () {}) : Promise.resolve()).then(res); };
+      if (img.complete) ok(); else { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', res, { once: true }); }
+    });
+  }
+  function cargarFuentes(familias) {
+    var faces = Array.from(document.fonts).filter(function (f) { return f.style === 'normal' && familias.has(f.family.replace(/["']/g, '')); });
+    return Promise.all(faces.map(function (f) { return f.load().catch(function () {}); }));
+  }
+  var enReposo = function (fn) { return new Promise(function (res, rej) { var f = function () { try { res(fn()); } catch (e) { rej(e); } }; window.requestIdleCallback ? requestIdleCallback(f, { timeout: 900 }) : setTimeout(f, 40); }); };
+  function cargarScripts(lista) {                      // se ejecutan en orden aunque bajen en paralelo
+    return Promise.all(lista.map(function (src) {
+      return new Promise(function (res) { var s = document.createElement('script'); s.async = false; s.src = src; s.onload = s.onerror = res; document.head.appendChild(s); });
+    }));
+  }
+
+  /* ---------------------------------------------------------------- RSVP: la maqueta de Canva → corte de la sección + estilo del marco */
+  /* Corta la sección del RSVP en CONFIG.rsvp.alto (queda «Solo adultos»), quita la tarjeta y los campos dibujados y toma la textura de papel
+     (misma imagen, tamaño, desplazamiento y opacidad) para que la sección nativa la continúe sin costura. */
+  function prepararSeccionRsvp(doc) {
+    var R = CONFIG.rsvp, sec = doc.getElementById(R.seccion);
+    if (!sec) { console.warn('[rsvp] No existe la sección', R.seccion); return; }
+    R.quitar.forEach(function (id) { var e = doc.getElementById(id); if (e) e.remove(); });
+    var caja = sec.querySelector('[style*="height"]'), h0 = caja && parseFloat(caja.style.height);
+    if (h0 > R.alto) {
+      Array.prototype.forEach.call([sec].concat(Array.prototype.slice.call(sec.querySelectorAll('[style*="height"]'))), function (e) {
+        var hh = parseFloat(e.style.height);
+        if (Math.abs(hh - h0) < .5) e.style.height = R.alto + 'px';
+        else if (Math.abs(hh - (h0 - 97)) < .5) e.style.height = (R.alto - 97) + 'px';   // el recuadro de márgenes de Canva
+      });
+    }
+    var img = sec.querySelector('img'), iz = img && img.closest('[style*="transform"]');
+    if (img && iz) {
+      var w = parseFloat(iz.style.width), m = /translate\(([-\d.e]+)px/.exec(iz.style.transform), op = parseFloat(iz.style.opacity);
+      var t = $('rsvp-textura');
+      t.style.backgroundImage = 'url("' + img.getAttribute('src') + '")';
+      t.style.setProperty('--tx-w', w); t.style.setProperty('--tx-x', m ? parseFloat(m[1]) : 0); t.style.setProperty('--tx-y', -R.alto);
+      if (op > 0) t.style.opacity = op;
+    }
+  }
+  /* Estilo del RSVP (marco de Canva ampliable, tipografías, colores): está DENTRO de rsvp.html (<template id="rsvp-estilo">), la página
+     directa del QR. rsvp.js (v1.3.8) lo lee de ahí: @font-face al documento y el resto dentro de su Shadow DOM. Un solo lugar para editarlo. El título del formulario sale
+     de formulario.textos.tituloForm (Panel); RSVP_TEXTOS es solo el valor por defecto de esta página. */
+  window.RSVP_CSS_URL = 'rsvp.html';
+  window.RSVP_TEXTOS = { tituloForm: CONFIG.rsvp.titulo };
+
+  /* ---------------------------------------------------------------- cuenta regresiva (código propio, sin librerías ni marcas) */
+  /* Números en la serif de la invitación y etiquetas en mayúsculas espaciadas, en blanco sobre el verde. Se dibuja dentro del recuadro
+     de 600 × 150 que Canva reservó para el iframe (Canva lo escala al 34 %). */
+  var CSS_CONTADOR = [
+    '.pyd-timer{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:2px;box-sizing:border-box;color:#fff;line-height:1;white-space:nowrap}',
+    '.pyd-timer .pt-in{display:flex;align-items:flex-start;transform-origin:50% 0}',
+    '.pyd-timer .pt-g{position:relative;flex:none;text-align:center;min-width:1.3em;font-size:70px}',
+    '.pyd-timer .pt-n{display:block;font:400 1em/1 YACkoGIT9qo_0,Georgia,serif;font-variant-numeric:tabular-nums lining-nums}',
+    '.pyd-timer .pt-l{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;font:700 26px/1 YACkoGIT9qo_0,Georgia,serif;letter-spacing:.05em;text-indent:.05em;opacity:.92}',
+    '.pyd-timer .pt-c{flex:none;display:block;font:400 58px/1 YACkoGIT9qo_0,Georgia,serif;padding:0 .42em;opacity:.6;margin-top:4px}'
+  ].join('\n');
+  function ponerContador(raiz) {
+    var C = CONFIG.contador, host = raiz.getElementById(C.id);
+    if (!host) return console.warn('[contador] No existe', C.id);
+    var caja = host.querySelector('div[style*="600px"]') || host;
+    caja.innerHTML = '';                                                 // aquí estaba el iframe de tickcounter
+    var destino = new Date(C.fecha).getTime(), grupos = [], et = C.etiquetas[LANG] || C.etiquetas.es;
+    var r = document.createElement('div'); r.className = 'pyd-timer notranslate'; r.setAttribute('role', 'timer'); r.setAttribute('translate', 'no');
+    var dentro = document.createElement('div'); dentro.className = 'pt-in'; r.appendChild(dentro);
+    for (var i = 0; i < 4; i++) {
+      if (i) { var c = document.createElement('span'); c.className = 'pt-c'; c.setAttribute('aria-hidden', 'true'); c.textContent = ':'; dentro.appendChild(c); }
+      var g = document.createElement('div'); g.className = 'pt-g';
+      var n = document.createElement('span'); n.className = 'pt-n'; n.setAttribute('aria-hidden', 'true'); n.textContent = '00';
+      var l = document.createElement('span'); l.className = 'pt-l'; l.setAttribute('aria-hidden', 'true'); l.textContent = et[i];
+      g.appendChild(n); g.appendChild(l); dentro.appendChild(g); grupos.push({ n: n, v: '' });
+    }
+    caja.appendChild(r);
+    function valores() { var t = Math.max(0, Math.floor((destino - Date.now()) / 1000)); return [Math.floor(t / 86400), Math.floor(t % 86400 / 3600), Math.floor(t % 3600 / 60), t % 60]; }
+    function ajustar() { dentro.style.transform = ''; var w = caja.clientWidth || 600, a = dentro.offsetWidth; if (a > w * .96) dentro.style.transform = 'scale(' + (w * .96 / a).toFixed(4) + ')'; }
+    function pintar() {
+      var v = valores(), cambio = false;
+      grupos.forEach(function (g, i) { var t = String(v[i]); if (t.length < 2) t = '0' + t; if (t !== g.v) { cambio = cambio || t.length !== g.v.length; g.n.textContent = t; g.v = t; } });
+      r.setAttribute('aria-label', v.map(function (x, i) { return x + ' ' + et[i].toLowerCase(); }).join(', '));
+      if (cambio) ajustar();
+    }
+    (function tic() { pintar(); setTimeout(tic, 1000 - (Date.now() % 1000) + 15); })();
+    ajustar(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
+  }
+
+  /* ---------------------------------------------------------------- INVITACIÓN: carga en segundo plano */
+  var puertaInv = (function () {
+    var abierta = false, cola = [];
+    window.addEventListener('invitacion:visible', function () { abierta = true; cola.splice(0).forEach(function (f) { f(); }); }, { once: true });
+    return function (fn) { abierta ? fn() : cola.push(fn); };
+  })();
+  var invListo = false, invFallo = null, tareaInv = null;
+  function iniciarInvitacion() {
+    if (tareaInv) return tareaInv;
+    tareaInv = tareaCanva().then(function () {
+      invListo = true;
+      cargarScripts([P.ruta('qr'), P.ruta('rsvp')]);                 // el RSVP queda para el final: está lejos de la 1.ª pantalla
+    }, function (e) { invFallo = e; console.error('[carga] invitación:', e); btnVer.textContent = tx('reintentar'); throw e; });
+    return tareaInv;
+  }
+  function tareaCanva() {
+    var archivo = CONFIG.invitacion[LANG] || CONFIG.invitacion.es, L;
+    return fetch(archivo).then(function (r) { if (!r.ok) throw new Error(archivo + ' → HTTP ' + r.status); return r.text(); })
+    .then(function (html) {
+      return enReposo(function () {
+        L = leerCanva(html);
+        prepararSeccionRsvp(L.doc);
+        /* parte A = hasta la sección del RSVP (recortada) · parte B = lo que sigue */
+        var cuerpoA = L.doc.body, cuerpoB = cuerpoA.cloneNode(true);
+        var secA = Array.prototype.slice.call(cuerpoA.querySelectorAll('section')), secB = Array.prototype.slice.call(cuerpoB.querySelectorAll('section'));
+        var k = secA.findIndex(function (s) { return s.id === CONFIG.rsvp.seccion; }); if (k < 0) k = secA.length - 1;
+        secA.forEach(function (s, i) { if (i > k) s.remove(); });
+        secB.forEach(function (s, i) { if (i <= k) s.remove(); });
+        var extra = CONFIG.enlaces.map(function (e) { return '\n#' + e.id + '{cursor:pointer}'; }).join('');
+        raices.a = montarCanva($('inv-a'), cuerpoA, L.css, CSS_CONTADOR + extra, 2);
+        raices.b = montarCanva($('inv-b'), cuerpoB, L.css, extra, 0);
+        ponerContador(raices.a);
+        $('fuentes-canva').textContent = unirFuentes(L.fuentes).join('\n');
+        return new Promise(requestAnimationFrame);
+      });
+    }).then(function () {
+      /* Para abrir solo hace falta lo que se ve primero: las 2 primeras secciones y las tipografías */
+      var imgs = [];
+      Array.prototype.slice.call(raices.a.querySelectorAll('section'), 0, 2).forEach(function (s) { imgs = imgs.concat(Array.prototype.slice.call(s.querySelectorAll('img'))); });
+      return Promise.all([Promise.all(imgs.map(esperarImg)), cargarFuentes(L.familias)]);
+    }).then(function () {
+      ['a', 'b'].forEach(function (c) {
+        ajustes[c] = Responsive.montar(raices[c], { anchoOriginal: CONFIG.anchoCanva, anchoMaximo: CONFIG.anchoMaximo, modo: 'ancho', selectorPaginaCanva: CONFIG.canva.selectorPagina });
+        Animacion.montar(raices[c], Object.assign({ cuandoVisible: puertaInv, selectorTexto: CONFIG.canva.selectorTexto }, soloExistentes(raices[c], CONFIG.anim[c])));
+        enlazarEventos(raices[c]);
+      });
+      medirRsvp();
+      return document.fonts && document.fonts.ready;
+    }).then(function () { reajustarTodo(); });
+  }
+  // Cada lista solo con los ids que existen en esta parte (A / B)
+  function soloExistentes(raiz, o) {
+    var r = {};
+    Object.keys(o).forEach(function (k) {
+      r[k] = Array.isArray(o[k]) ? o[k].filter(function (x) { return !!raiz.getElementById(typeof x === 'string' ? x : x.id); }) : o[k];
+    });
+    return r;
+  }
+  // El RSVP mide lo mismo que el lienzo escalado: --ancho-canva y --esc siguen al responsive
+  function medirRsvp() {
+    var w = Math.min($('inv-a').clientWidth || document.documentElement.clientWidth, CONFIG.anchoMaximo);
+    document.documentElement.style.setProperty('--ancho-canva', w + 'px');
+    document.documentElement.style.setProperty('--esc', (w / CONFIG.anchoCanva).toFixed(4));
+  }
+  function reajustarTodo() { medirRsvp(); ajustes.a && ajustes.a.reajustar(); ajustes.b && ajustes.b.reajustar(); }
+  window.addEventListener('resize', medirRsvp);
+  /* La tarjeta del RSVP entra (sube) al acercarse, cuando la invitación ya se ve */
+  puertaInv(function () {
+    var el = $('rsvp');
+    if (!window.IntersectionObserver) return el.classList.add('visible');
+    var io = new IntersectionObserver(function (en) { if (en.some(function (e) { return e.isIntersecting; })) { el.classList.add('visible'); io.disconnect(); } }, { threshold: .08 });
+    io.observe(el);
+  });
+
+  /* ---------------------------------------------------------------- carga: SOLO lo indispensable para mostrar el sobre */
+  var pDatos = cargarDatos().then(function () { pintarTarjeta(); });             // si llegan tarde, la tarjeta se actualiza sola
+  var tareaDatos = Promise.race([pDatos, new Promise(function (r) { setTimeout(r, DATOS_MAX_MS); })]).then(function () { avance('datos', 1); });
+  Promise.race([Promise.all([tareaSobre, tareaFuentes, tareaDatos, tareaMusica]), new Promise(function (res) { setTimeout(res, LIMITE_MS); })])
+    .then(function () { Object.keys(T).forEach(function (k) { avance(k, 1); }); });
+  var circ = $('anillo-avance'), pctTxt = $('anillo-pct'), C = 2 * Math.PI * 46;
+  circ.style.strokeDasharray = C.toFixed(2); circ.style.strokeDashoffset = C.toFixed(2);
+  var t0 = Date.now(), mostrado = 0;
+  (function tick() {
+    var obj = total();
+    mostrado = Math.min(obj, mostrado + Math.max(.004, (obj - mostrado) * .08));
+    circ.style.strokeDashoffset = (C * (1 - mostrado)).toFixed(2);
+    pctTxt.textContent = Math.round(mostrado * 100) + '%';
+    if (mostrado >= .999 && Date.now() - t0 >= MIN_MS) {
+      circ.style.strokeDashoffset = '0'; pctTxt.textContent = '100%';
+      setTimeout(function () {
+        $('cargador').classList.add('fuera');
+        encuadre(); pintarTarjeta();
+        setTimeout(function () {
+          gate.classList.add('lista');
+          setTimeout(function () { if (!abierta) gate.classList.add('lat-sello'); }, 2000);   // el lacre late mientras espera el toque
+        }, 300);
+        setTimeout(iniciarInvitacion, 450);                                   // ya se ve el sobre: ahora sí, la invitación en segundo plano
+        setTimeout(function () { var c = $('cargador'); c && c.parentNode && c.parentNode.removeChild(c); }, 1000);
+      }, 280);
+      return;
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  /* ---------------------------------------------------------------- SECUENCIA: toque → lacre → solapa → tarjeta → invitación */
+  var abierta = false, tarjetaVista = false, saliendo = false;
+  function abrirSobre() {
+    if (abierta || !gate.classList.contains('lista')) return;
+    abierta = true;
+    gate.classList.add('abriendo');
+    var m = getComputedStyle(selloLat).transform; gate.classList.remove('lat-sello');      // el latido se detiene sin «salto»
+    if (m && m !== 'none') { selloLat.style.transform = m; void selloLat.offsetWidth; selloLat.style.transition = 'transform .28s ease'; selloLat.style.transform = 'none'; }
+    gate.classList.add('abierto');                                                          // lacre, solapa, cámara, cabecera y tarjeta (CSS)
+    var listo = function () { if (tarjetaVista) return; gate.classList.add('boton'); btnVer.tabIndex = 0; tarjetaVista = true; ajustarNombre(); };
+    setTimeout(listo, E.boton * 1000); setTimeout(listo, E.maxMs);
+  }
+  sello.addEventListener('click', abrirSobre);
+  pista.addEventListener('click', abrirSobre);
+  env.addEventListener('click', function () { if (!abierta) abrirSobre(); });
+  tarjeta.addEventListener('click', function () { if (tarjetaVista) verInvitacion(); });
+  /* Fundido portada → invitación (cuadro a cuadro, opacidad en línea: nada la pisa) */
+  var suave = function (p) { return -(Math.cos(Math.PI * p) - 1) / 2; };
+  function animar(ms, paso, fin) {
+    var ini = performance.now(), hecho = false;
+    var terminar = function () { if (hecho) return; hecho = true; paso(1); fin && fin(); };
+    (function f(now) { if (hecho) return; var p = Math.min(1, (now - ini) / ms); paso(suave(p)); if (p < 1) requestAnimationFrame(f); else terminar(); })(ini);
+    setTimeout(terminar, ms + 1500);
+  }
+  var esperando = false;
+  function verInvitacion() {
+    if (saliendo) return;
+    if (invFallo) { location.reload(); return; }
+    sonar();                                                  // el toque del invitado permite la música (también en iPhone)
+    if (!invListo) {                                          // llegó antes de que terminara la carga: se espera sin perder el toque
+      if (esperando) return; esperando = true; btnVer.classList.add('espera');
+      iniciarInvitacion().then(function () { esperando = false; btnVer.classList.remove('espera'); verInvitacion(); },
+        function () { esperando = false; btnVer.classList.remove('espera'); btnVer.textContent = tx('reintentar'); });
+      return;
+    }
+    saliendo = true;
+    reajustarTodo();
+    var inv = $('invitacion'); inv.classList.add('visible'); inv.removeAttribute('aria-hidden');
+    hostP.style.setProperty('pointer-events', 'none', 'important');
+    var revelado = false;
+    animar(CONFIG.salida.ms, function (p) {
+      hostP.style.setProperty('opacity', (1 - p).toFixed(4), 'important');
+      if (!revelado && p >= CONFIG.salida.revelarEn) { revelado = true; revelar(); }
+    }, function () { if (!revelado) revelar(); hostP.parentNode && hostP.parentNode.removeChild(hostP); });
+  }
+  function revelar() {
+    document.documentElement.classList.remove('bloqueado');
+    window.scrollTo(0, 0);
+    window.__invitacionVisible = true;
+    window.dispatchEvent(new Event('invitacion:visible'));    // arranca animacion.js en las dos partes
+    btnMusica.classList.add('ver'); pintarMusica();
+    creditoAlFinal();
+    setTimeout(pistaScroll, 2200);
+  }
+  /* Gesto «desliza»: una sola vez, cuando la invitación ya se ve; se va al empezar a desplazarse (o a los 16 s) */
+  function pistaScroll() {
+    var el = $('pista-scroll'); if (!el || window.scrollY > 30) return;
+    $('ps-txt').textContent = tx('desliza');
+    el.hidden = false; void el.offsetWidth;
+    var sec = raices.a && raices.a.querySelector('section'), r = sec && sec.getBoundingClientRect();
+    if (r && r.bottom < window.innerHeight - 8) { el.style.bottom = 'auto'; el.style.top = Math.max(60, r.bottom - 16 - el.offsetHeight) + 'px'; }
+    el.classList.add('ver');
+    var fin = function () {
+      window.removeEventListener('scroll', alMover); window.removeEventListener('wheel', fin); window.removeEventListener('touchmove', fin); window.removeEventListener('keydown', fin);
+      clearTimeout(t); el.classList.remove('ver'); setTimeout(function () { el.hidden = true; }, 1000);
+    };
+    var alMover = function () { if (window.scrollY > 30) fin(); };
+    var t = setTimeout(fin, 16000);
+    window.addEventListener('scroll', alMover, { passive: true }); window.addEventListener('wheel', fin, { passive: true });
+    window.addEventListener('touchmove', fin, { passive: true }); window.addEventListener('keydown', fin);
+  }
+  /* Crédito «Hecho con amor»: discreto (corazón) a la IZQUIERDA. pyd-config.js lo muestra solo al llegar al final y lo oculta al subir. */
+  function creditoAlFinal() {
+    if (!P.credito || CONFIG.credito === 'oculto') return;
+    window.PYD_SIN_CREDITO = false;
+    P.credito({ modo: CONFIG.credito, lado: 'izquierda', lang: LANG });
+  }
+
+  /* ---------------------------------------------------------------- VENTANAS: guía de la ciudad y agendar */
+  var ventanaAbierta = null, foco = null;
+  function abrirVentana(v) {
+    if (ventanaAbierta === v) return;
+    if (ventanaAbierta) cerrarVentana(true);
+    foco = document.activeElement; ventanaAbierta = v;
+    v.hidden = false; void v.offsetWidth; v.classList.add('abierta');
+    document.documentElement.classList.add('modal');
+    var x = v.querySelector('.v-cerrar'); if (x) x.setAttribute('aria-label', tx('cerrar'));
+    var caja = v.querySelector('.v-caja'); caja.tabIndex = -1;
+    setTimeout(function () { try { caja.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    try { history.pushState({ ventana: v.id }, ''); } catch (e) {}                 // el botón «atrás» del celular cierra la ventana
+  }
+  function cerrarVentana(sinHistoria) {
+    var v = ventanaAbierta; if (!v) return;
+    ventanaAbierta = null; v.classList.remove('abierta');
+    document.documentElement.classList.remove('modal');
+    setTimeout(function () { if (ventanaAbierta !== v) v.hidden = true; }, 600);
+    if (!sinHistoria && history.state && history.state.ventana) { try { history.back(); } catch (e) {} }
+    if (foco && foco.focus) try { foco.focus({ preventScroll: true }); } catch (e) {}
+  }
+  window.addEventListener('popstate', function () { if (ventanaAbierta) cerrarVentana(true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ventanaAbierta) cerrarVentana(); });
+  ['v-guia', 'v-cal'].forEach(function (id) { $(id).addEventListener('click', function (e) { if (e.target.closest('[data-cerrar]')) cerrarVentana(); }); });
+
+  /* Guía: barra propia + 4 páginas de Canva. Cada página se carga la 1.ª vez que se abre (las demás, en segundo plano);
+     al cambiar de pestaña la nueva entra desde el lado que corresponde y la anterior se desliza al otro. «Inicio» = descubre. */
+  var G = { creada: false, actual: -1, pags: [] };
+  function crearGuia() {
+    if (G.creada) return; G.creada = true;
+    var barra = $('g-barra'), cont = $('g-paginas');
+    $('v-guia').setAttribute('aria-label', tx('guia'));
+    CONFIG.guia.forEach(function (g, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = g.t[LANG] || g.t.es; b.dataset.i = i;
+      b.addEventListener('click', function () { irA(i); });
+      barra.appendChild(b);
+      var pag = document.createElement('div'); pag.className = 'g-pag der'; pag.setAttribute('role', 'region'); pag.setAttribute('aria-label', g.t[LANG] || g.t.es);
+      var host = document.createElement('div'); host.className = 'canva-host'; pag.appendChild(host);
+      var carga = document.createElement('div'); carga.className = 'v-carga'; carga.innerHTML = '<i></i>'; pag.appendChild(carga);
+      cont.appendChild(pag);
+      G.pags.push({ cfg: g, pag: pag, host: host, carga: carga, tarea: null, boton: b });
+    });
+  }
+  function cargarPagina(i) {
+    var x = G.pags[i]; if (x.tarea) return x.tarea;
+    var archivo = x.cfg[LANG] || x.cfg.es, L, raiz;
+    x.tarea = fetch(archivo).then(function (r) { if (!r.ok) throw new Error(archivo + ' → HTTP ' + r.status); return r.text(); })
+      .then(function (html) {
+        L = leerCanva(html);
+        var menu = L.doc.querySelector('section'); if (menu) menu.remove();       // el menú de Canva: lo reemplaza la barra de arriba
+        raiz = montarCanva(x.host, L.doc.body, L.css, '', 1);
+        $('fuentes-guia').textContent += '\n' + unirFuentes(L.fuentes).join('\n');
+        raiz.addEventListener('click', function (e) {                // anclas internas del export (#page-…) no navegan
+          var a = e.target.closest && e.target.closest('a'); if (a && (a.getAttribute('href') || '').charAt(0) === '#') e.preventDefault();
+        });
+        Array.prototype.forEach.call(raiz.querySelectorAll('a[href^="http"]'), function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+        var imgs = Array.prototype.slice.call((raiz.querySelector('section') || raiz).querySelectorAll('img'));
+        return Promise.all([Promise.all(imgs.map(esperarImg)), cargarFuentes(L.familias)]);
+      }).then(function () {
+        x.ajuste = Responsive.montar(raiz, { anchoOriginal: CONFIG.anchoCanva, anchoMaximo: CONFIG.anchoMaximo, modo: 'ancho', selectorPaginaCanva: CONFIG.canva.selectorPagina });
+        x.carga.classList.add('fuera');
+        if (window.ResizeObserver) new ResizeObserver(function () { x.ajuste && x.ajuste.reajustar(); }).observe(x.pag);
+      }).catch(function (e) { console.error('[guía]', e); x.tarea = null; });
+    return x.tarea;
+  }
+  function irA(i) {
+    if (i === G.actual) { G.pags[i].pag.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    var ant = G.actual; G.actual = i;
+    G.pags.forEach(function (x, k) {
+      x.boton.setAttribute('aria-current', k === i ? 'page' : 'false');
+      x.pag.classList.toggle('actual', k === i);
+      x.pag.classList.toggle('izq', k !== i && k < i);
+      x.pag.classList.toggle('der', k !== i && k > i);
+      x.pag.inert = k !== i;
+    });
+    if (ant < 0) { G.pags[i].pag.style.transition = 'none'; void G.pags[i].pag.offsetWidth; G.pags[i].pag.style.transition = ''; }   // la 1.ª vez entra con la ventana
+    G.pags[i].pag.scrollTop = 0;
+    cargarPagina(i).then(function () {
+      var x = G.pags[i]; x.ajuste && x.ajuste.reajustar();
+      if (ant < 0) enReposo(function () { G.pags.forEach(function (y, k) { if (k !== i) cargarPagina(k); }); });
+    });
+  }
+  function abrirGuia() {
+    crearGuia(); abrirVentana($('v-guia'));
+    irA(0);                                                          // siempre abre en «Inicio» (descubre)
+  }
+
+  /* Agendar: el mismo «Agregar al calendario» de la tarjeta QR (rsvp.js › RSVP_CALENDARIO: título, horario, lugar y detalle del panel,
+     en el idioma del invitado, con su link y sus pases). Si el RSVP aún no cargó, se arma con la configuración leída al inicio. */
+  $('cal-t').textContent = tx('calT'); $('cal-s').textContent = tx('calS'); $('cal-ics-t').textContent = tx('calIcs'); $('cal-no').textContent = tx('calNo');
+  function calRespaldo() {
+    var Ev = ((proyecto || {}).tarjeta || {}).evento || {}, X = (Ev.idiomas || {})[LANG] || {};
+    if (!Ev.inicio) return null;
+    var utc = function (iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+    var fin = Ev.fin || new Date(new Date(Ev.inicio).getTime() + 6 * 3600e3).toISOString();
+    var url = location.origin + location.pathname + (CODIGO ? '?to=' + CODIGO + '&lang=' + LANG : '?lang=' + LANG);
+    return { titulo: X.titulo || Ev.titulo || 'Melisa & Régis', inicio: utc(Ev.inicio), fin: utc(fin), lugar: X.lugar || Ev.lugar || '', detalle: (X.detalle || Ev.detalle || '') + '\n\n' + url };
+  }
+  function abrirCalendario() {
+    abrirVentana($('v-cal'));
+  }
+  $('cal-google').addEventListener('click', function () {
+    var R = window.RSVP_CALENDARIO;
+    if (R && R.disponible && R.disponible()) R.google();
+    else { var e = calRespaldo(); if (e) window.open('https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: e.titulo, dates: e.inicio + '/' + e.fin, details: e.detalle, location: e.lugar }).toString(), '_blank', 'noopener'); }
+    cerrarVentana();
+  });
+  $('cal-ics').addEventListener('click', function () {
+    var R = window.RSVP_CALENDARIO;
+    if (R && R.disponible && R.disponible()) R.ics();
+    else {
+      var e = calRespaldo(); if (e) {
+        var esc = function (s) { return String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, '\\$&'); };
+        var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//parteydetalles//boda//ES', 'BEGIN:VEVENT', 'UID:' + (CODIGO || 'general') + '-' + e.inicio + '@parteydetalles.com',
+                   'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), 'DTSTART:' + e.inicio, 'DTEND:' + e.fin, 'SUMMARY:' + esc(e.titulo), 'LOCATION:' + esc(e.lugar),
+                   'DESCRIPTION:' + esc(e.detalle), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = 'boda.ics'; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }
+    }
+    cerrarVentana();
+  });
+
+  /* ---------------------------------------------------------------- botones dentro de Canva */
+  function enlazarEventos(raiz) {
+    raiz.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a'), h = a ? a.getAttribute('href') || '' : '';
+      var dest = CONFIG.enlaces.find(function (x) { return e.target.closest && e.target.closest('#' + x.id); });
+      if (dest) { e.preventDefault(); e.stopPropagation(); if (dest.accion === 'guia') abrirGuia(); else if (dest.accion === 'calendario') abrirCalendario(); return; }
+      if (a && h.charAt(0) === '#') e.preventDefault();               // anclas internas del export (#page-1…)
+      else if (a && /^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; }
+    });
+  }
+  window.MR = { abrirGuia: abrirGuia, abrirCalendario: abrirCalendario, audio: audio, lang: LANG };   // (para probar desde la consola)
+})();
+</script>
+</body>
+</html>
