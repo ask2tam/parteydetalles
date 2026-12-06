@@ -31,11 +31,15 @@ style.innerHTML = `
   opacity: 0 !important;
   transform: translateY(-32px) !important;
   transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  will-change: opacity, transform;
+  /* v1.3.8 · iPhone (WebKit): cada letra animada es una capa propia y WebKit la recorta a la altura que declara la fuente; los trazos
+     de las caligráficas (nombres, títulos) que salen de esa caja se veían cortados. El relleno amplía la capa sin mover el texto
+     (el margen negativo lo compensa) y ya no se usa will-change (mantenía la capa recortada para siempre). */
+  padding: .45em .3em !important;
+  margin: -.45em -.3em !important;
 }
 .canva-anim-item.visible {
   opacity: 1 !important;
-  transform: translateY(0) !important;
+  transform: none !important;
 }
 `;
 
