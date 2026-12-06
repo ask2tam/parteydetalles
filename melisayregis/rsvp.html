@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="format-detection" content="telephone=no">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <meta name="robots" content="noindex">
 <title>RSVP</title>
 <!-- Icono del RSVP (sobre con confirmación y lacre de corazón, colores de la marca). Vive en el motor: igual para todos los eventos. -->
@@ -76,12 +76,14 @@
   padding:calc(74px*var(--mv,1)) calc(50px*var(--mh,1)) calc(64px*var(--mv,1)) calc(58px*var(--mh,1))!important;justify-content:flex-start!important}
 .titulo-form{margin:0 calc(-30px*var(--mh,1)) 18px calc(-38px*var(--mh,1));font:400 30.5px/40.6px "YAHaFN2b6n0_0",cursive!important;color:#34493A;text-wrap:balance}
 /* el marco en 4 piezas: arriba · tramo que se repite · adornos laterales (al centro) · abajo */
-.rsvp-raiz .fondo-caja{display:block!important;opacity:1!important;z-index:-1!important;border-radius:0!important;overflow:visible!important;container-type:inline-size;
-  background:url(assets/rsvp_marco_sup.webp) 0 0/100% auto no-repeat,url(assets/rsvp_marco_inf.webp) 0 100%/100% auto no-repeat!important}
-.fondo-caja .fc-c{inset:auto 0!important;top:calc(100cqw*120/372 - 1px)!important;bottom:calc(100cqw*110/372 - 1px)!important;opacity:1!important;
-  display:grid!important;grid-template-rows:1fr calc(100cqw*79/372) 1fr;background:url(assets/rsvp_marco_orn.webp) 0 50%/100% auto no-repeat!important}
-.fondo-caja .fc-c::before,.fondo-caja .fc-c::after{content:"";background:url(assets/rsvp_marco_med.webp) 0 0/100% auto repeat-y}
-.fondo-caja .fc-c::after{grid-row:3;background-position:0 100%}
+.rsvp-raiz .fondo-caja{display:flex!important;flex-direction:column;opacity:1!important;z-index:-1!important;border-radius:0!important;overflow:visible!important;background:none!important}
+/* v1.3.8 · el marco en 3 franjas apiladas: arriba (adorno + esquinas) · centro que crece (tramo repetido + adornos laterales al medio) · abajo.
+   Alturas de las franjas con padding en % del ancho (funciona en todos los navegadores; antes usaba unidades cqw, que en iPhone recortaban el marco) */
+.rsvp-raiz .fondo-caja::before,.rsvp-raiz .fondo-caja::after{content:"";display:block;flex:none;background-repeat:no-repeat;background-size:100% 100%}
+.rsvp-raiz .fondo-caja::before{padding-top:32.258%;background-image:url(assets/rsvp_marco_sup.webp)}
+.rsvp-raiz .fondo-caja::after{order:9;padding-top:29.570%;background-image:url(assets/rsvp_marco_inf.webp)}
+.rsvp-raiz .fondo-caja .fc-c{position:relative!important;inset:auto!important;display:block!important;flex:1 1 auto;min-height:0;margin:-1px 0;opacity:1!important;
+  background:url(assets/rsvp_marco_orn.webp) 0 50%/100% auto no-repeat,url(assets/rsvp_marco_med.webp) 0 0/100% auto repeat-y!important}
 .fondo-caja .fc-i,.fondo-caja .fc-f{display:none!important}
 /* tipografías y medidas de la maqueta: etiquetas 18 px en negrita oliva · campos 39.6 px redondeados · botón verde 186 × 30 */
 label,.lbl,details.mensaje>summary{font:700 calc(18px*var(--fz,1))/1.36 "YACkoGIT9qo_0",Georgia,serif!important;color:#707861!important;margin-bottom:8px}
