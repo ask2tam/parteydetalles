@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es" class="bloqueado notranslate" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="theme-color" content="#6D1221">
+<title>Maria Isabel &amp; Jorge Germán · ¡Nos casamos!</title>
+<meta name="description" content="Te invitamos a nuestra boda · Sábado 30 de enero de 2027 · Pachacámac.">
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Maisa &amp; Joman · ¡Nos casamos!" />
+<meta property="og:description" content="Te invitamos a nuestra boda · Sábado 30 de enero de 2027 · Pachacámac." />
+<meta property="og:image" content="https://bodas.parteydetalles.com/maisayjoman/miniatura.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<link rel="icon" href="favicon.ico" type="image/x-icon"/>
+<!-- @@FUENTES-PORTADA@@ (lo escribe optimizar_assets.py) -->
+<link rel="preload" as="font" type="font/woff2" href="assets/b95aa1fdcb09e09615227815961b914b.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/16dd2dcfe71699df88460930a5a01880.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/0743cdc51a754dc639c6061379b9a83b.woff2" crossorigin>
+<style id="fuentes-portada">
+@font-face{font-family:"YACkoGIT9qo_0";font-weight:400;font-style:normal;font-display:block;src:url(assets/b95aa1fdcb09e09615227815961b914b.woff2) format("woff2")}
+@font-face{font-family:"YAFcfpOrSqI_0";font-weight:400;font-style:normal;font-display:block;src:url(assets/16dd2dcfe71699df88460930a5a01880.woff2) format("woff2")}
+@font-face{font-family:"YAHOz13BGw0_0";font-weight:400;font-style:normal;font-display:block;src:url(assets/0743cdc51a754dc639c6061379b9a83b.woff2) format("woff2")}
+</style>
+<!-- @@/FUENTES-PORTADA@@ -->
+<style id="fuentes-canva"></style><!-- @font-face de Canva (Chrome los ignora dentro de un Shadow DOM): se copian aquí, unidos por archivo -->
+<style>
+  /* Paleta del diseño (Canva): vino #6D1221 · salvia #8DA38E / #6D8375 · crema #FFFBF4 */
+  :root { --vino:#6D1221; --vino-osc:#57101B; --salvia:#8DA38E; --salvia-osc:#6D8375; --crema:#FFFBF4; }
+  * { -webkit-tap-highlight-color:transparent; box-sizing:border-box; }   /* solo alcanza el documento (botones, ventanas, cargador) */
+  html, body { margin:0; padding:0; background:var(--crema); }
+  html:not(.bloqueado) { scrollbar-gutter:stable; }                       /* mientras se ve la portada no se reserva la franja de la barra */
+  html.bloqueado, html.bloqueado body { overflow:hidden !important; }
+  html.bloqueado body { touch-action:none; }
+
+  /* ---------- Hosts de los 2 diseños de Canva (cada uno con su Shadow DOM) ---------- */
+  #invitacion-host { position:relative; visibility:hidden; }             /* maquetada desde el inicio; se pinta al abrir el sello */
+  #invitacion-host.visible { visibility:visible; }
+  /* La portada cubre la pantalla; a los lados (pantallas anchas) continúa el mismo papel floral de Canva (imagen al 35 % sobre blanco) */
+  #portada-host { position:fixed; inset:0; z-index:100; overflow:hidden;
+                  background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.65)), url("assets/59d9d62f42fac1fdf8bb992c53651e41.webp") center/cover no-repeat, #fff;
+                  transition:opacity 1.6s ease, filter 1.6s ease; }
+  #portada-host.fuera { opacity:0; filter:blur(4px); pointer-events:none; }
+
+  /* ---------- Botón de música (vino + crema, anillo salvia) ---------- */
+  #musica-btn { position:fixed; right:calc(16px + env(safe-area-inset-right)); bottom:calc(16px + env(safe-area-inset-bottom)); z-index:300;
+                width:48px; height:48px; padding:0; border-radius:50%; border:1.5px solid rgba(255,251,244,.75); background:var(--vino); color:var(--crema);
+                display:none; place-items:center; cursor:pointer; box-shadow:0 0 0 3px rgba(141,163,142,.55), 0 6px 16px rgba(60,10,20,.35);
+                opacity:0; transform:scale(.6); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1), background .2s ease; }
+  #musica-btn.mostrar { display:grid; }
+  #musica-btn.activo { opacity:1; transform:none; }
+  #musica-btn:hover { background:var(--vino-osc); }
+  #musica-btn:focus-visible { outline:2px solid var(--salvia-osc); outline-offset:4px; }
+  #musica-btn svg { display:block; }
+  .barras { display:flex; align-items:flex-end; gap:3px; height:18px; }
+  .barras i { display:block; width:3px; height:100%; border-radius:2px; background:currentColor; transform-origin:50% 100%; animation:eq 1.1s ease-in-out infinite; }
+  .barras i:nth-child(2) { animation-delay:-.45s; } .barras i:nth-child(3) { animation-delay:-.8s; } .barras i:nth-child(4) { animation-delay:-.2s; }
+  @keyframes eq { 0%,100% { transform:scaleY(.3); } 25% { transform:scaleY(1); } 50% { transform:scaleY(.55); } 75% { transform:scaleY(.85); } }
+  #musica-btn.pausado .barras { display:none; }
+  #musica-btn:not(.pausado) #ico-off { display:none; }
+
+  /* ---------- «Agendar recordatorio» (mismo evento que la tarjeta QR: Google Calendar o .ics) ---------- */
+  #cal-modal { position:fixed; inset:0; z-index:400; display:grid; place-items:end center; padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+               background:rgba(43,12,18,.45); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+               opacity:0; visibility:hidden; transition:opacity .3s ease, visibility 0s linear .3s; }
+  #cal-modal.abierto { opacity:1; visibility:visible; transition:opacity .3s ease, visibility 0s; }
+  @media (min-width:600px) { #cal-modal { place-items:center; } }
+  .cal-caja { width:min(100%,360px); background:var(--crema); border-radius:20px; padding:22px 18px 16px; text-align:center; color:var(--vino);
+              box-shadow:0 24px 60px rgba(40,8,16,.35); border:1px solid rgba(141,163,142,.5);
+              transform:translateY(24px); transition:transform .35s cubic-bezier(.2,.8,.2,1); font-family:Georgia,'Times New Roman',serif; }
+  #cal-modal.abierto .cal-caja { transform:none; }
+  .cal-caja h2 { margin:0; font-weight:400; font-size:21px; letter-spacing:.02em; }
+  .cal-caja p { margin:6px 0 16px; font-size:13.5px; color:var(--salvia-osc); line-height:1.4; }
+  .cal-caja button { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:46px; margin:0 0 8px; padding:10px 14px;
+                     border-radius:999px; border:1.5px solid var(--vino); background:transparent; color:var(--vino); cursor:pointer;
+                     font:500 14.5px/1.2 Georgia,'Times New Roman',serif; letter-spacing:.03em; transition:background .2s, color .2s; }
+  .cal-caja button.prin { background:var(--vino); color:var(--crema); }
+  .cal-caja button:hover { background:var(--vino-osc); border-color:var(--vino-osc); color:var(--crema); }
+  .cal-caja button.cerrar { border-color:transparent; color:var(--salvia-osc); min-height:38px; margin:4px 0 0; }
+  .cal-caja button.cerrar:hover { background:rgba(141,163,142,.15); color:var(--salvia-osc); border-color:transparent; }
+  .cal-caja button:focus-visible { outline:2px solid var(--salvia-osc); outline-offset:2px; }
+  .cal-caja svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ---------- Aviso breve (p. ej. «la playlist estará lista muy pronto») ---------- */
+  #aviso { position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:350; max-width:calc(100vw - 32px); padding:11px 18px;
+           border-radius:999px; background:var(--vino); color:var(--crema); font:400 14px/1.3 Georgia,'Times New Roman',serif; text-align:center;
+           box-shadow:0 10px 26px rgba(40,8,16,.3); transform:translate(-50%,16px); opacity:0; pointer-events:none; transition:opacity .3s, transform .35s cubic-bezier(.2,.8,.2,1); }
+  #aviso.ver { opacity:1; transform:translate(-50%,0); }
+
+  /* ---------- Pantalla de carga (crema + anillo vino) ---------- */
+  #cargador { position:fixed; inset:0; z-index:1000; background:var(--crema); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+              transition:opacity .9s ease, visibility 0s linear .9s; }
+  #cargador.fuera { opacity:0; visibility:hidden; pointer-events:none; }
+  .anillo { position:relative; width:104px; height:104px; }
+  .anillo svg { width:100%; height:100%; display:block; transform:rotate(-90deg); }
+  .anillo circle { fill:none; stroke-width:3; }
+  .anillo .riel { stroke:rgba(141,163,142,.3); }
+  .anillo .avance { stroke:var(--vino); stroke-linecap:round; }
+  .anillo .pct { position:absolute; inset:0; display:grid; place-items:center; color:var(--vino); font:400 19px/1 Georgia,'Times New Roman',serif; letter-spacing:.04em; }
+  .cargador-txt { color:var(--salvia-osc); font:400 11px/1.4 Georgia,'Times New Roman',serif; letter-spacing:.3em; text-transform:uppercase; text-align:center; padding:0 24px; }
+</style>
+</head>
+<body>
+
+<audio id="musica" src="assets/musica.mp3" preload="auto" loop></audio>
+
+<div id="invitacion-host" class="notranslate" translate="no"></div>
+<div id="portada-host" class="notranslate" translate="no"></div>
+
+<button id="musica-btn" type="button" aria-label="Pausar música">
+  <span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <svg id="ico-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+</button>
+
+<div id="cal-modal" role="dialog" aria-modal="true" aria-labelledby="cal-titulo">
+  <div class="cal-caja">
+    <h2 id="cal-titulo">Agendar recordatorio</h2>
+    <p>Sábado 30 de enero de 2027 · 3:30 p.&nbsp;m.<br>Pachacámac</p>
+    <button type="button" class="prin" id="cal-google"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.8v3.4M16 2.8v3.4"/><path d="M9 14.5l2 2 4-4"/></svg>Google Calendar</button>
+    <button type="button" id="cal-ics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>Apple / Outlook / otros (.ics)</button>
+    <button type="button" class="cerrar" id="cal-cerrar">Cerrar</button>
+  </div>
+</div>
+
+<div id="aviso" role="status" aria-live="polite"></div>
+
+<div id="cargador" role="status" aria-live="polite">
+  <div class="anillo">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="riel" cx="50" cy="50" r="46"/><circle class="avance" id="anillo-avance" cx="50" cy="50" r="46"/></svg>
+    <div class="pct" id="anillo-pct">0%</div>
+  </div>
+  <div class="cargador-txt" id="cargador-txt">Preparando tu invitaci&oacute;n</div>
+</div>
+
+<script src="../v1/assets/pyd-config.js"></script>
+<script src="../v1/assets/responsive.js"></script>
+<script src="../v1/assets/animacion.js"></script>
+<script>
+(function () {
+  'use strict';
+  history.scrollRestoration = 'manual';
+
+  /* =============================== CONFIGURACIÓN · maisayjoman =============================== */
+  var CONFIG = {
+    anchoCanva: 485, anchoMaximo: 600,                       // ancho del lienzo de Canva (px) y tope en pantallas grandes (lo lee también optimizar_assets.py)
+    fuentesPortada: 'YACkoGIT9qo_0:400;YAFcfpOrSqI_0:400;YAHOz13BGw0_0:400',   // tipografías de la portada (optimizar_assets.py las precarga)
+    canva: { selectorPagina: 'div.ZRRuDw', selectorTexto: '.U7wOwg' },   // clases de ESTA exportación de Canva (cambian en cada exportación)
+    sello: '__id8',                                           // sello de lacre de la portada (abre la invitación)
+    latido: { duracion: 1.8, retraso: 3.9, escala: 1.12 },    // latido «lub-dub» del sello (empieza cuando termina la entrada de la portada)
+    pases: { param: 'pase', max: 30 },                        // index.html?pase=3 → «PASE PARA ( 3 ) PERSONAS.» · vacío / 1 / inválido → «( 1 ) PERSONA.»
+    contador: { id: 'LB9QmsqW6X4kbLHx', fecha: '2027-01-30T15:30:00-05:00' },   // recuadro del iframe de tickcounter → cuenta regresiva propia
+    parallax: { inicio: 'LB5PdQ1NNjy0zf99', fin: 'LBK74zn6BKZ1NNgC', velocidad: .3, recorrido: 90, escalaFin: 1.12 },
+    cancion: '',                                              // ← PENDIENTE: link de la playlist («Agrega aquí tu canción»). Vacío = aviso «muy pronto»
+    evento: {                                                 // «Agendar recordatorio» (mismo formato que la tarjeta QR del RSVP: Google Calendar o .ics)
+      titulo: 'Boda Maria Isabel & Jorge Germán 💍💕',
+      inicio: '2027-01-30T15:30:00-05:00', fin: '2027-01-30T23:00:00-05:00', zona: 'America/Lima',
+      lugar: 'Parroquia Santísimo Salvador, Jr. Comercio, Plaza de Armas de Pachacámac',
+      detalle: 'Sábado 30 de enero 2027 3:30 – 11:00 PM\n¡Nuestro gran día ha llegado! ✨\nEstaremos muy contentos de compartirlo contigo. ¡Te esperamos! 🥂\n' +
+               'Maria Isabel & Jorge Germán 🌹\nCeremonia: Parroquia Santísimo Salvador - Pachacámac\nRecepción: Fundo Casablanca, Pachacamac',
+      archivo: 'boda-maisa-joman.ics'
+    }
+  };
+  var MAPS_CEREMONIA = 'https://maps.app.goo.gl/9F7vk4oyL3rRWeBN9', MAPS_RECEPCION = 'https://maps.app.goo.gl/YtiHPSgccPhGzXV56', FORMS = 'https://forms.gle/gr4qSa3GiymZvgQ87';
+  /* Botones de Canva → acción. Toda la píldora es tocable (no solo las letras): fondo, icono y texto. */
+  var ENLACES = {
+    LBcXW9f4274pLsv5: 'calendario', LBRVQW4cC992pHXd: 'calendario', LBlLM1DKRP6fJ8jN: 'calendario',                // Agendar recordatorio
+    LBQg0rgVygc7gpHF: MAPS_CEREMONIA, LBwVfsY8nTCFLGNl: MAPS_CEREMONIA,                                             // Ver ubicación · ceremonia
+    LB4CRYHhq0nMKhbZ: MAPS_RECEPCION, LB9pB6MsK1frQm8y: MAPS_RECEPCION,                                             // Ver ubicación · recepción
+    LBjzPLPR52GMfpGQ: FORMS, LBHrrbrN8Bh7k6kQ: FORMS,                                                               // Confirma aquí (Google Forms)
+    LBQHwZ94dBQV9kpV: 'cancion', LBqmY4gpzqXLYsyK: 'cancion', LBhGXQH5BCP598bs: 'cancion', LBLDDfs61xFTC51c: 'cancion', // «+ Agrega aquí tu canción»
+    LBhymZflgxBnQk57: 'cancion'                                                                                     // reproductor con «play»
+  };
+
+  /* Animaciones (animacion.js). Criterio: cada bloque entra primero (tarjeta / fondo), luego su título (letra por letra),
+     su texto (palabra por palabra), los dibujos se acercan (zoom), los adornos entran desde su lado y los botones al final.
+     Fotos a sangre: inicio y final con «alejar» + parallax; las intermedias con fundido. «retrasos» escalona lo que entra a la vez. */
+  var DISENOS = {
+    portada: { url: 'portada.html', host: 'portada-host', resp: { anchoOriginal: 485, anchoMaximo: 600, modo: 'cubrir', anclaY: .5 },
+      anim: { duracion: 2.2, umbral: .05,
+        arribaAbajo: ['LBc2YtsyZSj1tjtT'],                                  // ¡NOS CASAMOS!
+        izquierdaADerecha: ['LBk2hTknN0nn6JRJ'],                            // Maisa
+        derechaAIzquierda: ['LB0MdNqRWL6wGczL'],                            // Joman
+        zoom: ['LBl5sswTwF7Rnjlj', '__id8', 'LBzxnWqzXJyvdYxt'],             // & · sello · flores del sello
+        abajoArriba: ['LBplsBXschYDdGkR', 'LBj0LQHGDgkMpSMw'] },            // sobre · «Usted tiene reservado…»
+      retrasos: { LBk2hTknN0nn6JRJ: .25, LBl5sswTwF7Rnjlj: .55, LB0MdNqRWL6wGczL: .75, LBplsBXschYDdGkR: 1, __id8: 1.5, LBzxnWqzXJyvdYxt: 1.75, LBj0LQHGDgkMpSMw: 2 } },
+
+    invitacion: { url: 'invitacion.html', host: 'invitacion-host', resp: { anchoOriginal: 485, anchoMaximo: 600, modo: 'ancho' },
+      anim: { duracion: 5, umbral: .2, alejarZoom: 1.18, alejarDuracion: 12, alejarUmbral: .05,
+        alejar: ['LB5PdQ1NNjy0zf99', 'LBK74zn6BKZ1NNgC'],                  // foto inicial y final (+ parallax)
+        fundido: ['LBp6pGyCTgmtnkx3', 'LBpR6FjyKLKRTybZ', 'LBrLGxrCr80Sdsg4', // fotos intermedias
+                  'LB9HDwNmMGLsZC7j',                                       // sobre salvia
+                  'LB9QmsqW6X4kbLHx',                                       // cuenta regresiva propia
+                  'LBjGMxHm0Svk7L2g',                                       // línea del timing
+                  'LBw950TBdXRxHMqt'],                                      // cuentas bancarias (se leen completas)
+        textos: [
+          { id: 'LBFc7mnJ6Zl8jxVK', tipo: 'letras', velocidad: 70 },        // ¡NOS CASAMOS!
+          { id: 'LB8FcXcGrCFw5DXT', tipo: 'palabras', velocidad: 120 },     // Con la bendición de Dios…
+          { id: 'LBXRzbnvhRQYJPqk', tipo: 'palabras', velocidad: 160 },     // «Siempre tuyo…»
+          { id: 'LBHGkkkmTXglCq2M', tipo: 'letras', velocidad: 110 },       // Maisa
+          { id: 'LBNdLCQTqRYGzKK4', tipo: 'letras', velocidad: 110 },       // Joman
+          { id: 'LBCJ0v3bw1DQzDgK', tipo: 'letras', velocidad: 90 },        // FALTAN
+          { id: 'LB1fHF3S5k1LWVz0', tipo: 'letras', velocidad: 80 },        // ceremonia
+          { id: 'LBHhV7gjlLfW39zY', tipo: 'letras', velocidad: 80 },        // recepción
+          { id: 'LBDMTm5y2XXjxx37', tipo: 'letras', velocidad: 80 },        // DRESS CODE
+          { id: 'LBjcgRDbPwhvMFpZ', tipo: 'palabras', velocidad: 200 },     // elegante
+          { id: 'LBGL6MVgcH6g4nZB', tipo: 'palabras', velocidad: 80 },      // colores reservados para la novia
+          { id: 'LBgds8ZNvrdkMbC2', tipo: 'letras', velocidad: 90 },        // TIMING
+          { id: 'LBDpJ7MHnpBgKZQD', tipo: 'palabras', velocidad: 110 },     // Ayúdanos a crear la playlist…
+          { id: 'LBgXJKXSKf2bXl5p', tipo: 'letras', velocidad: 90 },        // regalos
+          { id: 'LBYvksjZYf69QdN6', tipo: 'palabras', velocidad: 70 },      // Tu presencia es nuestro mayor regalo…
+          { id: 'LBnYTPDjCvNxxrxn', tipo: 'palabras', velocidad: 90 },      // Amamos a los niños…
+          { id: 'LBtrMv5QNy9hqlzP', tipo: 'palabras', velocidad: 170 },     // por favor confirma tu asistencia
+          { id: 'LBLH456h3shV1KK0', tipo: 'letras', velocidad: 95 }         // ¡Los esperamos!
+        ],
+        arribaAbajo: ['LBL9vhmpm6zPrHjn', 'LBSJjgtS4y5kzfjv',             // monogramas (foto inicial y final)
+                      'LBCq7FNt99FkZDZS'],                                 // rosas del timing
+        izquierdaADerecha: ['LBPMLcZpTVj7pwNK', 'LB27QzCPZ7Dmzk8N',       // padres de la novia
+                            'LB8VRTdyNPsq8jNs',                            // Ellos: traje formal
+                            'LBCg0qmhls0x4sVN', 'LBBRK3zBkKRnMMgF', 'LBDdgbqvnXJJ4zL3', 'LBkYHCmFHBLBdx5x', 'LBVMWyjSwySwr5bK'],   // iconos del timing
+        derechaAIzquierda: ['LBHTrJGt5zftqMkl', 'LB0h9tsn4KkG8MN8',       // padres del novio
+                            'LB67Nrl8Qvwt4RRr',                            // Ellas: vestido largo
+                            'LBxSBjLS6pg1jQzG',                            // rosas del dress code
+                            'LBZDjbx5x3Y0QhY5', 'LBNMrbfTnDWbpJNX', 'LB8d1GstXX978Vf8', 'LBnxMXm0Lfv9VxMK', 'LBQWgkLGzcktSVlS'],   // horas del timing
+        abajoArriba: ['LBHS87ylttTtWLcn',                                 // tarjeta que sale del sobre
+                      'LBc346pnzRdB6Jsw',                                  // recuadro salvia de la cuenta regresiva
+                      'LBcXW9f4274pLsv5', 'LBRVQW4cC992pHXd', 'LBlLM1DKRP6fJ8jN',   // botón Agendar
+                      'LBsfjR5WM5MXLFfQ',                                  // tarjeta ceremonia / recepción
+                      'LB1FvtJ26Njsg6SP', 'LBssKbcr7W4FBX07', 'LBR3fkQrnmyyWQxf',   // datos de la ceremonia
+                      'LBDK18gVc6VyxWNZ', 'LBfxSGxrRYfx0784', 'LBxTL2Q4mGjsdn4C',   // datos de la recepción
+                      'LBST68xDLlNMPNll',                                  // tarjeta del timing
+                      'LBhymZflgxBnQk57',                                  // reproductor
+                      'LByqYT7cs2rhH3W9',                                  // tarjeta de regalos
+                      'LBn1f7YvSsVCqrQ2', 'LBmjcLh33tK6qYwh'],             // bloque «Confirma tu asistencia»
+        zoom: ['LBfwKB2pVnMZczPw',                                        // ramita de eucalipto
+               'LBsN3NQpGj78752v', 'LBKnwDh7TKBWFRLq',                     // sello y flores de la tarjeta
+               'LBNJH6YS9xfmqtgH',                                         // &
+               'LByVyryX6lnsv3bj',                                         // fecha 30 · ENERO · 2027
+               'LBQ2WxJ6xLPxhMjH', 'LBsXzY2wpYYgWs16', 'LBs4XKZGll949bVN', // sello y dibujos de ceremonia / recepción
+               'LBQg0rgVygc7gpHF', 'LBwVfsY8nTCFLGNl', 'LB4CRYHhq0nMKhbZ', 'LB9pB6MsK1frQm8y',   // Ver ubicación
+               'LBwfQJvcrw7CxPXs', 'LBGpfQ9QFwSxyQgr',                     // papel y dibujo del dress code
+               'LBdnRvHThVNKBrJQ', 'LBqwbNqYZ6VC9mB4', 'LB9zqwZxk4YCtmJN', 'LB3FB04Rzgy7NZNy', 'LBjrJyJsbV0b4JMm',   // puntos del timing
+               'LB4z2cX5Kz1ydLyP',                                         // eucalipto de la playlist
+               'LBQHwZ94dBQV9kpV', 'LBqmY4gpzqXLYsyK', 'LBhGXQH5BCP598bs', 'LBLDDfs61xFTC51c',   // «+ Agrega aquí tu canción»
+               'LBn2X2R7x0ppVdql', 'LB252JWFflZLSssL', 'LByXZjmJNQVrwx2q', // sello de regalos, regalos, champaña
+               'LBjzPLPR52GMfpGQ', 'LBHrrbrN8Bh7k6kQ'] },                  // botón «Confirma aquí»
+      retrasos: { LB27QzCPZ7Dmzk8N: .2, LB0h9tsn4KkG8MN8: .2, LBHS87ylttTtWLcn: .35, LBsN3NQpGj78752v: .9, LBKnwDh7TKBWFRLq: 1.1, LBNJH6YS9xfmqtgH: .45,
+                  LByVyryX6lnsv3bj: .3, LBcXW9f4274pLsv5: .5, LBRVQW4cC992pHXd: .5, LBlLM1DKRP6fJ8jN: .5, LB9QmsqW6X4kbLHx: .35,
+                  LBQ2WxJ6xLPxhMjH: .5, LBssKbcr7W4FBX07: .15, LBR3fkQrnmyyWQxf: .3, LBfxSGxrRYfx0784: .15, LBxTL2Q4mGjsdn4C: .3,
+                  LBxSBjLS6pg1jQzG: .45, LB67Nrl8Qvwt4RRr: .2, LBCq7FNt99FkZDZS: .4,
+                  LBZDjbx5x3Y0QhY5: .2, LBNMrbfTnDWbpJNX: .2, LB8d1GstXX978Vf8: .2, LBnxMXm0Lfv9VxMK: .2, LBQWgkLGzcktSVlS: .2,
+                  LBdnRvHThVNKBrJQ: .1, LBqwbNqYZ6VC9mB4: .1, LB9zqwZxk4YCtmJN: .1, LB3FB04Rzgy7NZNy: .1, LBjrJyJsbV0b4JMm: .1,
+                  LBqmY4gpzqXLYsyK: .1, LBhGXQH5BCP598bs: .35, LBLDDfs61xFTC51c: .35, LBn2X2R7x0ppVdql: .5, LBmjcLh33tK6qYwh: .1,
+                  LBjzPLPR52GMfpGQ: .3, LBHrrbrN8Bh7k6kQ: .3 } }
+  };
+  /* Carga: «indispensable» = el DOM de los dos diseños, la portada completa (imágenes), las tipografías, el inicio de la invitación
+     (lo primero que se ve al abrir) y la música. El resto de imágenes de la invitación se descarga apenas termina esto, mientras el
+     invitado está en la portada (no frena el anillo). */
+  var SECCIONES_INICIALES = 2;
+  var PESO = { docs: 14, montaje: 6, imgs: 40, fuentes: 14, audio: 26 };    // suman 100
+  var MIN_MS = 900, LIMITE_MS = 20000, AUDIO_MAX_MS = 3500;
+  /* =========================================================================================== */
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------------------- NÚMERO DE PASES (desde la URL) ---------------------- */
+  var PASES = (function () {
+    var n = parseInt(new URLSearchParams(location.search).get(CONFIG.pases.param), 10);
+    return (isFinite(n) && n >= 1) ? Math.min(n, CONFIG.pases.max) : 1;
+  })();
+  window.PASES = PASES;
+  // «( 2 ) PERSONAS» → «( N ) PERSONAS» · con 1 pase: «( 1 ) PERSONA» (respeta mayúsculas). El texto de Canva viene en un solo fragmento.
+  function aplicarPases(raiz) {
+    var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), nodos = [], n, re = /\(\s*\d+\s*\)(\s*)(personas?)/gi;
+    while ((n = w.nextNode())) if (/\(\s*\d+\s*\)\s*personas?/i.test(n.nodeValue)) nodos.push(n);
+    nodos.forEach(function (t) {
+      t.nodeValue = t.nodeValue.replace(re, function (m, esp, palabra) {
+        var p = PASES === 1 ? 'persona' : 'personas';
+        if (palabra === palabra.toUpperCase()) p = p.toUpperCase();
+        else if (palabra[0] === palabra[0].toUpperCase()) p = p[0].toUpperCase() + p.slice(1);
+        return '( ' + PASES + ' )' + esp + p;
+      });
+    });
+  }
+
+  var raices = {}, ajustes = {};
+
+  /* ---------------------------- PROGRESO ---------------------------- */
+  var T = {}; Object.keys(PESO).forEach(function (k) { T[k] = { w: PESO[k], p: 0 }; });
+  function avance(k, p) { T[k].p = Math.max(T[k].p, Math.min(1, p)); }
+  function total() { var s = 0; for (var k in T) s += T[k].w * T[k].p; return s / 100; }
+
+  /* ------------------ CSS de Canva → válido en Shadow DOM ------------------ */
+  function adaptarCss(css) {
+    return css
+      .replace(/:root/g, ':host')
+      .replace(/(^|[}{,;])\s*html(?=[\s,{.:\[])/g, '$1:host')
+      .replace(/(^|[}{,;])\s*body(?=[\s,{.:\[])/g, '$1.__body')
+      .replace(/\(prefers-reduced-motion:\s*reduce\)/g, '(min-width:99999px)');   // sin «reducir movimiento»: siempre animado
+  }
+  /* Canva declara un @font-face por peso apuntando al MISMO archivo: se unen en una regla con rango de pesos (un archivo = una descarga) */
+  function unirFuentes(reglas) {
+    var g = {}, orden = [];
+    reglas.forEach(function (r) {
+      var fam = (/font-family:\s*["']?([^;"']+)/.exec(r) || [])[1], est = (/font-style:\s*(\w+)/.exec(r) || [, 'normal'])[1],
+          pes = +((/font-weight:\s*(\d+)/.exec(r) || [, 400])[1]), src = (/src:\s*([^;}]+)/.exec(r) || [])[1];
+      if (!fam || !src) return;
+      var k = fam.trim() + '|' + est + '|' + src.trim();
+      if (!g[k]) { g[k] = { fam: fam.trim(), est: est, src: src.trim(), min: pes, max: pes }; orden.push(k); }
+      g[k].min = Math.min(g[k].min, pes); g[k].max = Math.max(g[k].max, pes);
+    });
+    return orden.map(function (k) { var x = g[k];
+      return '@font-face{font-family:' + x.fam + ';font-style:' + x.est + ';font-weight:' + (x.min === x.max ? x.min : x.min + ' ' + x.max) + ';font-display:block;src:' + x.src + '}'; }).join('\n');
+  }
+
+  var reglasFuente = [], vistasFuente = new Set(), familiasUsadas = new Set();
+  function montarDiseno(clave, html) {
+    var d = DISENOS[clave], host = $(d.host);
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script, iframe').forEach(function (s) { s.remove(); });    // sin scripts de Canva ni el iframe de tickcounter
+    var css = Array.prototype.map.call(doc.querySelectorAll('style'), function (s) { return s.textContent; }).join('\n');
+    (css.match(/@font-face\s*\{[^}]*\}/g) || []).forEach(function (r) { if (!vistasFuente.has(r)) { vistasFuente.add(r); reglasFuente.push(r); } });
+    css = css.replace(/@font-face\s*\{[^}]*\}/g, '');
+    (css + doc.body.innerHTML).replace(/font-family:\s*([A-Za-z0-9_-]+)/g, function (m, f) { familiasUsadas.add(f); return m; });
+
+    var raiz = host.attachShadow({ mode: 'open' });
+    var st = document.createElement('style');
+    var L = CONFIG.latido, clic = Object.keys(ENLACES).map(function (id) { return '#' + id; }).join(',');
+    st.textContent = adaptarCss(css) +
+      '\n:host{display:block}\n*{-webkit-tap-highlight-color:transparent}\nimg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
+      '\n' + clic + '{cursor:pointer}\n#' + CONFIG.sello + ',a[aria-labelledby="' + CONFIG.sello + '"]{cursor:pointer}' +
+      /* Latido del sello sobre su contenedor interno (.Zp7NQw): no pisa la animación de entrada del propio sello */
+      '\n@keyframes latido-sello{0%{transform:scale(1)}14%{transform:scale(' + L.escala + ')}28%{transform:scale(1)}42%{transform:scale(' + (1 + (L.escala - 1) * .8).toFixed(3) + ')}70%,100%{transform:scale(1)}}' +
+      '\n#' + CONFIG.sello + ' .Zp7NQw{transform-origin:50% 50%;animation:latido-sello ' + L.duracion + 's ease-in-out ' + L.retraso + 's infinite !important}' +
+      /* Cuenta regresiva propia (tipografía y color del diseño: crema sobre el recuadro salvia) */
+      '\n.pyd-cuenta{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);display:flex;align-items:flex-start;gap:3px;color:#fff;' +
+      'font-family:YACkoGIT9qo_0,Georgia,serif;white-space:nowrap;pointer-events:none}' +
+      '\n.pyd-cuenta .g{display:flex;flex-direction:column;align-items:center;width:50px}' +
+      '\n.pyd-cuenta b{font-weight:400;font-size:28px;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums lining-nums}' +
+      '\n.pyd-cuenta small{margin-top:4px;font-size:7.2px;line-height:1;letter-spacing:.24em;text-indent:.24em;opacity:.92}' +
+      '\n.pyd-cuenta i{font-style:normal;font-size:22px;line-height:1;opacity:.7;padding-top:1px}' +
+      '\n.pyd-cuenta.fin{font-size:19px;letter-spacing:.04em;align-items:center}';
+    raiz.appendChild(st);
+    while (doc.body.firstChild) raiz.appendChild(document.adoptNode(doc.body.firstChild));
+    raiz.querySelectorAll('img').forEach(function (i) { i.removeAttribute('crossorigin'); i.decoding = 'async'; });   // sin crossorigin: no se descarga dos veces
+    /* Canva guarda opacidades de 0,95–0,99 (capturadas a mitad de su propia animación): se dejan en 1. Las intencionales (velos, sombras) se respetan. */
+    raiz.querySelectorAll('[id^="LB"],[id^="__id"]').forEach(function (e) { var o = parseFloat(e.style.opacity); if (o >= .95 && o < 1) e.style.opacity = ''; });
+    raices[clave] = raiz;
+  }
+
+  function esperarImg(img) {
+    return new Promise(function (res) {
+      var ok = function () { (img.decode ? img.decode().catch(function () {}) : Promise.resolve()).then(res); };
+      if (img.complete && img.naturalWidth) ok();
+      else { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', res, { once: true }); }
+    });
+  }
+
+  /* ---------------------------- TAREAS ---------------------------- */
+  var restoImgs = [];
+  function tareaDisenos() {
+    var claves = Object.keys(DISENOS), n = 0;
+    return Promise.all(claves.map(function (c) {
+      return fetch(DISENOS[c].url).then(function (r) {
+        if (!r.ok) throw new Error(DISENOS[c].url + ' → HTTP ' + r.status);
+        return r.text();
+      }).then(function (t) { avance('docs', ++n / claves.length); return t; });
+    })).then(function (htmls) {
+      claves.forEach(function (c, i) { montarDiseno(c, htmls[i]); });
+      aplicarPases(raices.portada);
+      montarContador();
+      $('fuentes-canva').textContent = unirFuentes(reglasFuente);
+      avance('montaje', .5);
+      return new Promise(requestAnimationFrame);
+    }).then(function () {
+      /* Imágenes indispensables: toda la portada + las primeras secciones de la invitación. El resto espera su turno (lazy → eager). */
+      var crit = Array.prototype.slice.call(raices.portada.querySelectorAll('img'));
+      Array.prototype.forEach.call(raices.invitacion.querySelectorAll('section'), function (s, i) {
+        s.querySelectorAll('img').forEach(function (im) { if (i < SECCIONES_INICIALES) crit.push(im); else { im.loading = 'lazy'; restoImgs.push(im); } });
+      });
+      var ni = 0, nf = 0;
+      var tImgs = Promise.all(crit.map(function (i) { i.loading = 'eager'; return esperarImg(i).then(function () { avance('imgs', ++ni / crit.length); }); }));
+      if (!crit.length) avance('imgs', 1);
+      var faces = Array.from(document.fonts).filter(function (f) { return familiasUsadas.has(f.family.replace(/["']/g, '')); });
+      var tFuentes = Promise.all(faces.map(function (f) { return f.load().catch(function () {}).then(function () { avance('fuentes', ++nf / faces.length); }); }));
+      if (!faces.length) avance('fuentes', 1);
+      return Promise.all([tImgs, tFuentes]);
+    }).then(function () {
+      claves.forEach(function (c) { ajustes[c] = Responsive.montar(raices[c], Object.assign({ selectorPaginaCanva: CONFIG.canva.selectorPagina }, DISENOS[c].resp)); });
+      claves.forEach(function (c) {
+        var d = DISENOS[c];
+        Animacion.montar(raices[c], Object.assign({ cuandoVisible: puertas[c], selectorTexto: CONFIG.canva.selectorTexto }, d.anim));
+        retrasar(raices[c], d.retrasos);
+      });
+      enlazarEventos();
+      return (document.fonts && document.fonts.ready) || null;
+    }).then(function () {
+      claves.forEach(function (c) { ajustes[c] && ajustes[c].reajustar(); });
+      avance('montaje', 1);
+    });
+  }
+  /* Escalona las entradas que ocurren a la vez (el título, luego los nombres, luego el sobre…). Durante la espera el elemento sigue
+     invisible (animacion.js lo deja en opacidad 0 y la animación rellena hacia adelante). */
+  function retrasar(raiz, mapa) {
+    if (!mapa) return;
+    var st = document.createElement('style');
+    st.textContent = Object.keys(mapa).map(function (id) { return '#' + id + '.clase_anim_' + id + '{animation-delay:' + mapa[id] + 's !important}'; }).join('\n');
+    raiz.appendChild(st);
+  }
+
+  // Música (progreso parcial; no frena más de AUDIO_MAX_MS: iOS no precarga audio hasta el primer toque)
+  var musica = $('musica');
+  function tareaAudio() {
+    return new Promise(function (res) {
+      var fin = function () { avance('audio', 1); res(); };
+      if (musica.readyState >= 3) return fin();
+      musica.addEventListener('canplaythrough', fin, { once: true });
+      musica.addEventListener('canplay', fin, { once: true });
+      musica.addEventListener('error', fin, { once: true });
+      musica.addEventListener('progress', function () {
+        try { var b = musica.buffered; if (b.length && isFinite(musica.duration) && musica.duration > 0) avance('audio', Math.min(.95, b.end(b.length - 1) / musica.duration * 4)); } catch (e) {}
+      });
+      try { musica.load(); } catch (e) {}
+      setTimeout(fin, AUDIO_MAX_MS);
+    });
+  }
+  var tareaLoad = new Promise(function (res) { if (document.readyState === 'complete') res(); else window.addEventListener('load', res, { once: true }); });
+
+  var promesa = Promise.race([
+    Promise.all([tareaDisenos(), tareaAudio(), tareaLoad]),
+    new Promise(function (res) { setTimeout(res, LIMITE_MS); })
+  ]).catch(function (e) {
+    console.error('[carga]', e);
+    $('cargador-txt').textContent = 'No se pudo cargar. Abre la página desde un servidor (http/https), no con doble clic.';
+    throw e;
+  });
+  promesa.then(function () {
+    Object.keys(T).forEach(function (k) { avance(k, 1); });
+    restoImgs.forEach(function (im) { im.loading = 'eager'; });     // segundo tiempo: el resto de la invitación mientras se ve la portada
+  }, function () {});
+
+  /* ---------------------- ANILLO ---------------------- */
+  var circ = $('anillo-avance'), pct = $('anillo-pct'), C = 2 * Math.PI * 46;
+  circ.style.strokeDasharray = C.toFixed(2); circ.style.strokeDashoffset = C.toFixed(2);
+  var t0 = Date.now(), mostrado = 0;
+  (function tick() {
+    var obj = total();
+    mostrado = Math.min(obj, mostrado + Math.max(.004, (obj - mostrado) * .08));
+    circ.style.strokeDashoffset = (C * (1 - mostrado)).toFixed(2);
+    pct.textContent = Math.round(mostrado * 100) + '%';
+    if (mostrado >= .999 && Date.now() - t0 >= MIN_MS) {
+      circ.style.strokeDashoffset = '0'; pct.textContent = '100%';
+      setTimeout(function () {
+        $('cargador').classList.add('fuera');
+        window.dispatchEvent(new Event('portada:visible'));
+        setTimeout(function () { var c = $('cargador'); c && c.parentNode && c.parentNode.removeChild(c); }, 1000);
+      }, 280);
+      return;
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  /* ---------------- «Puertas» de animacion.js: cada diseño anima cuando se ve ---------------- */
+  var puertas = {};
+  function crearPuerta(clave, evento) {
+    var cola = [], abierta = false;
+    puertas[clave] = function (fn) { abierta ? fn() : cola.push(fn); };
+    window.addEventListener(evento, function () { abierta = true; cola.splice(0).forEach(function (f) { f(); }); }, { once: true });
+  }
+  crearPuerta('portada', 'portada:visible');
+  crearPuerta('invitacion', 'invitacion:visible');
+
+  /* ---------------------------- MÚSICA ---------------------------- */
+  var btnMusica = $('musica-btn');
+  function estadoMusica(pausado) {
+    btnMusica.classList.toggle('pausado', pausado);
+    btnMusica.setAttribute('aria-label', pausado ? 'Reproducir música' : 'Pausar música');
+  }
+  btnMusica.addEventListener('click', function () {
+    if (musica.paused) { var p = musica.play(); if (p && p.catch) p.catch(function () { estadoMusica(true); }); estadoMusica(false); }
+    else { musica.pause(); estadoMusica(true); }
+  });
+  musica.addEventListener('pause', function () { estadoMusica(true); });
+  musica.addEventListener('play', function () { estadoMusica(false); });
+
+  /* --------------- SELLO → música + controles + la portada se desvanece revelando la invitación --------------- */
+  var abierta = false;
+  function abrirInvitacion() {
+    if (abierta) return; abierta = true;
+    var p = musica.play();                                          // dentro del gesto del usuario: el navegador lo permite
+    if (p && p.then) p.then(function () { estadoMusica(false); }, function () { estadoMusica(true); }); else estadoMusica(false);
+    btnMusica.classList.add('mostrar');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { btnMusica.classList.add('activo'); }); });
+
+    var inv = $('invitacion-host'), por = $('portada-host');
+    ajustes.invitacion && ajustes.invitacion.reajustar();
+    inv.classList.add('visible');
+    document.documentElement.classList.remove('bloqueado');
+    window.scrollTo(0, 0);
+    window.dispatchEvent(new Event('invitacion:visible'));          // arranca animacion.js en la invitación
+    iniciarParallax();
+    por.style.pointerEvents = 'none';
+    requestAnimationFrame(function () { por.classList.add('fuera'); });
+    setTimeout(function () { if (por.parentNode) por.parentNode.removeChild(por); }, 1800);
+    /* Crédito discreto a la izquierda (el botón de música queda a la derecha): aparece solo al llegar al final y se va al subir */
+    if (window.PYD && PYD.credito) setTimeout(function () { PYD.credito({ modo: 'discreto', lado: 'izquierda', lang: 'es' }); }, 1200);
+  }
+
+  /* ---------------------- CUENTA REGRESIVA PROPIA (reemplaza el iframe de tickcounter) ---------------------- */
+  var cuenta = null;
+  function montarContador() {
+    var el = raices.invitacion.getElementById(CONFIG.contador.id);
+    if (!el) { console.warn('[contador] no existe', CONFIG.contador.id); return; }
+    el.innerHTML = '';
+    cuenta = document.createElement('div');
+    cuenta.className = 'pyd-cuenta notranslate'; cuenta.setAttribute('translate', 'no'); cuenta.setAttribute('role', 'timer'); cuenta.setAttribute('aria-live', 'off');
+    var et = ['DÍAS', 'HORAS', 'MIN', 'SEG'];
+    cuenta.innerHTML = et.map(function (t, i) { return (i ? '<i aria-hidden="true">:</i>' : '') + '<div class="g"><b>00</b><small>' + t + '</small></div>'; }).join('');
+    el.appendChild(cuenta);
+    var bs = cuenta.querySelectorAll('b'), meta = new Date(CONFIG.contador.fecha).getTime(), dos = function (n) { return (n < 10 ? '0' : '') + n; };
+    (function pintar() {
+      var ms = meta - Date.now();
+      if (ms <= 0) {
+        cuenta.className = 'pyd-cuenta fin';
+        cuenta.textContent = ms > -12 * 36e5 ? '¡Hoy es el gran día!' : '¡Gracias por acompañarnos!';
+        return;
+      }
+      var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+      bs[0].textContent = d < 100 ? dos(d) : d; bs[1].textContent = dos(h); bs[2].textContent = dos(m); bs[3].textContent = dos(s);
+      setTimeout(pintar, 1000 - Date.now() % 1000 + 5);
+    })();
+  }
+
+  /* ---------------------- PARALLAX de la foto inicial y la final (se suma al «alejar» de animacion.js) ---------------------- */
+  function iniciarParallax() {
+    var P = CONFIG.parallax, r = raices.invitacion, lienzo = r.querySelector('#root');
+    var eIni = r.getElementById(P.inicio), eFin = r.getElementById(P.fin);
+    var iIni = eIni && eIni.querySelector('img'), iFin = eFin && eFin.querySelector('img');
+    if (!lienzo || (!iIni && !iFin)) return;
+    var conTranslate = window.CSS && CSS.supports && CSS.supports('translate', '0 1px');
+    var mover = function (img, y) { if (conTranslate) img.style.translate = '0 ' + y.toFixed(1) + 'px'; else img.style.marginTop = y.toFixed(1) + 'px'; };
+    if (iFin) { if (conTranslate) iFin.style.scale = String(P.escalaFin); }   // margen para desplazarse (la foto final no sobra arriba ni abajo)
+    var pedido = false;
+    function cuadro() {
+      pedido = false;
+      var esc = lienzo.getBoundingClientRect().width / CONFIG.anchoCanva || 1, vh = window.innerHeight;
+      if (iIni) {
+        var b = eIni.getBoundingClientRect();
+        if (b.bottom > 0) mover(iIni, Math.max(0, -b.top) * P.velocidad / esc);                    // baja más lento que la página
+      }
+      if (iFin && conTranslate) {
+        var f = eFin.getBoundingClientRect();
+        if (f.top < vh && f.bottom > 0) mover(iFin, ((vh - f.top) / (vh + f.height) - .5) * P.recorrido);
+      }
+    }
+    var pedir = function () { if (!pedido) { pedido = true; requestAnimationFrame(cuadro); } };
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    cuadro();
+  }
+
+  /* ---------------------- AGENDAR (mismo evento que la tarjeta QR: Google Calendar o .ics) ---------------------- */
+  var calModal = $('cal-modal'), calAbierto = false, focoPrevio = null;
+  function utc(iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+  function escIcs(t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function plegar(linea) {   // RFC 5545: líneas de máx. 75 octetos (sin cortar un carácter UTF-8)
+    var out = [], act = '', bytes = 0, lim = 75;
+    Array.from(linea).forEach(function (ch) {
+      var b = unescape(encodeURIComponent(ch)).length;
+      if (bytes + b > lim) { out.push(act); act = ' '; bytes = 1; lim = 75; }
+      act += ch; bytes += b;
+    });
+    out.push(act); return out.join('\r\n');
+  }
+  function urlInvitacion() { return location.href.split('#')[0]; }
+  function detalle() { return CONFIG.evento.detalle + '\n\nInvitación: ' + urlInvitacion(); }
+  function abrirCalendario() {
+    if (calAbierto) return; calAbierto = true; focoPrevio = document.activeElement;
+    calModal.classList.add('abierto');
+    try { history.pushState({ cal: 1 }, ''); } catch (e) {}
+    setTimeout(function () { $('cal-google').focus({ preventScroll: true }); }, 60);
+  }
+  function cerrarCalendarioReal() {
+    if (!calAbierto) return; calAbierto = false;
+    calModal.classList.remove('abierto');
+    if (focoPrevio && focoPrevio.focus) try { focoPrevio.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function cerrarCalendario() { if (history.state && history.state.cal) history.back(); else cerrarCalendarioReal(); }
+  window.addEventListener('popstate', function () { if (calAbierto) cerrarCalendarioReal(); });
+  calModal.addEventListener('click', function (e) { if (e.target === calModal) cerrarCalendario(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && calAbierto) cerrarCalendario(); });
+  $('cal-cerrar').addEventListener('click', cerrarCalendario);
+  $('cal-google').addEventListener('click', function () {
+    var E = CONFIG.evento;
+    var q = new URLSearchParams({ action: 'TEMPLATE', text: E.titulo, dates: utc(E.inicio) + '/' + utc(E.fin), details: detalle(), location: E.lugar, ctz: E.zona });
+    window.open('https://calendar.google.com/calendar/render?' + q.toString(), '_blank', 'noopener');
+    cerrarCalendario();
+  });
+  $('cal-ics').addEventListener('click', function () {
+    var E = CONFIG.evento, uid = 'maisayjoman-' + utc(E.inicio) + '@parteydetalles.com';
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//parteydetalles//boda//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + utc(new Date().toISOString()), 'DTSTART:' + utc(E.inicio), 'DTEND:' + utc(E.fin),
+      'SUMMARY:' + escIcs(E.titulo), 'LOCATION:' + escIcs(E.lugar), 'DESCRIPTION:' + escIcs(detalle()), 'URL:' + urlInvitacion(),
+      'BEGIN:VALARM', 'TRIGGER:-P7D', 'ACTION:DISPLAY', 'DESCRIPTION:' + escIcs(E.titulo), 'END:VALARM',
+      'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + escIcs(E.titulo), 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].map(plegar).join('\r\n');
+    var u = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })), a = document.createElement('a');
+    a.href = u; a.download = E.archivo; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+    cerrarCalendario();
+  });
+
+  /* ---------------------- AVISO BREVE ---------------------- */
+  var avisoT;
+  function aviso(txt) {
+    var el = $('aviso'); el.textContent = txt; el.classList.add('ver');
+    clearTimeout(avisoT); avisoT = setTimeout(function () { el.classList.remove('ver'); }, 3200);
+  }
+  function abrirCancion() {
+    if (CONFIG.cancion) window.open(CONFIG.cancion, '_blank', 'noopener');
+    else aviso('¡Muy pronto podrás agregar tu canción! 🎶');
+  }
+
+  /* ----------------- Eventos dentro de los Shadow DOM ----------------- */
+  function accionDe(nodo) {
+    for (var e = nodo; e && e.nodeType === 1; e = e.parentElement) if (e.id && ENLACES[e.id]) return ENLACES[e.id];
+    return null;
+  }
+  function enlazarEventos() {
+    raices.portada.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a');
+      if (a && (a.getAttribute('href') || '').charAt(0) === '#') e.preventDefault();          // ancla interna de Canva (#page-0)
+      if (e.target.closest && e.target.closest('#' + CONFIG.sello + ', a[aria-labelledby="' + CONFIG.sello + '"]')) abrirInvitacion();
+    });
+    raices.invitacion.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a'), acc = accionDe(e.target);
+      if (acc === 'calendario') { e.preventDefault(); abrirCalendario(); return; }
+      if (acc === 'cancion') { e.preventDefault(); abrirCancion(); return; }
+      if (a) { if ((a.getAttribute('href') || '').charAt(0) === '#') e.preventDefault(); return; }   // los links de Canva (mapas, forms) funcionan solos
+      if (acc) window.open(acc, '_blank', 'noopener');                                                 // resto de la píldora del botón
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+
+
+taskkill /F /IM msedge.exe
+"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --allow-file-access-from-files
+
+portada -> https://invitaciones.parteydetalles.com/maria-isabel-jorge-germ-n
+invitación -> https://invitaciones.parteydetalles.com/maria-isabel-jorge-germ-n/invitacin-andrea-y-herbert
+https://sinenvolturas.com/jorgegermanstronguilogargurevichmariaisabelcamposdiaz
+
+https://bodas.parteydetalles.com/maisayjoman
+
+
+CANVA WIDTH = 500
+
+
+[CLAUDE]
+
+Trabajemos en un diseño nuevo para maisayjoman. Aqui no hace falta ocupar RSVP porque usaran un google forms. Usemos como plantilla index.html que proviene de otro proyecto pero que podemos adaptar para nuestros fines con la finalidad de integrar: portada.html e invitacion.html. Al hacer click en el sello inicia la musica, se muestran los controles de musica (escoger colores adecuados de acuerdo a la paleta de diseño), se desvanece el canva portada.html para revelar invitacion.html. La carga inicial promise_all debe asegurarse de cargar los elementos al inicio DOM, musica, etc.
+
+Necesito programar un parametro de numero de pases en el url. De tal forma que cuando es index.html?pase=2, en la portada el texto sea "PASE PARA ( 2 ) PERSONAS" y que funcione con pase=3, pase=4, etc. Lo mismo si se deja en blanco o pase=1 debe asignar 1 pase y debe estar en singular. 
+
+Reemplazar el link de regendar recordatorio google calendar por nuestra versión de agendar como lo hacemos en la tarjeta QR, se puede incluir en el detalle de la reserva algo como:
+Boda Maria Isabel & Jorge Germán 💍💕
+Sábado 30 de enero 2027 3:30 – 11:00 PM
+¡Nuestro  gran día ha llegado! ✨
+Estaremos muy contentos de compartirlo contigo. ¡Te esperamos! 🥂
+Maria Isabel &  Jorge Germán 🌹
+Ceremonia: Parroquia Santísimo Salvador - Pachacámac
+Recepción: Fundo Casablanca, Pachacamac
+
+En "Agrega aquí tu canción" aun está pendiente que me pasen el link, pero debe funcionar haciendo click en las letras, el "+" o la imagen con el "play".
+
+Anima adecualamente los elementos de la invitación mediante la listas de animaciones con cierto criterio natural, no al azar. Las imagenes de inicio y fin con el efecto parallax de siempre. En la cuenta regresiva reemplazar el iframe con un contador propio. Agregemos los creditos hecho con amor con el icono discreto que se muestre solo al final y desaparezca al volver hacer scroll-up, colocalo a la izquierda. Recuerda que todos estos diseños son canva asi que tendremos un shadow dom y como siempre se deben mostrar todas las animación ignora reducir movimiento. Ejecutar la optimización de carga.
+
