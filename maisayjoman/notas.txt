@@ -8,6 +8,7 @@ invitación -> https://invitaciones.parteydetalles.com/maria-isabel-jorge-germ-n
 https://sinenvolturas.com/jorgegermanstronguilogargurevichmariaisabelcamposdiaz
 
 https://bodas.parteydetalles.com/maisayjoman
+https://bodas.parteydetalles.com/maisayjoman?pase=2
 
 
 CANVA WIDTH = 500
@@ -32,3 +33,8 @@ En "Agrega aquí tu canción" aun está pendiente que me pasen el link, pero deb
 
 Anima adecualamente los elementos de la invitación mediante la listas de animaciones con cierto criterio natural, no al azar. Las imagenes de inicio y fin con el efecto parallax de siempre. En la cuenta regresiva reemplazar el iframe con un contador propio. Agregemos los creditos hecho con amor con el icono discreto que se muestre solo al final y desaparezca al volver hacer scroll-up, colocalo a la izquierda. Recuerda que todos estos diseños son canva asi que tendremos un shadow dom y como siempre se deben mostrar todas las animación ignora reducir movimiento. Ejecutar la optimización de carga.
 
+
+
+He recibido cambios sobre el diseño de invitación maisayjoman (/update/invitación.html). La versión que veniamos trabajando ya ha pasado por cambios y optimización, este update no tiene ninguno de esos cambios es una versión inicial en bruto. Incorporar los cambios de diseño en la versión actual, cuida de no perder lo que ya habiamos procesado/optimizado.
+En "Agregar aquí canción" el link es: https://open.spotify.com/playlist/6qvD0tk7epWvd1FO4q3lP0?si=17KqsL0OTiuNRTPtVj71gw&utm_source=copy-link&pi=YJuaY0fUSGuIl
+En "Regalos", boton "sin envoluturas" el link es: https://sinenvolturas.com/jorgegermanstronguilogargurevichmariaisabelcamposdiaz

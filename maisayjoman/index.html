@@ -152,7 +152,7 @@
     pases: { param: 'pase', max: 30 },                        // index.html?pase=3 → «PASE PARA ( 3 ) PERSONAS.» · vacío / 1 / inválido → «( 1 ) PERSONA.»
     contador: { id: 'LB9QmsqW6X4kbLHx', fecha: '2027-01-30T15:30:00-05:00' },   // recuadro del iframe de tickcounter → cuenta regresiva propia
     parallax: { inicio: 'LB5PdQ1NNjy0zf99', fin: 'LBK74zn6BKZ1NNgC', velocidad: .3, recorrido: 90, escalaFin: 1.12 },
-    cancion: '',                                              // ← PENDIENTE: link de la playlist («Agrega aquí tu canción»). Vacío = aviso «muy pronto»
+    cancion: 'https://open.spotify.com/playlist/6qvD0tk7epWvd1FO4q3lP0?si=17KqsL0OTiuNRTPtVj71gw&utm_source=copy-link&pi=YJuaY0fUSGuIl',   // playlist de Spotify («Agrega aquí tu canción»)
     evento: {                                                 // «Agendar recordatorio» (mismo formato que la tarjeta QR del RSVP: Google Calendar o .ics)
       titulo: 'Boda Maria Isabel & Jorge Germán 💍💕',
       inicio: '2027-01-30T15:30:00-05:00', fin: '2027-01-30T23:00:00-05:00', zona: 'America/Lima',
@@ -162,6 +162,7 @@
       archivo: 'boda-maisa-joman.ics'
     }
   };
+  var SIN_ENVOLTURAS = 'https://sinenvolturas.com/jorgegermanstronguilogargurevichmariaisabelcamposdiaz';
   var MAPS_CEREMONIA = 'https://maps.app.goo.gl/9F7vk4oyL3rRWeBN9', MAPS_RECEPCION = 'https://maps.app.goo.gl/YtiHPSgccPhGzXV56', FORMS = 'https://forms.gle/gr4qSa3GiymZvgQ87';
   /* Botones de Canva → acción. Toda la píldora es tocable (no solo las letras): fondo, icono y texto. */
   var ENLACES = {
@@ -170,7 +171,8 @@
     LB4CRYHhq0nMKhbZ: MAPS_RECEPCION, LB9pB6MsK1frQm8y: MAPS_RECEPCION,                                             // Ver ubicación · recepción
     LBjzPLPR52GMfpGQ: FORMS, LBHrrbrN8Bh7k6kQ: FORMS,                                                               // Confirma aquí (Google Forms)
     LBQHwZ94dBQV9kpV: 'cancion', LBqmY4gpzqXLYsyK: 'cancion', LBhGXQH5BCP598bs: 'cancion', LBLDDfs61xFTC51c: 'cancion', // «+ Agrega aquí tu canción»
-    LBhymZflgxBnQk57: 'cancion'                                                                                     // reproductor con «play»
+    LBhymZflgxBnQk57: 'cancion',                                                                                    // reproductor con «play»
+    LB4qNdb95bbxFbnM: SIN_ENVOLTURAS, LBTCSFKTqXfBVT99: SIN_ENVOLTURAS, LBNz4mWP99Ppz9Gr: SIN_ENVOLTURAS              // Regalos › «SIN ENVOLTURAS» (sin link en Canva)
   };
 
   /* Animaciones (animacion.js). Criterio: cada bloque entra primero (tarjeta / fondo), luego su título (letra por letra),
@@ -244,6 +246,7 @@
                'LB4z2cX5Kz1ydLyP',                                         // eucalipto de la playlist
                'LBQHwZ94dBQV9kpV', 'LBqmY4gpzqXLYsyK', 'LBhGXQH5BCP598bs', 'LBLDDfs61xFTC51c',   // «+ Agrega aquí tu canción»
                'LBn2X2R7x0ppVdql', 'LB252JWFflZLSssL', 'LByXZjmJNQVrwx2q', // sello de regalos, regalos, champaña
+               'LB4qNdb95bbxFbnM',                                         // botón «SIN ENVOLTURAS» (después de las cuentas)
                'LBjzPLPR52GMfpGQ', 'LBHrrbrN8Bh7k6kQ'] },                  // botón «Confirma aquí»
       retrasos: { LB27QzCPZ7Dmzk8N: .2, LB0h9tsn4KkG8MN8: .2, LBHS87ylttTtWLcn: .35, LBsN3NQpGj78752v: .9, LBKnwDh7TKBWFRLq: 1.1, LBNJH6YS9xfmqtgH: .45,
                   LByVyryX6lnsv3bj: .3, LBcXW9f4274pLsv5: .5, LBRVQW4cC992pHXd: .5, LBlLM1DKRP6fJ8jN: .5, LB9QmsqW6X4kbLHx: .35,
@@ -252,7 +255,7 @@
                   LBZDjbx5x3Y0QhY5: .2, LBNMrbfTnDWbpJNX: .2, LB8d1GstXX978Vf8: .2, LBnxMXm0Lfv9VxMK: .2, LBQWgkLGzcktSVlS: .2,
                   LBdnRvHThVNKBrJQ: .1, LBqwbNqYZ6VC9mB4: .1, LB9zqwZxk4YCtmJN: .1, LB3FB04Rzgy7NZNy: .1, LBjrJyJsbV0b4JMm: .1,
                   LBqmY4gpzqXLYsyK: .1, LBhGXQH5BCP598bs: .35, LBLDDfs61xFTC51c: .35, LBn2X2R7x0ppVdql: .5, LBmjcLh33tK6qYwh: .1,
-                  LBjzPLPR52GMfpGQ: .3, LBHrrbrN8Bh7k6kQ: .3 } }
+                  LBjzPLPR52GMfpGQ: .3, LBHrrbrN8Bh7k6kQ: .3, LB4qNdb95bbxFbnM: .45 } }
   };
   /* Carga: «indispensable» = el DOM de los dos diseños, la portada completa (imágenes), las tipografías, el inicio de la invitación
      (lo primero que se ve al abrir) y la música. El resto de imágenes de la invitación se descarga apenas termina esto, mientras el
