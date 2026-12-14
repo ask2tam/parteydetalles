@@ -151,8 +151,19 @@
     latido: { duracion: 1.8, retraso: 3.9, escala: 1.12 },    // latido «lub-dub» del sello (empieza cuando termina la entrada de la portada)
     pases: { param: 'pase', max: 30 },                        // index.html?pase=3 → «PASE PARA ( 3 ) PERSONAS.» · vacío / 1 / inválido → «( 1 ) PERSONA.»
     contador: { id: 'LB9QmsqW6X4kbLHx', fecha: '2027-01-30T15:30:00-05:00' },   // recuadro del iframe de tickcounter → cuenta regresiva propia
-    parallax: { inicio: 'LB5PdQ1NNjy0zf99', fin: 'LBK74zn6BKZ1NNgC', velocidad: .3, recorrido: 90, escalaFin: 1.12 },
-    cancion: 'https://open.spotify.com/playlist/6qvD0tk7epWvd1FO4q3lP0?si=17KqsL0OTiuNRTPtVj71gw&utm_source=copy-link&pi=YJuaY0fUSGuIl',   // playlist de Spotify («Agrega aquí tu canción»)
+    /* Parallax SIN recortar lo importante: cada foto declara su «zona segura» (fracciones de la imagen: arriba, abajo) que nunca sale del
+       marco mientras esté en pantalla. La foto solo se desplaza dentro del margen que la exportación de Canva deja libre; además, cuando el
+       borde del marco está fuera de la pantalla, el margen se amplía exactamente lo que queda fuera (nadie puede ver ese recorte).
+       La foto final no tiene margen en Canva (se ve completa de borde a borde): ahí la profundidad la dan las capas (monograma y texto). */
+    parallax: {
+      velocidad: .35,                                                                   // la foto «se queda atrás» un 35 % del desplazamiento
+      fotos: [ { id: 'LB5PdQ1NNjy0zf99', zona: [.40, .975] },                          // inicio: de la puerta (sobre las cabezas) a los pies (suela al 96,9 %)
+               { id: 'LBK74zn6BKZ1NNgC', zona: [.30, .992] } ],                         // final: familia completa (suelas al 99,1 %)
+      capas: [ { id: 'LBL9vhmpm6zPrHjn', velocidad: .12 },                              // monograma (inicio)
+               { id: 'LBSJjgtS4y5kzfjv', velocidad: .14 }, { id: 'LBLH456h3shV1KK0', velocidad: .08 } ],   // monograma y «¡Los esperamos!» (final)
+      capaMax: 40, margen: 6                                                            // px: tope de las capas · aire mínimo bajo la zona segura
+    },
+    cancion: 'https://open.spotify.com/playlist/6qvD0tk7epWvd1FO4q3lP0?si=AX2Fo2NnS7OscqZ2LJZ0hA&utm_source=copy-link&pi=lsJ4v46xSxKnf&pt=fd450be94c98899dea778494063b41c4',   // playlist de Spotify («Agrega aquí tu canción»)
     evento: {                                                 // «Agendar recordatorio» (mismo formato que la tarjeta QR del RSVP: Google Calendar o .ics)
       titulo: 'Boda Maria Isabel & Jorge Germán 💍💕',
       inicio: '2027-01-30T15:30:00-05:00', fin: '2027-01-30T23:00:00-05:00', zona: 'America/Lima',
@@ -189,9 +200,10 @@
       retrasos: { LBk2hTknN0nn6JRJ: .25, LBl5sswTwF7Rnjlj: .55, LB0MdNqRWL6wGczL: .75, LBplsBXschYDdGkR: 1, __id8: 1.5, LBzxnWqzXJyvdYxt: 1.75, LBj0LQHGDgkMpSMw: 2 } },
 
     invitacion: { url: 'invitacion.html', host: 'invitacion-host', resp: { anchoOriginal: 485, anchoMaximo: 600, modo: 'ancho' },
-      anim: { duracion: 5, umbral: .2, alejarZoom: 1.18, alejarDuracion: 12, alejarUmbral: .05,
-        alejar: ['LB5PdQ1NNjy0zf99', 'LBK74zn6BKZ1NNgC'],                  // foto inicial y final (+ parallax)
-        fundido: ['LBp6pGyCTgmtnkx3', 'LBpR6FjyKLKRTybZ', 'LBrLGxrCr80Sdsg4', // fotos intermedias
+      anim: { duracion: 5, umbral: .2, alejarZoom: 1.12, alejarDuracion: 12, alejarUmbral: .05,
+        alejar: ['LB5PdQ1NNjy0zf99'],                                       // foto inicial: se aleja anclada a los pies (+ parallax)
+        fundido: ['LBK74zn6BKZ1NNgC',                                       // foto final (sin margen en Canva: no admite zoom sin recortar)
+                  'LBp6pGyCTgmtnkx3', 'LBpR6FjyKLKRTybZ', 'LBrLGxrCr80Sdsg4', // fotos intermedias
                   'LB9HDwNmMGLsZC7j',                                       // sobre salvia
                   'LB9QmsqW6X4kbLHx',                                       // cuenta regresiva propia
                   'LBjGMxHm0Svk7L2g',                                       // línea del timing
@@ -212,6 +224,8 @@
           { id: 'LBDpJ7MHnpBgKZQD', tipo: 'palabras', velocidad: 110 },     // Ayúdanos a crear la playlist…
           { id: 'LBgXJKXSKf2bXl5p', tipo: 'letras', velocidad: 90 },        // regalos
           { id: 'LBYvksjZYf69QdN6', tipo: 'palabras', velocidad: 70 },      // Tu presencia es nuestro mayor regalo…
+          { id: 'LBQsXxSK5L5FX5Pg', tipo: 'palabras', velocidad: 160 },     // Lista de Regalos (sobre el botón)
+          { id: 'LBVP49m9h7kfV9tb', tipo: 'palabras', velocidad: 90 },      // o a través de nuestro número de cuenta
           { id: 'LBnYTPDjCvNxxrxn', tipo: 'palabras', velocidad: 90 },      // Amamos a los niños…
           { id: 'LBtrMv5QNy9hqlzP', tipo: 'palabras', velocidad: 170 },     // por favor confirma tu asistencia
           { id: 'LBLH456h3shV1KK0', tipo: 'letras', velocidad: 95 }         // ¡Los esperamos!
@@ -246,7 +260,7 @@
                'LB4z2cX5Kz1ydLyP',                                         // eucalipto de la playlist
                'LBQHwZ94dBQV9kpV', 'LBqmY4gpzqXLYsyK', 'LBhGXQH5BCP598bs', 'LBLDDfs61xFTC51c',   // «+ Agrega aquí tu canción»
                'LBn2X2R7x0ppVdql', 'LB252JWFflZLSssL', 'LByXZjmJNQVrwx2q', // sello de regalos, regalos, champaña
-               'LB4qNdb95bbxFbnM',                                         // botón «SIN ENVOLTURAS» (después de las cuentas)
+               'LB4qNdb95bbxFbnM',                                         // botón «SIN ENVOLTURAS» (bajo «Lista de Regalos»)
                'LBjzPLPR52GMfpGQ', 'LBHrrbrN8Bh7k6kQ'] },                  // botón «Confirma aquí»
       retrasos: { LB27QzCPZ7Dmzk8N: .2, LB0h9tsn4KkG8MN8: .2, LBHS87ylttTtWLcn: .35, LBsN3NQpGj78752v: .9, LBKnwDh7TKBWFRLq: 1.1, LBNJH6YS9xfmqtgH: .45,
                   LByVyryX6lnsv3bj: .3, LBcXW9f4274pLsv5: .5, LBRVQW4cC992pHXd: .5, LBlLM1DKRP6fJ8jN: .5, LB9QmsqW6X4kbLHx: .35,
@@ -255,7 +269,7 @@
                   LBZDjbx5x3Y0QhY5: .2, LBNMrbfTnDWbpJNX: .2, LB8d1GstXX978Vf8: .2, LBnxMXm0Lfv9VxMK: .2, LBQWgkLGzcktSVlS: .2,
                   LBdnRvHThVNKBrJQ: .1, LBqwbNqYZ6VC9mB4: .1, LB9zqwZxk4YCtmJN: .1, LB3FB04Rzgy7NZNy: .1, LBjrJyJsbV0b4JMm: .1,
                   LBqmY4gpzqXLYsyK: .1, LBhGXQH5BCP598bs: .35, LBLDDfs61xFTC51c: .35, LBn2X2R7x0ppVdql: .5, LBmjcLh33tK6qYwh: .1,
-                  LBjzPLPR52GMfpGQ: .3, LBHrrbrN8Bh7k6kQ: .3, LB4qNdb95bbxFbnM: .45 } }
+                  LBjzPLPR52GMfpGQ: .3, LBHrrbrN8Bh7k6kQ: .3, LB4qNdb95bbxFbnM: .35, LBw950TBdXRxHMqt: .2 } }
   };
   /* Carga: «indispensable» = el DOM de los dos diseños, la portada completa (imágenes), las tipografías, el inicio de la invitación
      (lo primero que se ve al abrir) y la música. El resto de imágenes de la invitación se descarga apenas termina esto, mientras el
@@ -501,8 +515,9 @@
     inv.classList.add('visible');
     document.documentElement.classList.remove('bloqueado');
     window.scrollTo(0, 0);
+    var px = prepararParallax();                                     // antes de arrancar el «alejar»: fija su punto de anclaje (los pies)
     window.dispatchEvent(new Event('invitacion:visible'));          // arranca animacion.js en la invitación
-    iniciarParallax();
+    iniciarParallax(px);
     por.style.pointerEvents = 'none';
     requestAnimationFrame(function () { por.classList.add('fuera'); });
     setTimeout(function () { if (por.parentNode) por.parentNode.removeChild(por); }, 1800);
@@ -535,32 +550,72 @@
     })();
   }
 
-  /* ---------------------- PARALLAX de la foto inicial y la final (se suma al «alejar» de animacion.js) ---------------------- */
-  function iniciarParallax() {
-    var P = CONFIG.parallax, r = raices.invitacion, lienzo = r.querySelector('#root');
-    var eIni = r.getElementById(P.inicio), eFin = r.getElementById(P.fin);
-    var iIni = eIni && eIni.querySelector('img'), iFin = eFin && eFin.querySelector('img');
-    if (!lienzo || (!iIni && !iFin)) return;
-    var conTranslate = window.CSS && CSS.supports && CSS.supports('translate', '0 1px');
-    var mover = function (img, y) { if (conTranslate) img.style.translate = '0 ' + y.toFixed(1) + 'px'; else img.style.marginTop = y.toFixed(1) + 'px'; };
-    if (iFin) { if (conTranslate) iFin.style.scale = String(P.escalaFin); }   // margen para desplazarse (la foto final no sobra arriba ni abajo)
-    var pedido = false;
+  /* ---------------------- PARALLAX SEGURO de la foto inicial y la final ----------------------
+     Para cada foto, en cada cuadro:
+       · W = la ventana visible de la foto (el elemento de Canva recortado por su sección).
+       · Rango permitido del desplazamiento vertical T (px):
+           sin huecos ............ la imagen siempre cubre W (no se ve el fondo arriba ni abajo);
+           zona segura ........... su borde inferior (los pies) no baja de W.bottom − margen y el superior no sube de W.top + margen,
+                                   PERO ese límite se relaja exactamente lo que el borde de W está fuera de la pantalla (lo que no se ve
+                                   no se puede «perder»). Así el límite cambia de forma continua: sin saltos.
+       · T deseado = parallax clásico (la foto se queda atrás: velocidad × distancia del centro de W al centro de la pantalla), recortado al rango.
+     Las capas (monogramas, «¡Los esperamos!») se mueven en sentido contrario, más rápido que la foto: dan la profundidad aunque la foto
+     no tenga margen. Todo usa la propiedad «translate» (independiente de «transform», que usan las animaciones de entrada y el «alejar»). */
+  function prepararParallax() {
+    var P = CONFIG.parallax, r = raices.invitacion;
+    if (!P || !(window.CSS && CSS.supports && CSS.supports('translate', '0 1px'))) return null;
+    var fotos = P.fotos.map(function (f) {
+      var el = r.getElementById(f.id), img = el && el.querySelector('img'), marco = img && img.parentElement;
+      if (!img) { console.warn('[parallax] no existe', f.id); return null; }
+      return { el: el, img: img, marco: marco, sec: el.closest('section') || el, zona: f.zona };
+    }).filter(Boolean);
+    // Capas: su «reposo» (translate 0) es donde se ven al centro de la pantalla o, si ya están arriba al abrir (monograma inicial), donde están.
+    var capas = (P.capas || []).map(function (c) {
+      var el = r.getElementById(c.id); if (!el) return null;
+      var b = el.getBoundingClientRect(), centro = (b.top + b.bottom) / 2 + window.scrollY;
+      return { el: el, v: c.velocidad, centro: centro, k: (b.height / (el.offsetHeight || b.height)) || 1 };
+    }).filter(Boolean);
+    // «Alejar» anclado abajo y al centro de lo que se ve: crece hacia arriba y a los lados (puerta y pared), nunca hacia los pies.
+    fotos.forEach(function (f) {
+      var e = f.el.getBoundingClientRect(), s = f.sec.getBoundingClientRect(), m = f.marco.getBoundingClientRect();
+      var cx = (Math.max(e.left, s.left) + Math.min(e.right, s.right)) / 2;
+      f.img.style.transformOrigin = (m.width ? ((cx - m.left) / m.width * 100).toFixed(2) : 50) + '% 100%';
+    });
+    return { fotos: fotos, capas: capas, P: P };
+  }
+  function iniciarParallax(px) {
+    if (!px) return;
+    var P = px.P, pedido = false;
     function cuadro() {
       pedido = false;
-      var esc = lienzo.getBoundingClientRect().width / CONFIG.anchoCanva || 1, vh = window.innerHeight;
-      if (iIni) {
-        var b = eIni.getBoundingClientRect();
-        if (b.bottom > 0) mover(iIni, Math.max(0, -b.top) * P.velocidad / esc);                    // baja más lento que la página
-      }
-      if (iFin && conTranslate) {
-        var f = eFin.getBoundingClientRect();
-        if (f.top < vh && f.bottom > 0) mover(iFin, ((vh - f.top) / (vh + f.height) - .5) * P.recorrido);
-      }
+      var vh = window.innerHeight, M = P.margen || 0;
+      px.fotos.forEach(function (f) {
+        var e = f.el.getBoundingClientRect(), s = f.sec.getBoundingClientRect();
+        var wt = Math.max(e.top, s.top), wb = Math.min(e.bottom, s.bottom);
+        if (wb < -50 || wt > vh + 50) return;                                    // fuera de pantalla: no se toca
+        var m = f.marco.getBoundingClientRect(), mt = m.top, mb = m.bottom;     // el marco no lleva translate ni el zoom del «alejar»
+        var k = m.height / (f.marco.offsetHeight || m.height) || 1;              // escala del lienzo (translate va en px de Canva)
+        var t0 = (parseFloat(f.img.style.translate.split(' ')[1]) || 0) * k;
+        var zt = mt + m.height * f.zona[0], zb = mt + m.height * f.zona[1];
+        var hi = wt - mt, lo = wb - mb;                                          // sin huecos
+        hi = Math.min(hi, (wb - M - zb) + Math.max(0, wb - vh));                 // los pies, salvo que ese borde esté bajo la pantalla
+        lo = Math.max(lo, (wt + M - zt) - Math.max(0, -wt));                     // lo de arriba, salvo que ese borde esté sobre la pantalla
+        var T = P.velocidad * (vh / 2 - (wt + wb) / 2);                          // se queda atrás al subir (baja respecto del marco)
+        T = hi < lo ? 0 : Math.min(hi, Math.max(lo, T));
+        if (Math.abs(T - t0) > .2) f.img.style.translate = '0 ' + (T / k).toFixed(2) + 'px';
+      });
+      px.capas.forEach(function (c) {
+        var cen = c.centro - window.scrollY;                                     // centro sin desplazar, en pantalla
+        if (cen < -300 || cen > vh + 300) return;
+        var y = Math.max(-P.capaMax, Math.min(P.capaMax, c.v * (cen - Math.min(vh / 2, c.centro))));   // más rápida que la página
+        c.el.style.translate = '0 ' + (y / c.k).toFixed(2) + 'px';
+      });
     }
     var pedir = function () { if (!pedido) { pedido = true; requestAnimationFrame(cuadro); } };
     window.addEventListener('scroll', pedir, { passive: true });
     window.addEventListener('resize', pedir);
     cuadro();
+    window.__parallax = cuadro;                                                    // (pruebas)
   }
 
   /* ---------------------- AGENDAR (mismo evento que la tarjeta QR: Google Calendar o .ics) ---------------------- */

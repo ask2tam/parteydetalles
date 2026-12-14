@@ -9,7 +9,8 @@ https://sinenvolturas.com/jorgegermanstronguilogargurevichmariaisabelcamposdiaz
 
 https://bodas.parteydetalles.com/maisayjoman
 https://bodas.parteydetalles.com/maisayjoman?pase=2
-
+https://bodas.parteydetalles.com/maisayjoman?pase=3
+https://bodas.parteydetalles.com/maisayjoman?pase=4
 
 CANVA WIDTH = 500
 
@@ -36,5 +37,6 @@ Anima adecualamente los elementos de la invitación mediante la listas de animac
 
 
 He recibido cambios sobre el diseño de invitación maisayjoman (/update/invitación.html). La versión que veniamos trabajando ya ha pasado por cambios y optimización, este update no tiene ninguno de esos cambios es una versión inicial en bruto. Incorporar los cambios de diseño en la versión actual, cuida de no perder lo que ya habiamos procesado/optimizado.
-En "Agregar aquí canción" el link es: https://open.spotify.com/playlist/6qvD0tk7epWvd1FO4q3lP0?si=17KqsL0OTiuNRTPtVj71gw&utm_source=copy-link&pi=YJuaY0fUSGuIl
+En "Agregar aquí canción" el link es: https://open.spotify.com/playlist/6qvD0tk7epWvd1FO4q3lP0?si=AX2Fo2NnS7OscqZ2LJZ0hA&utm_source=copy-link&pi=lsJ4v46xSxKnf&pt=fd450be94c98899dea778494063b41c4
 En "Regalos", boton "sin envoluturas" el link es: https://sinenvolturas.com/jorgegermanstronguilogargurevichmariaisabelcamposdiaz
+Las imagenes de inicio y fin con el efecto parallax pero sin perder detalles de la foto, por ejemplo veo que los pies de la primera foto salen cortadas o truncadas.
