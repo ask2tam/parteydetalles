@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es" class="bloqueado notranslate" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="theme-color" content="#ECE3D3">
+<title>Diana &amp; Luis · ¡Nos casamos!</title>
+<meta name="description" content="Te invitamos a nuestra boda · Sábado 16 de enero de 2027 · Juliaca.">
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Diana &amp; Luis · ¡Nos casamos!" />
+<meta property="og:description" content="Te invitamos a nuestra boda · Sábado 16 de enero de 2027 · Juliaca." />
+<meta property="og:image" content="https://bodas.parteydetalles.com/dianayluis/miniatura.jpg" />
+<meta property="og:image:width" content="924" />
+<meta property="og:image:height" content="721" />
+<link rel="icon" href="favicon.ico" type="image/x-icon"/>
+<!-- Carga anticipada: los dos diseños (el script los pide con fetch) y lo que se ve primero (portada completa) -->
+<link rel="preload" as="fetch" href="portada.html" crossorigin>
+<link rel="preload" as="fetch" href="invitacion.html" crossorigin>
+<link rel="preload" as="image" href="assets/480d0dacf16fd00504c34615ae43e822.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/255664ce5c7bb178acc5d24d4a253d70.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/b7405c3283d831b76fef2b8f46b01f0c.webp">
+<!-- @@FUENTES-PORTADA@@ -->
+<link rel="preload" as="font" type="font/woff2" href="assets/8beecc53d6526537a6052a6e0e174435.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/e1e97ada84489ab396066b4253bd9100.woff2" crossorigin>
+<style id="fuentes-portada">
+@font-face{font-family:"YAHeHB1pVEU_0";font-weight:100 900;font-style:normal;font-display:block;src:url(assets/8beecc53d6526537a6052a6e0e174435.woff2) format("woff2")}
+@font-face{font-family:"YAFdJvwa-l0_0";font-weight:600 900;font-style:normal;font-display:block;src:url(assets/e1e97ada84489ab396066b4253bd9100.woff2) format("woff2")}
+</style>
+<!-- @@/FUENTES-PORTADA@@ -->
+<style id="fuentes-canva"></style><!-- @font-face de Canva (Chrome los ignora dentro de un Shadow DOM): se copian aquí, unidos por archivo -->
+<style>
+  /* Paleta del diseño (Canva): oro #B08B5C · azul de la cinta #9AAFB5 / #7C949B · papel #ECE3D3 · crema #FBF8F2 */
+  :root { --oro:#B08B5C; --oro-osc:#8E6D44; --cinta:#9AAFB5; --cinta-osc:#7C949B; --papel:#ECE3D3; --crema:#FBF8F2; }
+  * { -webkit-tap-highlight-color:transparent; box-sizing:border-box; }
+  html, body { margin:0; padding:0; background:var(--papel); }
+  html:not(.bloqueado) { scrollbar-gutter:stable; }
+  html.bloqueado, html.bloqueado body { overflow:hidden !important; }
+  html.bloqueado body { touch-action:none; }
+
+  /* ---------- Hosts de los 2 diseños de Canva (cada uno con su Shadow DOM) ---------- */
+  #invitacion-host { position:relative; visibility:hidden; }
+  #invitacion-host.visible { visibility:visible; }
+  /* La portada cubre la pantalla; a los lados (pantallas anchas) continúa el mismo jardín de Canva, alineado al píxel (alinearFondoPortada) */
+  #portada-host { position:fixed; inset:0; z-index:100; overflow:hidden;
+                  background:#7d8c68 url("assets/480d0dacf16fd00504c34615ae43e822.webp") center/cover no-repeat;   /* el script lo alinea con el jardín de Canva */
+                  transition:opacity 1.6s ease, filter 1.6s ease; }
+  #portada-host.fuera { opacity:0; filter:blur(4px); pointer-events:none; }
+
+  /* ---------- Botón de música (oro del sello + crema, anillo azul de la cinta) ---------- */
+  #musica-btn { position:fixed; right:calc(16px + env(safe-area-inset-right)); bottom:calc(16px + env(safe-area-inset-bottom)); z-index:300;
+                width:48px; height:48px; padding:0; border-radius:50%; border:1.5px solid rgba(251,248,242,.8); background:var(--oro); color:var(--crema);
+                display:none; place-items:center; cursor:pointer; box-shadow:0 0 0 3px rgba(154,175,181,.6), 0 6px 16px rgba(80,60,30,.3);
+                opacity:0; transform:scale(.6); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1), background .2s ease; }
+  #musica-btn.mostrar { display:grid; }
+  #musica-btn.activo { opacity:1; transform:none; }
+  #musica-btn:hover { background:var(--oro-osc); }
+  #musica-btn:focus-visible { outline:2px solid var(--cinta-osc); outline-offset:4px; }
+  #musica-btn svg { display:block; }
+  .barras { display:flex; align-items:flex-end; gap:3px; height:18px; }
+  .barras i { display:block; width:3px; height:100%; border-radius:2px; background:currentColor; transform-origin:50% 100%; animation:eq 1.1s ease-in-out infinite; }
+  .barras i:nth-child(2) { animation-delay:-.45s; } .barras i:nth-child(3) { animation-delay:-.8s; } .barras i:nth-child(4) { animation-delay:-.2s; }
+  @keyframes eq { 0%,100% { transform:scaleY(.3); } 25% { transform:scaleY(1); } 50% { transform:scaleY(.55); } 75% { transform:scaleY(.85); } }
+  #musica-btn.pausado .barras { display:none; }
+  #musica-btn:not(.pausado) #ico-off { display:none; }
+
+  /* ---------- Pantalla de carga (papel + anillo oro sobre riel azul) ---------- */
+  #cargador { position:fixed; inset:0; z-index:1000; background:var(--papel); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+              transition:opacity .9s ease, visibility 0s linear .9s; }
+  #cargador.fuera { opacity:0; visibility:hidden; pointer-events:none; }
+  .anillo { position:relative; width:104px; height:104px; }
+  .anillo svg { width:100%; height:100%; display:block; transform:rotate(-90deg); }
+  .anillo circle { fill:none; stroke-width:3; }
+  .anillo .riel { stroke:rgba(154,175,181,.35); }
+  .anillo .avance { stroke:var(--oro); stroke-linecap:round; }
+  .anillo .pct { position:absolute; inset:0; display:grid; place-items:center; color:var(--oro); font:400 19px/1 Georgia,'Times New Roman',serif; letter-spacing:.04em; }
+  .cargador-txt { color:var(--cinta-osc); font:400 11px/1.4 Georgia,'Times New Roman',serif; letter-spacing:.3em; text-transform:uppercase; text-align:center; padding:0 24px; }
+</style>
+</head>
+<body>
+
+<audio id="musica" src="assets/musica.mp3" preload="auto" loop></audio>
+
+<div id="invitacion-host" class="notranslate" translate="no"></div>
+<div id="portada-host" class="notranslate" translate="no"></div>
+
+<button id="musica-btn" type="button" aria-label="Pausar música">
+  <span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <svg id="ico-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+</button>
+
+<div id="cargador" role="status" aria-live="polite">
+  <div class="anillo">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="riel" cx="50" cy="50" r="46"/><circle class="avance" id="anillo-avance" cx="50" cy="50" r="46"/></svg>
+    <div class="pct" id="anillo-pct">0%</div>
+  </div>
+  <div class="cargador-txt" id="cargador-txt">Preparando tu invitaci&oacute;n</div>
+</div>
+
+<script src="../v1/assets/pyd-config.js"></script>
+<script src="../v1/assets/responsive.js"></script>
+<script src="../v1/assets/animacion.js"></script>
+<script>
+(function () {
+  'use strict';
+  history.scrollRestoration = 'manual';
+
+  /* =============================== CONFIGURACIÓN · dianayluis =============================== */
+  var CONFIG = {
+    anchoCanva: 485, anchoMaximo: 600,                       // ancho real del lienzo exportado (las secciones miden 485 px) y tope en pantallas grandes
+    fuentesPortada: 'YAHeHB1pVEU_0:400;YAFdJvwa-l0_0:700',   // tipografías de la portada (precargadas en el <head>)
+    canva: { selectorPagina: 'div.ZRRuDw', selectorTexto: '.U7wOwg' },   // clases de ESTA exportación de Canva
+    sello: '__id4',                                           // sello de lacre dorado de la portada (abre la invitación)
+    latido: { duracion: 1.8, retraso: 4.3, escala: 1.12 },    // latido «lub-dub» del sello (empieza cuando termina la entrada de la portada)
+    contador: { id: 'LBKGNqwx8yy9zKKT', fecha: '2027-01-16T10:00:00-05:00' },   // recuadro del iframe de tickcounter → cuenta regresiva propia
+    linea: 'LBQqg84h29hMb7V6',                                // línea del itinerario: se «dibuja» hacia abajo al ritmo del scroll (con sus puntos)
+    /* Parallax SIN recortar lo importante: cada foto declara su «zona segura» (fracciones de la imagen: arriba, abajo) que nunca sale del
+       marco mientras esté en pantalla. La foto solo se desplaza dentro del margen que deja la exportación de Canva; cuando el borde del marco
+       está fuera de la pantalla, el margen se amplía exactamente lo que queda fuera (nadie puede ver ese recorte). */
+    parallax: {
+      velocidad: .35,
+      fotos: [ { id: 'LBWD522gz9Ml5Xml', zona: [.14, .97], anclaAbajo: true },    // inicio: de las cabezas (14 %) a los pies (96,5 %)
+               { id: 'LBcZtGcDZs6HYTdL', zona: [.27, .86] } ],       // final: de la cabeza de Diana (30 %) a los zapatos (83 %)
+      capas: [], capaMax: 40, margen: 6
+    },
+    formulario: ''      // URL del Google Forms. Vacío = el botón «Confirma aquí» usa el enlace que trae Canva
+  };
+  /* Botones de Canva: toda la píldora es tocable (fondo y texto), no solo las letras del enlace.
+     Cada id apunta al elemento de texto que contiene el <a> de Canva: la URL se lee de ahí (no se escribe dos veces). */
+  var BOTONES = {
+    LBzH7ctht18QDZmh: 'LB4nyGggFQLCp7zm', LB4nyGggFQLCp7zm: 'LB4nyGggFQLCp7zm',     // Ver ubicación · ceremonia (Templo de la Merced)
+    LBBQnx1Z3wpQywWW: 'LBVScz7KQ28QLNB8', LBVScz7KQ28QLNB8: 'LBVScz7KQ28QLNB8',     // Ver ubicación · recepción (Local de eventos Ibiza)
+    LBLGX9ts8w7NKqfJ: 'LBPp4sG4dzb95KgN', LBPp4sG4dzb95KgN: 'LBPp4sG4dzb95KgN'      // Confirma aquí
+  };
+  var BOTON_FORMULARIO = 'LBPp4sG4dzb95KgN';
+
+  /* Animaciones (animacion.js). Criterio, sección por sección y de arriba hacia abajo:
+       1) el soporte entra primero (tarjeta, sobre, recuadro) subiendo desde abajo, como si se apoyara en la mesa;
+       2) el título se escribe letra por letra (títulos largos: palabra por palabra, para no romper los enlaces de la caligrafía);
+       3) los dibujos se acercan (zoom) un instante después; los textos de lectura aparecen palabra por palabra;
+       4) los botones llegan al final (fondo y texto juntos, mismo retraso);
+       5) lo que tiene lado entra desde su lado: íconos del itinerario desde la izquierda y sus horas desde la derecha; vestido izquierda / traje derecha.
+     Fotos a sangre: inicio y final con «alejar» + parallax; la intermedia con fundido. «retrasos» escalona lo que entra a la vez. */
+  var DISENOS = {
+    portada: { url: 'portada.html', host: 'portada-host', resp: { anchoOriginal: 485, anchoMaximo: 600, modo: 'cubrir', anclaY: .5 },
+      anim: { duracion: 2.2, umbral: .05,
+        textos: [ { id: 'LBG7rXRktkpT4LGw', tipo: 'letras', velocidad: 85 } ],   // Diana & Luis (se escribe primero)
+        arribaAbajo: ['LBwThsYKWvFL2GGm'],                                  // 16 DE ENERO (baja bajo los nombres)
+        abajoArriba: ['LBSqrCvV9J6ZnTWB'],                                  // sobre con la cinta (sube a escena)
+        zoom: ['__id4'] },                                                  // sello de lacre (se «estampa» al final)
+      retrasos: { LBwThsYKWvFL2GGm: .9, LBSqrCvV9J6ZnTWB: 1.2, __id4: 2.1 } },
+
+    invitacion: { url: 'invitacion.html', host: 'invitacion-host', resp: { anchoOriginal: 485, anchoMaximo: 600, modo: 'ancho' },
+      anim: { duracion: 4.5, umbral: .2, alejarZoom: 1.12, alejarDuracion: 12, alejarUmbral: .05,
+        alejar: ['LBWD522gz9Ml5Xml',                                        // foto inicial (+ parallax)
+                 'LBcZtGcDZs6HYTdL'],                                       // foto final (+ parallax)
+        fundido: ['LBCxlkT0rHN5nyNH',                                       // foto intermedia (abrazo junto al muro de hojas)
+                  'LBKGNqwx8yy9zKKT'],                                      // cuenta regresiva propia (tras el título)
+        textos: [
+          { id: 'LBL9QYVcshLmQsmX', tipo: 'letras', velocidad: 75 },        // Nuestro gran dia
+          { id: 'LBMDWdYk4NbfydB6', tipo: 'letras', velocidad: 85 },        // Ceremonia
+          { id: 'LBFbhMM2bgM6YXmT', tipo: 'palabras', velocidad: 140 },     // TEMPLO DE LA MERCED
+          { id: 'LBGJpg9jXCvkyGJ3', tipo: 'palabras', velocidad: 140 },     // Plaza Bolognesi
+          { id: 'LBbWDsVz67q7WNW1', tipo: 'letras', velocidad: 85 },        // Recepción
+          { id: 'LBD370ygbM5r7Y86', tipo: 'palabras', velocidad: 140 },     // LOCAL DE EVENTOS IBIZA
+          { id: 'LBNNlnTNBRHcy5Fr', tipo: 'palabras', velocidad: 110 },     // Av. José María Arguedas 448, Juliaca
+          { id: 'LBkz6zB1Qx29QtkL', tipo: 'letras', velocidad: 85 },        // Itinerario
+          { id: 'LBFqMMbyW0DBm1QR', tipo: 'palabras', velocidad: 220 },     // Quienes harán vibrar nuestra boda
+          { id: 'LBKpydbP7pk3bXpk', tipo: 'palabras', velocidad: 95 },      // La Primerísima · Yeferson… (lista de grupos, ahora 8 líneas)
+          { id: 'LBZlm1CLVJLTsnM5', tipo: 'letras', velocidad: 90 },        // Dress code
+          { id: 'LBSpdCQPJzr4NB1T', tipo: 'palabras', velocidad: 200 },     // ELEGANTE
+          { id: 'LBbD6njNMzCqYN7W', tipo: 'palabras', velocidad: 70 },      // Los invitamos a lucir sus mejores galas…
+          { id: 'LBLLMZ7NhXph5yjP', tipo: 'letras', velocidad: 85 },        // Importante
+          { id: 'LB5Vj34XGbYHlkQs', tipo: 'palabras', velocidad: 80 },      // Con mucho cariño, hemos reservado…
+          { id: 'LBvwdnXLpQrFDJpc', tipo: 'palabras', velocidad: 220 },     // Confirmación de asistencia
+          { id: 'LBypT7hgw7Tv5RsS', tipo: 'palabras', velocidad: 90 },      // Queremos saber si contaremos…
+          { id: 'LBvZsFJxNXn437X3', tipo: 'letras', velocidad: 95 }         // Te esperamos
+        ],
+        abajoArriba: ['LB7t0TTljs13jnP3',                                   // sobre
+                      'LBqSqZWyZVgP0Qkj',                                   // tarjeta acrílica (sale del sobre, después)
+                      'LB83rWwmJZP0M5lw',                                   // tarjeta ceremonia / recepción
+                      'LB0XVtmYjQdTQlDS',                                   // tarjeta «Quienes harán vibrar…»
+                      'LBMz6wbQ57gvJc92',                                   // arco del dress code
+                      'LBpJT97YLdsd7ngn', 'LBNnDNb9Z2zvff8P'],              // tarjeta azul de confirmación (sombra + recuadro, juntos)
+        izquierdaADerecha: ['LBSWT3dXBfJqgSQJ', 'LBLvVZ63VCQWzLx0', 'LBmHcxCyKNCv2cqc', 'LBNJmB4xq3t28Xqh',
+                            'LBVBGt2jq8hfWkHK', 'LBzk6XLkdPmxm9DV', 'LBlt88DCpLSyHZLG',     // dibujos del itinerario (a la izquierda de la línea)
+                            'LB5srXySs2V1kW4G',                                              // lirio (esquina izquierda del arco)
+                            'LBwt8Hsn2X9RB3pf'],                                             // vestido (izquierda)
+        derechaAIzquierda: ['LBttT8lQSnqb8X0G', 'LBbSsC7L300zxjJB', 'LBfYr2TtFjZsfGMt', 'LBT232x77JP64F9N',
+                            'LB8NbJ7XM3vlKZKp', 'LB3NXc2T6fpgctKK', 'LBhdVVcJKpwgmTL3',     // momento y hora (a la derecha de la línea)
+                            'LBMhFQpGDy8V1FsK'],                                             // traje (derecha)
+        zoom: ['LBFsYbmcJ9qjB4jD',                                          // sello de la tarjeta (se estampa al final)
+               'LBfNfhyQBBj0s6yW', 'LBhR2pSLQ8cYQBmZ',                      // templo · mesa de recepción
+               'LBzH7ctht18QDZmh', 'LB4nyGggFQLCp7zm',                      // Ver ubicación · ceremonia
+               'LBBQnx1Z3wpQywWW', 'LBVScz7KQ28QLNB8',                      // Ver ubicación · recepción
+               'LBrZgv9jlnp04gYW', 'LB5xJx0Y9Th8kqSY',                      // sello y saxofones de la tarjeta musical
+               'LBLGX9ts8w7NKqfJ', 'LBPp4sG4dzb95KgN'] },                   // botón «Confirma aquí»
+      retrasos: { LBKGNqwx8yy9zKKT: .9, LBqSqZWyZVgP0Qkj: .45, LBFsYbmcJ9qjB4jD: 1.1,
+                  LBfNfhyQBBj0s6yW: .5, LBhR2pSLQ8cYQBmZ: .5,
+                  LBzH7ctht18QDZmh: .7, LB4nyGggFQLCp7zm: .7, LBBQnx1Z3wpQywWW: .7, LBVScz7KQ28QLNB8: .7,
+                  LBttT8lQSnqb8X0G: .2, LBbSsC7L300zxjJB: .2, LBfYr2TtFjZsfGMt: .2, LBT232x77JP64F9N: .2, LB8NbJ7XM3vlKZKp: .2, LB3NXc2T6fpgctKK: .2, LBhdVVcJKpwgmTL3: .2,
+                  LBrZgv9jlnp04gYW: .9, LB5xJx0Y9Th8kqSY: .6,
+                  LB5srXySs2V1kW4G: .5, LBwt8Hsn2X9RB3pf: .55, LBMhFQpGDy8V1FsK: .55,
+                  LBNnDNb9Z2zvff8P: 0, LBLGX9ts8w7NKqfJ: .8, LBPp4sG4dzb95KgN: .8 } }
+  };
+  /* Carga «indispensable» (Promise.all): el DOM de los dos diseños, la portada completa, las tipografías, el inicio de la invitación
+     (foto + sobre: lo primero que se ve al abrir), la música y el load de la página. El resto de imágenes NO se pide hasta entonces
+     (quedan en lazy antes de entrar al documento) y se descargan mientras el invitado mira la portada. */
+  var SECCIONES_INICIALES = 2;
+  var PESO = { docs: 14, montaje: 6, imgs: 40, fuentes: 14, audio: 26 };    // suman 100
+  var MIN_MS = 900, LIMITE_MS = 20000, AUDIO_MAX_MS = 5000;
+  /* =========================================================================================== */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var raices = {}, ajustes = {};
+
+  /* ---------------------------- PROGRESO ---------------------------- */
+  var T = {}; Object.keys(PESO).forEach(function (k) { T[k] = { w: PESO[k], p: 0 }; });
+  function avance(k, p) { T[k].p = Math.max(T[k].p, Math.min(1, p)); }
+  function total() { var s = 0; for (var k in T) s += T[k].w * T[k].p; return s / 100; }
+
+  /* ------------------ CSS de Canva → válido en Shadow DOM ------------------ */
+  function adaptarCss(css) {
+    return css
+      .replace(/:root/g, ':host')
+      .replace(/(^|[}{,;])\s*html(?=[\s,{.:\[])/g, '$1:host')
+      .replace(/(^|[}{,;])\s*body(?=[\s,{.:\[])/g, '$1.__body')
+      .replace(/\(prefers-reduced-motion:\s*reduce\)/g, '(min-width:99999px)');   // sin «reducir movimiento»: siempre animado
+  }
+  /* Canva declara un @font-face por peso apuntando al MISMO archivo: se unen en una regla con rango de pesos (un archivo = una descarga) */
+  function unirFuentes(reglas) {
+    var g = {}, orden = [];
+    reglas.forEach(function (r) {
+      var fam = (/font-family:\s*["']?([^;"']+)/.exec(r) || [])[1], est = (/font-style:\s*(\w+)/.exec(r) || [, 'normal'])[1],
+          pes = +((/font-weight:\s*(\d+)/.exec(r) || [, 400])[1]), src = (/src:\s*([^;}]+)/.exec(r) || [])[1];
+      if (!fam || !src) return;
+      var k = fam.trim() + '|' + est + '|' + src.trim();
+      if (!g[k]) { g[k] = { fam: fam.trim(), est: est, src: src.trim(), min: pes, max: pes }; orden.push(k); }
+      g[k].min = Math.min(g[k].min, pes); g[k].max = Math.max(g[k].max, pes);
+    });
+    return orden.map(function (k) { var x = g[k];
+      return '@font-face{font-family:' + x.fam + ';font-style:' + x.est + ';font-weight:' + (x.min === x.max ? x.min : x.min + ' ' + x.max) + ';font-display:block;src:' + x.src + '}'; }).join('\n');
+  }
+
+  var reglasFuente = [], vistasFuente = new Set(), familiasUsadas = new Set(), restoImgs = [];
+  function montarDiseno(clave, html) {
+    var d = DISENOS[clave], host = $(d.host);
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script, iframe').forEach(function (s) { s.remove(); });
+    /* Prioridad de descarga ANTES de entrar al documento (el documento de DOMParser no descarga nada): lo indispensable en alta,
+       el resto en lazy hasta que termine la carga inicial (si no, todas las imágenes competirían con la portada). */
+    Array.prototype.forEach.call(doc.querySelectorAll('section'), function (s, i) {
+      s.querySelectorAll('img').forEach(function (im) {
+        im.removeAttribute('crossorigin'); im.decoding = 'async';               // sin crossorigin: no se descarga dos veces
+        if (clave === 'portada' || i < SECCIONES_INICIALES) { im.loading = 'eager'; im.setAttribute('fetchpriority', 'high'); }
+        else { im.loading = 'lazy'; restoImgs.push(im); }
+      });
+    });
+    var css = Array.prototype.map.call(doc.querySelectorAll('style'), function (s) { return s.textContent; }).join('\n');
+    (css.match(/@font-face\s*\{[^}]*\}/g) || []).forEach(function (r) { if (!vistasFuente.has(r)) { vistasFuente.add(r); reglasFuente.push(r); } });
+    css = css.replace(/@font-face\s*\{[^}]*\}/g, '');
+    (css + doc.body.innerHTML).replace(/font-family:\s*([A-Za-z0-9_-]+)/g, function (m, f) { familiasUsadas.add(f); return m; });
+
+    var raiz = host.attachShadow({ mode: 'open' });
+    var st = document.createElement('style');
+    var L = CONFIG.latido, clic = Object.keys(BOTONES).map(function (id) { return '#' + id; }).join(',');
+    st.textContent = adaptarCss(css) +
+      '\n:host{display:block}\n*{-webkit-tap-highlight-color:transparent}\nimg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
+      '\n' + clic + '{cursor:pointer}\n#' + CONFIG.sello + ',a[aria-labelledby="' + CONFIG.sello + '"]{cursor:pointer}' +
+      /* Latido del sello sobre su contenedor interno (.Zp7NQw): no pisa la animación de entrada del propio sello */
+      '\n@keyframes latido-sello{0%{transform:scale(1)}14%{transform:scale(' + L.escala + ')}28%{transform:scale(1)}42%{transform:scale(' + (1 + (L.escala - 1) * .8).toFixed(3) + ')}70%,100%{transform:scale(1)}}' +
+      '\n#' + CONFIG.sello + ' .Zp7NQw{transform-origin:50% 50%;animation:latido-sello ' + L.duracion + 's ease-in-out ' + L.retraso + 's infinite !important}' +
+      /* Cuenta regresiva propia: números en el serif del diseño (oro), etiquetas en el azul de la cinta; el final, en la caligráfica */
+      '\n.pyd-cuenta{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;gap:2px;padding-top:4px;color:#B08B5C;' +
+      'font-family:"YAFdJvwa-l0_0",Georgia,serif;white-space:nowrap;pointer-events:none}' +
+      '\n.pyd-cuenta .g{display:flex;flex-direction:column;align-items:center;width:43px}' +
+      '\n.pyd-cuenta b{display:block;font-weight:400;font-size:24px;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums lining-nums}' +
+      '\n.pyd-cuenta b.tic{animation:pyd-tic .5s cubic-bezier(.2,.8,.2,1)}' +
+      '\n@keyframes pyd-tic{from{opacity:.25;transform:translateY(-5px)}to{opacity:1;transform:none}}' +
+      '\n.pyd-cuenta small{margin-top:5px;font-size:9px;line-height:1;font-weight:700;letter-spacing:.14em;text-indent:.14em;color:#7C949B}' +
+      '\n.pyd-cuenta i{font-style:normal;font-size:19px;line-height:1;opacity:.55;padding-top:2px}' +
+      '\n.pyd-cuenta.fin{align-items:center;padding-top:0;font-family:"YACgEQzTJgs_1",Georgia,serif;font-size:24px;letter-spacing:0}';
+    raiz.appendChild(st);
+    while (doc.body.firstChild) raiz.appendChild(document.adoptNode(doc.body.firstChild));
+    /* Canva guarda opacidades de 0,95–0,99 (capturadas a mitad de su propia animación): se dejan en 1. Las intencionales se respetan. */
+    raiz.querySelectorAll('[id^="LB"],[id^="__id"]').forEach(function (e) { var o = parseFloat(e.style.opacity); if (o >= .95 && o < 1) e.style.opacity = ''; });
+    raices[clave] = raiz;
+  }
+
+  function esperarImg(img) {
+    return new Promise(function (res) {
+      var ok = function () { (img.decode ? img.decode().catch(function () {}) : Promise.resolve()).then(res); };
+      if (img.complete && img.naturalWidth) ok();
+      else { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', res, { once: true }); }
+    });
+  }
+
+  /* ---------------------------- TAREAS ---------------------------- */
+  function tareaDisenos() {
+    var claves = Object.keys(DISENOS), n = 0;
+    return Promise.all(claves.map(function (c) {
+      return fetch(DISENOS[c].url).then(function (r) {
+        if (!r.ok) throw new Error(DISENOS[c].url + ' → HTTP ' + r.status);
+        return r.text();
+      }).then(function (t) { avance('docs', ++n / claves.length); return t; });
+    })).then(function (htmls) {
+      claves.forEach(function (c, i) { montarDiseno(c, htmls[i]); });
+      montarContador();
+      prepararFormulario();
+      $('fuentes-canva').textContent = unirFuentes(reglasFuente);
+      avance('montaje', .5);
+      return new Promise(requestAnimationFrame);
+    }).then(function () {
+      var crit = Array.prototype.filter.call(raices.portada.querySelectorAll('img'), function () { return true; })
+        .concat(Array.prototype.filter.call(raices.invitacion.querySelectorAll('img'), function (i) { return i.loading !== 'lazy'; }));
+      var ni = 0, nf = 0;
+      var tImgs = Promise.all(crit.map(function (i) { return esperarImg(i).then(function () { avance('imgs', ++ni / crit.length); }); }));
+      if (!crit.length) avance('imgs', 1);
+      var faces = Array.from(document.fonts).filter(function (f) { return familiasUsadas.has(f.family.replace(/["']/g, '')); });
+      var tFuentes = Promise.all(faces.map(function (f) { return f.load().catch(function () {}).then(function () { avance('fuentes', ++nf / faces.length); }); }));
+      if (!faces.length) avance('fuentes', 1);
+      return Promise.all([tImgs, tFuentes]);
+    }).then(function () {
+      claves.forEach(function (c) { ajustes[c] = Responsive.montar(raices[c], Object.assign({ selectorPaginaCanva: CONFIG.canva.selectorPagina }, DISENOS[c].resp)); });
+      claves.forEach(function (c) {
+        var d = DISENOS[c];
+        Animacion.montar(raices[c], Object.assign({ cuandoVisible: puertas[c], selectorTexto: CONFIG.canva.selectorTexto }, d.anim));
+        retrasar(raices[c], d.retrasos);
+      });
+      prepararLinea();
+      alinearFondoPortada(); window.addEventListener('resize', alinearFondoPortada);
+      enlazarEventos();
+      return (document.fonts && document.fonts.ready) || null;
+    }).then(function () {
+      claves.forEach(function (c) { ajustes[c] && ajustes[c].reajustar(); });
+      avance('montaje', 1);
+    });
+  }
+  /* Escalona las entradas que ocurren a la vez. Durante la espera el elemento sigue invisible (opacidad 0 y la animación rellena hacia adelante). */
+  function retrasar(raiz, mapa) {
+    if (!mapa) return;
+    var st = document.createElement('style');
+    st.textContent = Object.keys(mapa).map(function (id) { return '#' + id + '.clase_anim_' + id + '{animation-delay:' + mapa[id] + 's !important}'; }).join('\n');
+    raiz.appendChild(st);
+  }
+
+  // Música (progreso parcial; no frena más de AUDIO_MAX_MS: iOS no precarga audio hasta el primer toque)
+  var musica = $('musica');
+  function tareaAudio() {
+    return new Promise(function (res) {
+      var fin = function () { avance('audio', 1); res(); };
+      if (musica.readyState >= 3) return fin();
+      musica.addEventListener('canplaythrough', fin, { once: true });
+      musica.addEventListener('canplay', fin, { once: true });
+      musica.addEventListener('error', fin, { once: true });
+      musica.addEventListener('progress', function () {
+        try { var b = musica.buffered; if (b.length && isFinite(musica.duration) && musica.duration > 0) avance('audio', Math.min(.95, b.end(b.length - 1) / musica.duration * 4)); } catch (e) {}
+      });
+      try { musica.load(); } catch (e) {}
+      setTimeout(fin, AUDIO_MAX_MS);
+    });
+  }
+  var tareaLoad = new Promise(function (res) { if (document.readyState === 'complete') res(); else window.addEventListener('load', res, { once: true }); });
+
+  var promesa = Promise.race([
+    Promise.all([tareaDisenos(), tareaAudio(), tareaLoad]),
+    new Promise(function (res) { setTimeout(res, LIMITE_MS); })
+  ]).catch(function (e) {
+    console.error('[carga]', e);
+    $('cargador-txt').textContent = 'No se pudo cargar. Abre la página desde un servidor (http/https), no con doble clic.';
+    throw e;
+  });
+  promesa.then(function () {
+    Object.keys(T).forEach(function (k) { avance(k, 1); });
+    restoImgs.forEach(function (im) { im.loading = 'eager'; });     // segundo tiempo: el resto de la invitación mientras se ve la portada
+  }, function () {});
+
+  /* ---------------------- ANILLO ---------------------- */
+  var circ = $('anillo-avance'), pct = $('anillo-pct'), C = 2 * Math.PI * 46;
+  circ.style.strokeDasharray = C.toFixed(2); circ.style.strokeDashoffset = C.toFixed(2);
+  var t0 = Date.now(), mostrado = 0;
+  (function tick() {
+    var obj = total();
+    mostrado = Math.min(obj, mostrado + Math.max(.004, (obj - mostrado) * .08));
+    circ.style.strokeDashoffset = (C * (1 - mostrado)).toFixed(2);
+    pct.textContent = Math.round(mostrado * 100) + '%';
+    if (mostrado >= .999 && Date.now() - t0 >= MIN_MS) {
+      circ.style.strokeDashoffset = '0'; pct.textContent = '100%';
+      setTimeout(function () {
+        $('cargador').classList.add('fuera');
+        window.dispatchEvent(new Event('portada:visible'));
+        setTimeout(function () { var c = $('cargador'); c && c.parentNode && c.parentNode.removeChild(c); }, 1000);
+      }, 280);
+      return;
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  /* ---------------- «Puertas» de animacion.js: cada diseño anima cuando se ve ---------------- */
+  var puertas = {};
+  function crearPuerta(clave, evento) {
+    var cola = [], abierta = false;
+    puertas[clave] = function (fn) { abierta ? fn() : cola.push(fn); };
+    window.addEventListener(evento, function () { abierta = true; cola.splice(0).forEach(function (f) { f(); }); }, { once: true });
+  }
+  crearPuerta('portada', 'portada:visible');
+  crearPuerta('invitacion', 'invitacion:visible');
+
+  /* ---------------------------- MÚSICA ---------------------------- */
+  var btnMusica = $('musica-btn');
+  function estadoMusica(pausado) {
+    btnMusica.classList.toggle('pausado', pausado);
+    btnMusica.setAttribute('aria-label', pausado ? 'Reproducir música' : 'Pausar música');
+  }
+  btnMusica.addEventListener('click', function () {
+    if (musica.paused) { var p = musica.play(); if (p && p.catch) p.catch(function () { estadoMusica(true); }); estadoMusica(false); }
+    else { musica.pause(); estadoMusica(true); }
+  });
+  musica.addEventListener('pause', function () { estadoMusica(true); });
+  musica.addEventListener('play', function () { estadoMusica(false); });
+
+  /* --------------- SELLO → música + controles + la portada se desvanece revelando la invitación --------------- */
+  var abierta = false;
+  function abrirInvitacion() {
+    if (abierta) return; abierta = true;
+    var p = musica.play();                                          // dentro del gesto del usuario: el navegador lo permite
+    if (p && p.then) p.then(function () { estadoMusica(false); }, function () { estadoMusica(true); }); else estadoMusica(false);
+    btnMusica.classList.add('mostrar');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { btnMusica.classList.add('activo'); }); });
+
+    var inv = $('invitacion-host'), por = $('portada-host');
+    ajustes.invitacion && ajustes.invitacion.reajustar();
+    inv.classList.add('visible');
+    document.documentElement.classList.remove('bloqueado');
+    window.scrollTo(0, 0);
+    var px = prepararParallax();                                     // antes de arrancar el «alejar»: fija su punto de anclaje (los pies)
+    window.dispatchEvent(new Event('invitacion:visible'));          // arranca animacion.js en la invitación
+    iniciarParallax(px);
+    iniciarLinea();
+    por.style.pointerEvents = 'none';
+    requestAnimationFrame(function () { por.classList.add('fuera'); });
+    setTimeout(function () { if (por.parentNode) por.parentNode.removeChild(por); }, 1800);
+    /* Crédito discreto (solo el corazón) a la izquierda; el botón de música queda a la derecha. Aparece solo al llegar al final y se va al subir. */
+    if (window.PYD && PYD.credito) setTimeout(function () { PYD.credito({ modo: 'discreto', lado: 'izquierda', lang: 'es' }); }, 1200);
+  }
+
+  /* ---------------------- FONDO DE LA PORTADA EN PANTALLAS ANCHAS ----------------------
+     El jardín de Canva es más ancho que el lienzo (1905 px, recortado a 485). El fondo del host usa esa MISMA imagen con el tamaño y la
+     posición exactos que tiene dentro del lienzo escalado: a los lados el jardín continúa sin costuras. */
+  function alinearFondoPortada() {
+    var host = $('portada-host'), r = raices.portada, img = r && r.querySelector('section img');
+    if (!host || !host.parentNode || !img) return;
+    var b = img.getBoundingClientRect();
+    if (!b.width) return;
+    host.style.backgroundImage = 'url("' + img.getAttribute('src') + '")';
+    host.style.backgroundSize = b.width.toFixed(1) + 'px ' + b.height.toFixed(1) + 'px';
+    host.style.backgroundPosition = b.left.toFixed(1) + 'px ' + b.top.toFixed(1) + 'px';
+  }
+
+  /* ---------------------- CUENTA REGRESIVA PROPIA (reemplaza el iframe de tickcounter) ---------------------- */
+  function montarContador() {
+    var el = raices.invitacion.getElementById(CONFIG.contador.id);
+    if (!el) { console.warn('[contador] no existe', CONFIG.contador.id); return; }
+    el.innerHTML = '';
+    var cuenta = document.createElement('div');
+    cuenta.className = 'pyd-cuenta notranslate'; cuenta.setAttribute('translate', 'no'); cuenta.setAttribute('role', 'timer'); cuenta.setAttribute('aria-live', 'off');
+    var et = ['DÍAS', 'HORAS', 'MIN', 'SEG'];
+    cuenta.innerHTML = et.map(function (t, i) { return (i ? '<i aria-hidden="true">:</i>' : '') + '<div class="g"><b>00</b><small>' + t + '</small></div>'; }).join('');
+    el.appendChild(cuenta);
+    var bs = cuenta.querySelectorAll('b'), meta = new Date(CONFIG.contador.fecha).getTime(), dos = function (n) { return (n < 10 ? '0' : '') + n; };
+    function poner(b, v) { if (b.textContent === v) return; b.textContent = v; b.classList.remove('tic'); void b.offsetWidth; b.classList.add('tic'); }
+    (function pintar() {
+      var ms = meta - Date.now();
+      if (ms <= 0) {
+        cuenta.className = 'pyd-cuenta fin';
+        cuenta.textContent = ms > -12 * 36e5 ? '¡Hoy es nuestro gran día!' : '¡Gracias por acompañarnos!';
+        return;
+      }
+      var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+      poner(bs[0], d < 100 ? dos(d) : String(d)); poner(bs[1], dos(h)); poner(bs[2], dos(m)); poner(bs[3], dos(s));
+      setTimeout(pintar, 1000 - Date.now() % 1000 + 5);
+    })();
+  }
+
+  /* ---------------------- LÍNEA DEL ITINERARIO: se dibuja hacia abajo con el scroll ----------------------
+     Se recorta desde abajo (clip-path) y se va descubriendo a medida que su borde inferior visible pasa el 80 % de la pantalla;
+     los puntos de cada momento aparecen cuando la línea llega a ellos. Nunca retrocede. Usa clip-path (no transform ni opacity). */
+  var linea = null;
+  function prepararLinea() {
+    var el = raices.invitacion.getElementById(CONFIG.linea);
+    if (!el) { console.warn('[linea] no existe', CONFIG.linea); return; }
+    linea = { el: el, p: 0 };
+    el.style.webkitClipPath = el.style.clipPath = 'inset(0 0 100% 0)';
+  }
+  function iniciarLinea() {
+    if (!linea) return;
+    var pedido = false;
+    function cuadro() {
+      pedido = false;
+      var r = linea.el.getBoundingClientRect(), vh = window.innerHeight;
+      var p = Math.max(0, Math.min(1, (vh * .8 - r.top) / (r.height || 1)));
+      if (p <= linea.p) return;
+      linea.p = p;
+      linea.el.style.webkitClipPath = linea.el.style.clipPath = 'inset(-12px -12px ' + ((1 - p) * 100).toFixed(2) + '% -12px)';
+      if (p >= 1) { window.removeEventListener('scroll', pedir); window.removeEventListener('resize', pedir); linea.el.style.webkitClipPath = linea.el.style.clipPath = ''; }
+    }
+    function pedir() { if (!pedido) { pedido = true; requestAnimationFrame(cuadro); } }
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    cuadro();
+  }
+
+  /* ---------------------- PARALLAX SEGURO de la foto inicial y la final ----------------------
+     Para cada foto, en cada cuadro: W = ventana visible de la foto (elemento de Canva recortado por su sección). El desplazamiento T se limita
+     a «sin huecos» (la imagen siempre cubre W) y a la «zona segura» (cabezas y pies nunca salen de W), límite que se relaja exactamente lo que
+     el borde de W está fuera de la pantalla. T deseado = parallax clásico (la foto se queda atrás). Usa «translate» (independiente de «transform»,
+     que usa el «alejar»). */
+  function prepararParallax() {
+    var P = CONFIG.parallax, r = raices.invitacion;
+    if (!P || !(window.CSS && CSS.supports && CSS.supports('translate', '0 1px'))) return null;
+    var fotos = P.fotos.map(function (f) {
+      var el = r.getElementById(f.id), img = el && el.querySelector('img'), marco = img && img.parentElement;
+      if (!img) { console.warn('[parallax] no existe', f.id); return null; }
+      /* anclaAbajo: Canva amplía la foto (scale ≈ 1,04) desde el centro y deja ~20 px de margen arriba y abajo; con los pies tan cerca del
+         borde inferior, ese margen no deja «quedarse atrás» sin cortarlos. Anclando esa ampliación abajo, todo el margen queda arriba
+         (los pies quedan donde Canva los puso sin ampliar) y la foto puede bajar ~30 px sin cortar nada. */
+      if (f.anclaAbajo) for (var a = marco.parentElement; a && a !== el; a = a.parentElement) if (/scale\(/.test(a.style.transform)) { a.style.transformOrigin = '50% 100%'; break; }
+      return { el: el, img: img, marco: marco, sec: el.closest('section') || el, zona: f.zona };
+    }).filter(Boolean);
+    var capas = (P.capas || []).map(function (c) {
+      var el = r.getElementById(c.id); if (!el) return null;
+      var b = el.getBoundingClientRect(), centro = (b.top + b.bottom) / 2 + window.scrollY;
+      return { el: el, v: c.velocidad, centro: centro, k: (b.height / (el.offsetHeight || b.height)) || 1 };
+    }).filter(Boolean);
+    // «Alejar» anclado abajo y al centro de lo que se ve: crece hacia arriba y a los lados, nunca hacia los pies.
+    fotos.forEach(function (f) {
+      var e = f.el.getBoundingClientRect(), s = f.sec.getBoundingClientRect(), m = f.marco.getBoundingClientRect();
+      var cx = (Math.max(e.left, s.left) + Math.min(e.right, s.right)) / 2;
+      f.img.style.transformOrigin = (m.width ? ((cx - m.left) / m.width * 100).toFixed(2) : 50) + '% 100%';
+    });
+    return { fotos: fotos, capas: capas, P: P };
+  }
+  function iniciarParallax(px) {
+    if (!px) return;
+    var P = px.P, pedido = false;
+    function cuadro() {
+      pedido = false;
+      var vh = window.innerHeight, M = P.margen || 0;
+      px.fotos.forEach(function (f) {
+        var e = f.el.getBoundingClientRect(), s = f.sec.getBoundingClientRect();
+        var wt = Math.max(e.top, s.top), wb = Math.min(e.bottom, s.bottom);
+        if (wb < -50 || wt > vh + 50) return;
+        var m = f.marco.getBoundingClientRect(), mt = m.top;
+        var k = m.height / (f.marco.offsetHeight || m.height) || 1;
+        var t0 = (parseFloat(f.img.style.translate.split(' ')[1]) || 0) * k;
+        var zt = mt + m.height * f.zona[0], zb = mt + m.height * f.zona[1];
+        var hi = wt - mt, lo = wb - m.bottom;
+        hi = Math.min(hi, (wb - M - zb) + Math.max(0, wb - vh));
+        lo = Math.max(lo, (wt + M - zt) - Math.max(0, -wt));
+        var Tt = P.velocidad * (vh / 2 - (wt + wb) / 2);
+        Tt = hi < lo ? 0 : Math.min(hi, Math.max(lo, Tt));
+        if (Math.abs(Tt - t0) > .2) f.img.style.translate = '0 ' + (Tt / k).toFixed(2) + 'px';
+      });
+      px.capas.forEach(function (c) {
+        var cen = c.centro - window.scrollY;
+        if (cen < -300 || cen > vh + 300) return;
+        var y = Math.max(-P.capaMax, Math.min(P.capaMax, c.v * (cen - Math.min(vh / 2, c.centro))));
+        c.el.style.translate = '0 ' + (y / c.k).toFixed(2) + 'px';
+      });
+    }
+    var pedir = function () { if (!pedido) { pedido = true; requestAnimationFrame(cuadro); } };
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    cuadro();
+    window.__parallax = cuadro;                                                    // (pruebas)
+  }
+
+  /* ----------------- Botones y sello (eventos dentro de los Shadow DOM) ----------------- */
+  function prepararFormulario() {             // con CONFIG.formulario, el enlace de Canva de «Confirma aquí» pasa a ser el Google Forms
+    if (!CONFIG.formulario) return;
+    var el = raices.invitacion.getElementById(BOTON_FORMULARIO), a = el && el.querySelector('a');
+    if (a) a.href = CONFIG.formulario;
+  }
+  function urlDe(nodo) {
+    for (var e = nodo; e && e.nodeType === 1; e = e.parentElement) if (e.id && BOTONES[e.id]) {
+      var t = raices.invitacion.getElementById(BOTONES[e.id]), a = t && t.querySelector('a[href]');
+      return a ? a.href : null;
+    }
+    return null;
+  }
+  function enlazarEventos() {
+    raices.portada.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a');
+      if (a && (a.getAttribute('href') || '').charAt(0) === '#') e.preventDefault();          // ancla interna de Canva (#page-1)
+      if (e.target.closest && e.target.closest('#' + CONFIG.sello + ', a[aria-labelledby="' + CONFIG.sello + '"]')) abrirInvitacion();
+    });
+    raices.invitacion.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a');
+      if (a) { if ((a.getAttribute('href') || '').charAt(0) === '#') e.preventDefault(); return; }   // los enlaces de Canva funcionan solos
+      var u = urlDe(e.target);
+      if (u) window.open(u, '_blank', 'noopener');                                                    // resto de la píldora del botón
+    });
+  }
+})();
+</script>
+</body>
+</html>
